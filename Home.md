@@ -8,7 +8,7 @@ Welcome to our project wiki. Here you will find all documentation, design proces
 * Juan Sebastián Maldonado Manrique
 * Alejandro Pardo Sánchez
 * Lex Marcus Betancourt Estupiñan 
-* 
+* Julian Roberto Ramirez Alemán
 * 
 ---
 
