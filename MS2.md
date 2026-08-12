@@ -3,7 +3,8 @@
 ## Selected Problems
 Below is the list of problems selected by the team for analysis during this sprint:
 
-* 
+* “The difficulty people face in breaking out of their routine and finding the motivation to step outside their comfort zone, explore new experiences, and try different things.”
+
 * 
 * 
 * 
