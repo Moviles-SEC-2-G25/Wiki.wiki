@@ -9,7 +9,7 @@ Welcome to our project wiki. Here you will find all documentation, design proces
 * Alejandro Pardo Sánchez
 * Lex Marcus Betancourt Estupiñan 
 * Julian Roberto Ramirez Alemán
-* 
+* Julian David Contreras Pinilla
 ---
 
 * **[[MS2]]** 
