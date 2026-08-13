@@ -13,7 +13,7 @@ Below is the list of problems selected by the team for analysis during this spri
 
 ### **Interview Structure: Lucas Mejia**
 
-**Interviee:** Camilo Sánchez (22 year old, Colombian male)
+**Interviwee:** Camilo Sánchez (22 year old, Colombian male)
 **Interview time:** 7–8 minutes
 **Objective:** Validate whether users feel trapped in their routines, what friction prevents them from trying new things, and whether playful stimuli (gamification/sharing) would motivate them.
 
