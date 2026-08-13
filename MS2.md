@@ -10,12 +10,11 @@ Below is the list of problems selected by the team for analysis during this spri
 * [Skip the Line Campus Lunch Pickup](https://padlet.com/uniandes/problems-202620-b49o68grpvfd2fi9/wish/v3w8Zw9lqYnkaN52)
 
 ## **Interview Structures**
+
 ### **Interview Structure: Lucas Mejia**
 
-### Interview Structure: The "Sidequest" App Hypothesis
-
-**Target Audience:** Young people in Colombia
-**Estimated Time:** 7–8 minutes
+**Interviee:** Camilo Sánchez (22 year old, Colombian male)
+**Interview time:** 7–8 minutes
 **Objective:** Validate whether users feel trapped in their routines, what friction prevents them from trying new things, and whether playful stimuli (gamification/sharing) would motivate them.
 
 #### 1. Introduction (1 minute)
@@ -76,3 +75,5 @@ If you completed a weird or fun challenge like that, would you want to share it?
 **Script:**
 
 > "That’s super helpful, thank you! Is there anything else you think makes it difficult to get out of your routine that we didn't cover? Thanks for your time."
+
+### Interview Evidence
