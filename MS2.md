@@ -78,3 +78,60 @@ If you completed a weird or fun challenge like that, would you want to share it?
 
 ### Interview Evidence
 * [Archivo Audio Entrevista](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/entrevista_a_camilo_sanchez.m4a)
+
+### **Interview Structure: Sebastián Maldonado**
+* **Interviewee:** Tomás Fuentes (Colombian male, Chemical Engineering student, 22 years)
+* **Interview time:** ~6 minutes 
+* **Objective:** Validate how much time students lose waiting in cafeteria lines during their free gap between classes, understand the emotional friction this causes, and test reactions to a pre-order/pickup app concept without pitching it too early.
+
+#### 1. Introduction (1 minute)
+**Purpose:** Set expectations, create a relaxed environment, and gain consent to record.
+**Script:**
+> "Hi Tomás, thanks for making time for this. This is for a project for the Mobile Application Construction class. I'm going to ask you a few questions about your experience with lunch and the cafeterias on campus. Could you give us a quick introduction of yourself, and confirm you're okay with me recording this conversation for academic use in the course?"
+
+#### 2. Warm-Up & Current Routine (2 minutes)
+**Purpose:** Understand the interviewee's baseline behavior around campus lunch and how frequently he experiences the problem.
+
+**Question 1**
+How many times a week do you eat lunch at a cafeteria on campus?
+
+**Question 2**
+Walk me through the last time you had lunch on campus, step by step, from when you left your previous class until you sat back down to eat or study.
+
+#### 3. Problem Exploration: The Friction (3 minutes)
+**Purpose:** Understand the pain points around time pressure and lines — how much of the free gap gets consumed, and what emotional impact that has.
+
+**Question 3**
+How much actual free time do you have between that class and the next one?
+
+**Question 4**
+How much of that time normally goes into waiting in line?
+
+**Question 5**
+When you're in line, what frustrates or worries you the most?
+
+**Question 6**
+Have you ever decided not to eat lunch, or to eat something different, because you didn't have time to wait in line?
+
+#### 4. Hypothesis Validation: Pre-Order & Pickup App (3 minutes)
+**Purpose:** Test the specific solution concept — ordering ahead and skipping the line — and surface trust/adoption barriers without over-selling the idea.
+
+**Question 7**
+I want to share an idea with you: an app where you order your lunch in advance from your phone and pick it up already prepared, without waiting in line. What would you think about that? Be as complete and specific as you can.
+
+**Question 8**
+What would make you doubt or distrust using something like that?
+
+**Question 9**
+What would that app need to have for you to use it every day you decide to eat at the cafeteria, not just once?
+
+**Question 10**
+Would you like to have the option to pay from within the app?
+
+#### 5. Wrap-Up (1 minute)
+**Purpose:** Close the interview and capture anything left unsaid.
+**Script:**
+> "Is there anything else about your experience eating lunch on campus that you think I should know, that I didn't ask about? Thank you so much for your time, this really helps with the project."
+
+### Interview Evidence
+* [Audio Interview File](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Entrevista%20Mo%CC%81viles%20Sebasti%C3%A1n%20Maldonado.m4a)
