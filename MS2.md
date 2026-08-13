@@ -24,17 +24,17 @@ Below is the list of problems selected by the team for analysis during this spri
 
 **Script:**
 
-> "Hola! I’m working on a project about how people spend their free time and break their routines. There are no right or wrong answers, I just want to hear about your actual experiences. This will take less than 10 minutes. Do you mind if I take a few notes?"
+> "Hello! I’m working on a project about how people spend their free time and break their routines. There are no right or wrong answers, I just want to hear about your actual experiences. This will take less than 10 minutes. Do you mind if I take a few notes?"
 
 #### 2. Warm-Up & Current Routine (1–2 minutes)
 
 **Purpose:** Understand the interviewee's baseline behavior and see how deeply entrenched they are in their comfort zone.
 
-### Question 1
+Question 1
 
 Think about a typical weekend or your free time after studying or working. How much of that time is spent doing the exact same routine versus trying something completely new?
 
-### Question 2
+Question 2
 
 When you hang out with your friends, who usually decides what to do, and do you usually stick to the same places?
 
@@ -42,13 +42,13 @@ When you hang out with your friends, who usually decides what to do, and do you 
 
 **Purpose:** Understand the pain points. Are they staying in their comfort zone because they want to, or because they lack ideas, money, or motivation?
 
-### Question 3
+Question 3
 
 Tell me about the last time you thought about doing something different or slightly out of your comfort zone, but you ended up not doing it. What exactly stopped you?
 
 *Examples: lack of time, no one to go with, too much effort to plan, etc.*
 
-### Question 4
+Question 4
 
 On the flip side, tell me about a recent time you did try something new. What pushed you to actually do it?
 
@@ -56,7 +56,7 @@ On the flip side, tell me about a recent time you did try something new. What pu
 
 **Purpose:** Test specific solution triggers—playful stimuli and the desire to share—without explicitly pitching the app.
 
-### Question 5
+Question 5
 
 Imagine you receive a random, playful challenge for the weekend—something simple but unusual, like:
 
@@ -65,7 +65,7 @@ Imagine you receive a random, playful challenge for the weekend—something simp
 
 How would you react to that kind of prompt?
 
-### Question 6
+Question 6
 
 If you completed a weird or fun challenge like that, would you want to share it? If so, who would you share it with and on what platform?
 
