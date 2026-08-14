@@ -328,7 +328,7 @@ Do you know another student who might have a different experience from yours and
 ________
 ## **Interview Structure: Content Centralization -Julian Ramirez**
 
-**Interviewee:** [Name]
+**Interviewee:** Sara Sanchez
 **Interview time:** 15–20 minutes
 
 #### 1. Warm-Up & User Profile
@@ -502,7 +502,12 @@ To give the interviewee an opportunity to mention relevant experiences, needs, o
 
 Ask about **real past experiences** whenever possible instead of hypothetical behavior. Let the interviewee answer spontaneously before using examples or suggested options. Avoid proposing specific features too early, as this can bias the responses. 
 
+### Interview Evidence
 
+* [Interview Julian Ramirez](https://uniandes-my.sharepoint.com/:v:/g/personal/jr_ramireza1_uniandes_edu_co/IQAcj8gXdzRbQKPUbgyjC6WiAQyNijEOunO1Hi9wwzNYquk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=c1iE7d)
+
+* [Transcript](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Interview_Transcript_Julian_Ramirez.pdf)
+_____
 ## **Interview Structure: Alejandro Pardo**
 
 * **Interviewee:** Arianna Ortiz (21 year old, Colombian female, Uniandes student)
@@ -708,7 +713,11 @@ Situation | What | How | Why | Who
 | **3: Abandoning the Purchase Rather Than Queueing (The Impatience Barrier)** | When Sebastián knows a place is going to be crowded he does not wait: he either goes somewhere else or stays hungry, and would rather pay more or walk farther than stand in a line. | He states this as an absolute personal rule rather than a case-by-case decision, attributing it to impatience. He never estimates how long the line might be; the mere expectation of a queue is enough to redirect him. | For this user the queue is not a cost to be weighed but a hard barrier: the restaurant loses the sale entirely and he loses access to the food he wanted. His willingness to absorb a higher price or a longer walk reveals that time has a concrete monetary value for him. |
 | **4: Self-Invented Pickup Workaround to Protect Study Focus** | During the previous semester Sebastián ordered through Rappi between five and ten times and picked the food up himself instead of having it delivered, choosing fast chains such as El Corral or Kokoriko. | He ordered from an available study room during full-day study sessions before evening exams and ate while continuing to study, explaining that interrupting the session made him lose his train of thought. | He independently invented the exact behavior our proposed solution offers, which is strong evidence that the need is real and not hypothetical. The trigger is not hunger but the protection of cognitive focus. His usage dropped this semester with a lighter course load, suggesting demand peaks with academic pressure. |
 
+### Julián Ramirez - Skip the Line Campus Lunch Pickup (Problem)
 
+| Situation | What | How | Why |
+|---|---|---|---|
+______
 ## **5. Journey Maps**
 ### **Journey Map 1: Sidequests - Breaking out of the comfort zone (Problem)**
 <img width="1984" height="696" alt="journey_map_sidequests" src="https://github.com/user-attachments/assets/b1b03b07-4620-4d7d-842a-99922030d044" />
