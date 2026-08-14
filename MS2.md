@@ -9,7 +9,7 @@ Below is the list of problems selected by the team for analysis during this spri
 * [Content centralization](https://padlet.com/uniandes/problems-202620-b49o68grpvfd2fi9/wish/v3w8Zw9lqYnkaN52)
 * [Skip the Line Campus Lunch Pickup](https://padlet.com/uniandes/problems-202620-b49o68grpvfd2fi9/wish/v3w8Zw9lqYnkaN52)
 
-## **Interviews**
+## **2. Interview Structures**
 
 ### **Interview Structure: Lucas Mejia**
 
