@@ -731,6 +731,7 @@ ______
 
 
 ## **6. Brainstorming Process**
+<img width="1245" height="1128" alt="Sidequest type platforma that offers different type of opportunitues for people to do new things" src="https://github.com/user-attachments/assets/457c268c-5dd4-470c-9861-03013d57032b" />
 
 
 
