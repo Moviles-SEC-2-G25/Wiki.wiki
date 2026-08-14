@@ -329,7 +329,7 @@ ________
 ## **Interview Structure: Content Centralization -Julian Ramirez**
 
 **Interviewee:** Sara Sanchez
-**Interview time:** 15–20 minutes
+**Interview time:** 15 min
 
 #### 1. Warm-Up & User Profile
 
