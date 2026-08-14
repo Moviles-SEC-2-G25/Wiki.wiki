@@ -502,7 +502,7 @@ To give the interviewee an opportunity to mention relevant experiences, needs, o
 Ask about **real past experiences** whenever possible instead of hypothetical behavior. Let the interviewee answer spontaneously before using examples or suggested options. Avoid proposing specific features too early, as this can bias the responses. 
 
 
-### **Interview Structure: Alejandro Pardo**
+## **Interview Structure: Alejandro Pardo**
 
 * **Interviewee:** Arianna Ortiz (21 year old, Colombian female, Uniandes student)
 * **Interview time:** 6–7 minutes
