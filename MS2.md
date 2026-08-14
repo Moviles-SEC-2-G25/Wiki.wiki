@@ -597,7 +597,7 @@ ________
 
 ## **5. Journey Maps**
 
-<img width="1920" height="824" alt="journey_map_sidequests" src="https://github.com/user-attachments/assets/b1b03b07-4620-4d7d-842a-99922030d044" />
+<img width="1920" height="760" alt="journey_map_sidequests" src="https://github.com/user-attachments/assets/b1b03b07-4620-4d7d-842a-99922030d044" />
 
 
 ## **6. Brainstorming Process**
