@@ -330,46 +330,46 @@ ________
 **Interviewee:** [Name]
 **Interview time:** 15–20 minutes
 
-## 1. Warm-Up & User Profile
+#### 1. Warm-Up & User Profile
 
-### Question 1
+*Question 1*
 
 **To start, tell me a bit about what a normal week looks like for you on social media. Which apps do you use most, and what do you usually use them for?**
 
 **Why:**
 To understand the student's social media habits, most-used platforms, and the contexts in which they consume content.
 
-### Question 2
+**Question 2**
 
 **Within that routine, when do you usually come across something you want to save for later?**
 
 **Why:**
 To identify the situations and types of content that trigger the need to save something.
 
-### Question 3
+**Question 3**
 
 **When you see something you like and want to save it, what do you usually do?**
 
 **Why:**
 To understand the student's current saving behavior and the different methods or workarounds they use.
 
-## 2. Problem Exploration: Losing Saved Content
+#### 2. Problem Exploration: Losing Saved Content
 
-### Question 4
+**Question 4**
 
 **Think about the last time you looked for something you'd saved on social media and couldn't find it, or just gave up looking. What happened?**
 
 **Why:**
 To explore a real and recent experience of losing or failing to retrieve saved content and identify the difficulties involved.
 
-### Question 5
+**Question 5**
 
 **Was there ever a moment when you thought, "I should organize this," but ended up not doing it? What stopped you?**
 
 **Why:**
 To identify the barriers that prevent students from organizing their saved content, such as lack of time, motivation, or an inconvenient process.
 
-### Question 6
+**Question 6**
 
 **In that moment, what did you need most: to find it quickly, to have everything in one place, to remember why you'd saved it, or something else?**
 
@@ -377,23 +377,23 @@ To identify the barriers that prevent students from organizing their saved conte
 To identify the student's main functional or emotional need when dealing with saved content.
 
 
-## 3. Current Organization & Digital Tools
+#### 3. Current Organization & Digital Tools
 
-### Question 7
+**Question 7**
 
 **Have you ever tried using folders, notes, bookmarks, or an app to organize what you save from social media? How was your experience?**
 
 **Why:**
 To understand which organization methods students have already tried and how effective or convenient they found them.
 
-### Question 8
+**Question 8**
 
 **Is there an app you use almost every day without anyone having to remind you? What do you think makes it easy to keep coming back to that app?**
 
 **Why:**
 To identify the characteristics, habits, or motivations that make digital products easy to use consistently.
 
-### Question 9
+**Question 9**
 
 **Have you ever downloaded an app to save or organize content, such as notes, bookmarks, Notion, Pocket, or something similar? Did you keep using it, or did you eventually stop?**
 
@@ -401,30 +401,30 @@ To identify the characteristics, habits, or motivations that make digital produc
 To understand why students maintain or abandon organization tools and identify factors that affect long-term use.
 
 
-## 4. Engagement, Personalization & Gamification
+#### 4. Engagement, Personalization & Gamification
 
-### Question 10
+**Question 10**
 
 **Imagine you found a tool that brings together everything you save from different social platforms and helps you find it in seconds. What would make you want to keep using it the next day?**
 
 **Why:**
 To identify what could encourage continued use and turn content organization into a regular habit.
 
-### Question 11
+**Question 11**
 
 **Some apps use streaks, levels, points, or rewards to keep you coming back. Would that make organizing your saved content more engaging, or would it feel unnecessary? Why?**
 
 **Why:**
 To explore whether gamification could increase engagement without making the experience feel unnecessary or childish.
 
-### Question 12
+**Question 12**
 
 **When you want to find something you saved, how should the tool feel so you'd genuinely want to open it?**
 
 **Why:**
 To understand the qualities and type of experience students expect from a content organization tool.
 
-### Question 13
+**Question 13**
 
 **Would you prefer what you save to stay completely private, or would it make sense to share certain collections or notes with friends? What would you never share?**
 
@@ -432,23 +432,23 @@ To understand the qualities and type of experience students expect from a conten
 To understand privacy expectations and whether students would value any social or sharing features.
 
 
-## 5. Trust & Getting Overwhelmed
+#### 5. Trust & Getting Overwhelmed
 
-### Question 14
+**Question 14**
 
 **When you feel like you have too much saved and disorganized to catch up on, how do you know it's time to actually do something about it?**
 
 **Why:**
 To understand what triggers students to recognize that their saved content has become difficult to manage.
 
-### Question 15
+**Question 15**
 
 **If you wanted to organize everything from scratch, would you know exactly where to start? How easy or difficult would that be?**
 
 **Why:**
 To identify difficulties involved in starting the organization process and whether students feel they have a clear starting point.
 
-### Question 16
+**Question 16**
 
 **What would an app need to have for you to trust that your saved content, notes, transcriptions, and tags are safe and private?**
 
@@ -456,23 +456,23 @@ To identify difficulties involved in starting the organization process and wheth
 To identify the factors that influence trust, especially privacy, transparency, control over personal information, and data security.
 
 
-## 6. Ideal Experience
+#### 6. Ideal Experience
 
-### Question 17
+**Question 17**
 
 **Imagine you could have a tool on your phone that automatically organized everything you save from social media. Without thinking about technical limitations, what would you want it to do for you?**
 
 **Why:**
 To allow the student to describe their ideal solution based on their own needs without limiting them to predefined features.
 
-### Question 18
+**Question 18**
 
 **Let's say two weeks ago you saved a video with a recipe or an idea you liked, and now you need it. You open the app. What would you want to happen in the next 30 seconds?**
 
 **Why:**
 To translate abstract expectations into a concrete interaction and understand what the ideal retrieval experience would look like.
 
-### Question 19
+**Question 19**
 
 **Of all the things you described, if you could only keep one, which would be the most important? Why?**
 
@@ -480,16 +480,16 @@ To translate abstract expectations into a concrete interaction and understand wh
 To prioritize the student's needs and identify the feature or capability with the greatest perceived value.
 
 
-## 7. Wrap-Up
+#### 7. Wrap-Up
 
-### Question 20
+**Question 20**
 
 **If you could change just one thing about how you save or find content on social media, what would you change?**
 
 **Why:**
 To identify the student's most important unmet need and capture a final insight that may not have appeared in the previous questions.
 
-### Closing Question
+#### Closing Question
 
 **Is there anything else about how you save or organize content on social media that you think is important and that we didn't discuss?**
 
@@ -497,7 +497,7 @@ To identify the student's most important unmet need and capture a final insight 
 To give the interviewee an opportunity to mention relevant experiences, needs, or problems that were not covered by the interview questions.
 
 
-### Interviewer Note
+#### Interviewer Note
 
 Ask about **real past experiences** whenever possible instead of hypothetical behavior. Let the interviewee answer spontaneously before using examples or suggested options. Avoid proposing specific features too early, as this can bias the responses. 
 
