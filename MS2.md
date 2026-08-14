@@ -330,8 +330,13 @@ Do you know another student who might have a different experience from yours and
 
 
 ## **4. What-How-Why Methodology**
-
-
+### **Lucas Mejia**
+| Situation | What | How | Why  |
+| :--- | :--- | :--- | :--- |
+| **1: Adhering to a Highly Repetitive Free-Time Routine** | Camilo spends 90% of his free time repeating the exact same typical activities in his daily life after finishing work. | Once his workday ends, he defaults to highly familiar, repetitive behaviors such as talking to his sister, watching TV series or movies, or playing basketball. | These activities represent his immediate comfort zone. They require minimal cognitive effort, present no social anxiety, and do not demand active planning or coordination, making them highly comfortable fallback options that he repeats out of habit. |
+| **2: Joining Externally Organized Alternative Plans** | Camilo occasionally breaks his routine to try alternative, non-typical activities with his friends. | He does not organize or initiate these events himself; instead, he joins plans that are already fully scheduled and coordinated by others ("un plan en específico ya cuadrado externo"). | While he is open to breaking his routine, he suffers from habit inertia and a lack of active personal initiative. When the entire friction of organizing, deciding, and planning is eliminated by his social circle, he is eager and willing to participate because the barrier to entry has been removed. |
+| **3: Rejecting Unfamiliar Social Invitations (The Social Barrier)** | Camilo declined an invitation to go hiking/climbing a mountain, despite it being an opportunity to do something different. | Upon being invited to climb a mountain (an activity he had never tried before) with a group of people he did not know, he decided to pass on the plan ("paso"). | He has a very closed and specific circle of friends. The double friction of doing an unfamiliar activity alongside strangers made him feel that he would not be in his own environment, triggering social discomfort that completely outweighed his desire to try the activity. |
+| **4: Overcoming Barriers through Strong Intrinsic Interest** | Camilo occasionally takes risks and steps completely out of his comfort zone to try something new. | He voluntarily enters completely unfamiliar social environments and attempts new tasks. | He is driven by deep, intrinsic interest in a specific topic. When his personal curiosity or passion for a subject is strong enough, it completely overrides his social reservations, giving him the motivation to take risks and explore new settings even if he does not know anyone there. |
 
 ## **5. Journey Maps**
 
