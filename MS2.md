@@ -78,6 +78,7 @@ If you completed a weird or fun challenge like that, would you want to share it?
 
 ### Interview Evidence
 * [Archivo Audio Entrevista](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/entrevista_a_camilo_sanchez.m4a)
+* [Interview Transcript Translated](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Interview_Transcript_Lucas_Mejia.md)
 _________
 ### **Interview Structure: Sebastián Maldonado**
 * **Interviewee:** Tomás Fuentes (Colombian male, Chemical Engineering student, 22 year old)
@@ -135,7 +136,6 @@ Would you like to have the option to pay from within the app?
 
 ### Interview Evidence
 * [Interview Sebastian Maldonado](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Entrevista%20Mo%CC%81viles%20Sebasti%C3%A1n%20Maldonado.m4a)
-* [Interview Transcript Translated](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Interview_Transcript_Lucas_Mejia.md)
 _________________
 ### **Interview Structure: Wellness Made Fun - Lex Betancourt**
 
