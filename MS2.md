@@ -654,11 +654,9 @@ Imagine that between classes you could order and pay from your phone and just sh
 
 ### Interview Evidence
 
-* [Interview Julián Contreras]()
+* [Interview Alejandro Pardo](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Interview_Julian_Contreras.mp4)
 
-
-
-
+* [Transcript](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Interview__Transcript_Julian_Contreras.md)
 ________
 ## **3. Interviews Summary**
 
