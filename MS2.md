@@ -661,8 +661,8 @@ Imagine that between classes you could order and pay from your phone and just sh
 ________
 ## **3. Interviews Summary**
 
-
-
+* [Interview Summary](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Interview_Summary.m4a)
+________
 ## **4. What-How-Why Methodology**
 ### **Lucas Mejia - Breaking out of the comfort zone (Problem)**
 | Situation | What | How | Why  |
