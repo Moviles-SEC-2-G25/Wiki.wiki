@@ -325,10 +325,9 @@ Do you know another student who might have a different experience from yours and
 * [Transcript](https://uniandes-my.sharepoint.com/:w:/g/personal/l_betancourte_uniandes_edu_co/IQCbZDPbBDZFQLKU7qItf3pdAa7p5DMYiRK8tvonFSIUunI?e=gyrYQX)
 
 ________
-# Interview Structure: Content Centralization
+# **Interview Structure: Content Centralization -Julian Ramirez  **
 
 **Interviewee:** [Name]
-**Profile:** [Brief profile]
 **Interview time:** 15–20 minutes
 
 ## 1. Warm-Up & User Profile
