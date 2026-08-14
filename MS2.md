@@ -569,7 +569,7 @@ Some saved content is video or audio — a recipe explained in a reel, a tip in 
 > "That's really helpful, thank you! Is there anything else about how you save or lose track of content that we didn't cover?"
 
 ### Interview Evidence
-* [Interview Alejandro Pardo](https://uniandes-my.sharepoint.com/:u:/g/personal/l_betancourte_uniandes_edu_co/IQCT8sAn1wB9TaxhKYX4cZGIAQJOr1NTvs0OIbx2_o7NSGc)
+* [Interview Alejandro Pardo](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/interview_Alejandro.mp4)
 
 * [Transcript](https://uniandes-my.sharepoint.com/:w:/g/personal/l_betancourte_uniandes_edu_co/IQCbZDPbBDZFQLKU7qItf3pdAa7p5DMYiRK8tvonFSIUunI?e=gyrYQX)
 
