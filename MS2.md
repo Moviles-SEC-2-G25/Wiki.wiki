@@ -9,7 +9,7 @@ Below is the list of problems selected by the team for analysis during this spri
 * [Content centralization](https://padlet.com/uniandes/problems-202620-b49o68grpvfd2fi9/wish/v3w8Zw9lqYnkaN52)
 * [Skip the Line Campus Lunch Pickup](https://padlet.com/uniandes/problems-202620-b49o68grpvfd2fi9/wish/v3w8Zw9lqYnkaN52)
 
-## **Interview Structures**
+## **Interviews**
 
 ### **Interview Structure: Lucas Mejia**
 
@@ -80,7 +80,7 @@ If you completed a weird or fun challenge like that, would you want to share it?
 * [Archivo Audio Entrevista](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/entrevista_a_camilo_sanchez.m4a)
 
 ### **Interview Structure: Sebastián Maldonado**
-* **Interviewee:** Tomás Fuentes (Colombian male, Chemical Engineering student, 22 years)
+* **Interviewee:** Tomás Fuentes (Colombian male, Chemical Engineering student, 22 year old)
 * **Interview time:** ~6 minutes 
 * **Objective:** Validate how much time students lose waiting in cafeteria lines during their free gap between classes, understand the emotional friction this causes, and test reactions to a pre-order/pickup app concept without pitching it too early.
 
@@ -135,3 +135,190 @@ Would you like to have the option to pay from within the app?
 
 ### Interview Evidence
 * [Interview Sebastian Maldonado](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Entrevista%20Mo%CC%81viles%20Sebasti%C3%A1n%20Maldonado.m4a)
+
+### **Interview Structure: Wellness Made Fun - Lex Betancourt**
+
+* **Interviewee:** Alejandra Quevedo (Colombian female, 22 year old, Uniandes student) 
+* **Interview time:** 10–15 minutes
+* **Objective:** Understand how university students experience stress and emotional overload, what they currently do to regulate themselves, what prevents them from maintaining self-care habits, and what could make a wellness tool engaging, easy to use, and trustworthy.
+
+#### 1. Introduction (1 minute)
+
+**Purpose:** Set expectations, create a relaxed environment, explain the purpose of the interview, and gain consent.
+
+**Script:**
+
+> "Hello! Thank you very much for helping us. We are researching how students experience stress, well-being, and self-care in their daily lives to understand what actually helps them and what is difficult to maintain. There are no right or wrong answers; we just want to learn about your experience. This will take around 10–15 minutes. Do you mind if I take notes or record the interview?"
+
+#### 2. Warm-Up & Student Routine (1–2 minutes)
+
+**Purpose:** Understand the student's daily context, workload, routines, and the moments in which stress or emotional overload usually appears.
+
+**Question 1**
+
+Tell me a little about what a normal week looks like for you as a student. What activities take up most of your time?
+
+*Examples: classes, assignments, work, sports, social activities, commuting, etc.*
+
+**Question 2**
+
+Within that routine, when do you usually feel the most stressed, anxious, tired, or like you need to disconnect?
+
+**Question 3**
+
+When you have a difficult or exhausting day, what do you normally do to feel a little better?
+
+*Examples: exercise, music, social media, sleeping, talking to someone, gaming, going out, meditation, etc.*
+
+#### 3. Problem Exploration: Stress & Emotional Overload (2–3 minutes)
+
+**Purpose:** Understand a real recent experience of emotional overload, what triggered it, how the student reacted, and what barriers prevented them from managing it effectively.
+
+**Question 4**
+
+Think about the last time you felt really stressed, anxious, overwhelmed, or emotionally exhausted because of something related to university. What happened?
+
+**Follow-up:**
+
+How did the situation develop from the moment you started feeling that way until you eventually felt better?
+
+**Question 5**
+
+Was there any moment when you thought, "I should do something to feel better," but you ended up not doing it? What stopped you?
+
+*Examples: lack of time, not knowing what to do, lack of motivation, embarrassment, wanting to be alone, forgetting about it, or feeling that available tools were too complicated.*
+
+**Question 6**
+
+At that moment, what did you feel you needed the most?
+
+*Examples: calming down, distracting yourself, talking to someone, feeling supported, organizing your thoughts, understanding what you were feeling, etc.*
+
+#### 4. Current Self-Care & Digital Tools (2–3 minutes)
+
+**Purpose:** Understand which self-care strategies students already know, which ones they actually use, and why wellness tools or habits are maintained or abandoned.
+
+**Question 7**
+
+Have you ever tried self-care techniques such as breathing exercises, mindfulness, meditation, journaling, gratitude exercises, grounding techniques, or something similar?
+
+If yes:
+
+How was your experience, and do you still use them?
+
+**Follow-up:**
+
+If you stopped using them, why?
+
+**Question 8**
+
+Are there activities or applications that you naturally use almost every day without needing someone to remind you?
+
+*Examples: Spotify, TikTok, Instagram, Duolingo, video games, sports, or streaming platforms.*
+
+What makes it easy for you to keep coming back to them?
+
+**Question 9**
+
+Have you ever downloaded or used an application related to mental health, wellness, meditation, sleep, habits, or emotional tracking?
+
+If yes:
+
+Did you continue using it, or did you eventually stop opening it? Why?
+
+#### 5. Hypothesis Validation: Engagement, Personalization & Gamification (2–3 minutes)
+
+**Purpose:** Explore what could make self-care easier to practice regularly and test whether personalization and playful elements could increase engagement without trivializing mental health.
+
+**Question 10**
+
+Imagine there is a tool that can help you feel calmer or more emotionally regulated in just two or three minutes. What would it need to have for you to want to use it again the next day?
+
+**Question 11**
+
+Some applications use elements such as:
+
+* Daily streaks
+* Progress tracking
+* Small challenges
+* Achievements
+* Levels
+* Characters or avatars
+* Rewards
+* Personalized recommendations
+
+Would any of these make taking care of your well-being more engaging, or would they make mental health feel less serious?
+
+Why?
+
+**Question 12**
+
+When you are stressed or emotionally overwhelmed, how would you want a wellness application to feel?
+
+*Examples: simple, fast, friendly, relaxing, playful, empathetic, private, personalized, or conversational.*
+
+**Question 13**
+
+Would you prefer an experience like this to be completely private, or would you be comfortable sharing certain achievements or activities with friends?
+
+If so, what would you be willing to share, and what would you never share?
+
+#### 6. Professional Support & Trust (1–2 minutes)
+
+**Purpose:** Understand the barriers between students and professional mental-health support and explore how a digital tool could serve as a bridge rather than a replacement for professional care.
+
+**Question 14**
+
+When you feel that a problem is becoming too difficult to manage by yourself, how do you know when it is time to ask for help?
+
+**Question 15**
+
+If you wanted to talk to a psychologist or seek professional support, would you know exactly where to go?
+
+How easy or difficult would it be for you to take that first step?
+
+**Question 16**
+
+What would a wellness application need to have for you to trust its recommendations?
+
+*Examples: professional validation, scientific sources, university support, privacy, transparency about data, or control over personal information.*
+
+#### 7. Ideal Experience (1–2 minutes)
+
+**Purpose:** Allow the user to describe the ideal solution based on their needs without imposing predefined features.
+
+**Question 17**
+
+Imagine you could have a tool on your phone that helped you during difficult moments. Without thinking about technical limitations, what would you want it to do for you?
+
+**Question 18**
+
+Imagine it is 11:00 p.m., you have an exam tomorrow, and you are extremely stressed. You open the application.
+
+What would you want to happen during the next five minutes?
+
+**Question 19**
+
+If you could only keep one feature or capability from everything you just described, which one would be the most important?
+
+Why?
+
+#### 8. Wrap-Up (1 minute)
+
+**Purpose:** Close the interview, capture any insights that were not covered, and leave the door open for future interviews or prototype testing.
+
+**Question 20**
+
+If you could change just one thing about how university students receive support for their well-being, what would you change?
+
+**Script:**
+
+> "That was very helpful, thank you! Is there anything else about stress, well-being, self-care, or asking for help as a student that you think is important and that we didn't discuss?"
+
+**Optional Question:**
+
+Do you know another student who might have a different experience from yours and who could be interesting for us to interview?
+```
+
+### Interview Evidence
+* [Interview Lex Betancourt](https://uniandes-my.sharepoint.com/:u:/g/personal/l_betancourte_uniandes_edu_co/IQCT8sAn1wB9TaxhKYX4cZGIAQJOr1NTvs0OIbx2_o7NSGc)
