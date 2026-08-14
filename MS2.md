@@ -321,3 +321,24 @@ Do you know another student who might have a different experience from yours and
 
 ### Interview Evidence
 * [Interview Lex Betancourt](https://uniandes-my.sharepoint.com/:u:/g/personal/l_betancourte_uniandes_edu_co/IQCT8sAn1wB9TaxhKYX4cZGIAQJOr1NTvs0OIbx2_o7NSGc)
+
+
+
+
+## **3. Interview Summary**
+
+
+
+## **4. What-How-Why Methodology**
+
+
+
+## **5. Journey Maps**
+
+
+
+## **6. Brainstorming Process**
+
+
+
+## **7. Prototype**
