@@ -654,6 +654,9 @@ Imagine that between classes you could order and pay from your phone and just sh
 
 ### Interview Evidence
 
+https://github.com/user-attachments/assets/d305ce3e-35af-4f0b-b766-73159049968b
+
+
 
 ________
 ## **3. Interviews Summary**
