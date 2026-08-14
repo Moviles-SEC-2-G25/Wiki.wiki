@@ -571,7 +571,7 @@ Some saved content is video or audio — a recipe explained in a reel, a tip in 
 ### Interview Evidence
 * [Interview Alejandro Pardo](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/interview_Alejandro.mp4)
 
-* [Transcript](https://uniandes-my.sharepoint.com/:w:/g/personal/l_betancourte_uniandes_edu_co/IQCbZDPbBDZFQLKU7qItf3pdAa7p5DMYiRK8tvonFSIUunI?e=gyrYQX)
+* [Transcript](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/interview_transcript_alejandro.md)
 
 ________
 ## **3. Interviews Summary**
