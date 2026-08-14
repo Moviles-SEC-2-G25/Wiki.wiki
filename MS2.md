@@ -325,7 +325,7 @@ Do you know another student who might have a different experience from yours and
 * [Transcript](https://uniandes-my.sharepoint.com/:w:/g/personal/l_betancourte_uniandes_edu_co/IQCbZDPbBDZFQLKU7qItf3pdAa7p5DMYiRK8tvonFSIUunI?e=gyrYQX)
 
 ________
-# **Interview Structure: Content Centralization -Julian Ramirez  **
+## **Interview Structure: Content Centralization -Julian Ramirez**
 
 **Interviewee:** [Name]
 **Interview time:** 15–20 minutes
@@ -353,8 +353,6 @@ To identify the situations and types of content that trigger the need to save so
 **Why:**
 To understand the student's current saving behavior and the different methods or workarounds they use.
 
----
-
 ## 2. Problem Exploration: Losing Saved Content
 
 ### Question 4
@@ -378,7 +376,6 @@ To identify the barriers that prevent students from organizing their saved conte
 **Why:**
 To identify the student's main functional or emotional need when dealing with saved content.
 
----
 
 ## 3. Current Organization & Digital Tools
 
@@ -403,7 +400,6 @@ To identify the characteristics, habits, or motivations that make digital produc
 **Why:**
 To understand why students maintain or abandon organization tools and identify factors that affect long-term use.
 
----
 
 ## 4. Engagement, Personalization & Gamification
 
@@ -435,7 +431,6 @@ To understand the qualities and type of experience students expect from a conten
 **Why:**
 To understand privacy expectations and whether students would value any social or sharing features.
 
----
 
 ## 5. Trust & Getting Overwhelmed
 
@@ -460,7 +455,6 @@ To identify difficulties involved in starting the organization process and wheth
 **Why:**
 To identify the factors that influence trust, especially privacy, transparency, control over personal information, and data security.
 
----
 
 ## 6. Ideal Experience
 
@@ -485,7 +479,6 @@ To translate abstract expectations into a concrete interaction and understand wh
 **Why:**
 To prioritize the student's needs and identify the feature or capability with the greatest perceived value.
 
----
 
 ## 7. Wrap-Up
 
@@ -503,7 +496,6 @@ To identify the student's most important unmet need and capture a final insight 
 **Why:**
 To give the interviewee an opportunity to mention relevant experiences, needs, or problems that were not covered by the interview questions.
 
----
 
 ### Interviewer Note
 
