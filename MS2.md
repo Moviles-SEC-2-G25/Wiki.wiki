@@ -701,6 +701,9 @@ Situation | What | How | Why | Who
 ### **Journey Map 1: Sidequests - Breaking out of the comfort zone (Problem)**
 <img width="1984" height="696" alt="journey_map_sidequests" src="https://github.com/user-attachments/assets/b1b03b07-4620-4d7d-842a-99922030d044" />
 
+### **Journey Map 2: Sidequests - Skip the Line Campus Lunch Pickup (Problem)**
+<img width="950" height="587" alt="image" src="https://github.com/user-attachments/assets/6d94878c-c46e-416f-82ab-b89d437b48f1" />
+
 
 ## **6. Brainstorming Process**
 
