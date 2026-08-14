@@ -572,6 +572,88 @@ Some saved content is video or audio — a recipe explained in a reel, a tip in 
 * [Interview Alejandro Pardo](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/interview_Alejandro.mp4)
 
 * [Transcript](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/interview_transcript_alejandro.md)
+_________
+### **Interview Structure: Julián Contreras**
+
+* **Interviewee:** Sebastián Rodriguez (22 year old, Colombian male, Uniandes student)
+* **Interview time:** 7–8 minutes
+* **Related problem:** Skip the Line Campus Lunch Pickup
+* **Objective:** Validate whether waiting in line is a real pain point during the campus lunch break, understand what students sacrifice because of it, and test whether pre-ordering with a scheduled pickup would fit their actual daily flow.
+
+#### 1. Introduction (1 minute)
+
+**Purpose:** Set expectations, create a relaxed environment, and gain consent to record.
+
+**Script:**
+
+> "Hi! I'm working on a project about how students eat on campus during the day. There are no right or wrong answers, I'm just interested in what you actually do. It'll take less than 10 minutes. Do you mind if I record the audio just so I don't miss anything?"
+
+#### 2. Warm-Up & Current Routine (1–2 minutes)
+
+**Purpose:** Understand the interviewee's real baseline behavior around lunch on campus, before introducing any notion of a problem.
+
+**Question 1**
+
+Walk me through your last lunch on campus, step by step: from the moment you realized you were hungry until you actually sat down to eat.
+
+*Purpose: Reconstruct a real, concrete sequence of events instead of a generalization, so we can map each step of the journey and detect where time is lost.*
+
+*Follow-ups: What time was it? Were you alone or with someone? How long did the whole thing take?*
+
+**Question 2**
+
+Of that whole break, how much time would you say you spent waiting versus actually eating?
+
+*Purpose: Quantify the perceived cost of waiting and see whether the interviewee experiences it as a problem or as something normal and accepted.*
+
+#### 3. Problem Exploration: The Friction (2–3 minutes)
+
+**Purpose:** Understand the pain points and the trade-offs students already make. Are they choosing what they want to eat, or what the line allows them to eat?
+
+**Question 3**
+
+Tell me about the last time you didn't eat what you wanted on campus — you settled for something else, ate somewhere else, or skipped lunch entirely. What exactly happened?
+
+*Purpose: Surface the concrete friction (queue length, class schedule, price, crowding) through a real past event, and reveal the hidden cost of the problem.*
+
+*Follow-ups: What did you end up doing instead? How did that make you feel? Does that happen often?*
+
+**Question 4**
+
+When you know a place is going to be packed, what do you do about it?
+
+*Purpose: Identify the workarounds and hacks users already invented on their own, since an existing workaround is the strongest evidence that a real need exists.*
+
+*Follow-ups: Does someone save you a spot? Do you go earlier or later? Do you send a message to a friend?*
+
+#### 4. Hypothesis Validation: Pre-Ordering & Pickup (2–3 minutes)
+
+**Purpose:** Test the pre-order and scheduled-pickup trigger, grounding it in past behavior first so the answers are not purely speculative, and without explicitly pitching the app.
+
+**Question 5**
+
+Have you ever ordered food from your phone to pick it up in person instead of having it delivered? How did that go?
+
+*Purpose: Anchor the hypothesis in real prior behavior and detect whether the mental model of "order now, pick up later" already exists for this user.*
+
+*Follow-ups: Did you keep using it? What made you stop?*
+
+**Question 6**
+
+Imagine that between classes you could order and pay from your phone and just show up at a set time to pick your food up. Walk me through when in your day you would actually use that — and what would make you not trust it.
+
+*Purpose: Test the fit of the proposed solution against the user's real schedule, and deliberately probe for the objections (paying in advance, food not ready, no confirmation) that would break adoption.*
+
+#### 5. Wrap-Up (1 minute)
+
+**Purpose:** Close the interview and capture anything relevant that the script did not cover.
+
+**Script:**
+
+> "That's super helpful, thank you! Is there anything else about eating on campus that annoys you and that we didn't talk about? Thanks for your time."
+
+#### Interview Evidence
+
 
 ________
 ## **3. Interviews Summary**
