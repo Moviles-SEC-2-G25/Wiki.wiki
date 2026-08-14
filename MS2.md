@@ -331,7 +331,7 @@ Do you know another student who might have a different experience from yours and
 
 
 ## **4. What-How-Why Methodology**
-### **Lucas Mejia**
+### **Lucas Mejia: Breaking out of the comfort zone (Problem)**
 | Situation | What | How | Why  |
 | :--- | :--- | :--- | :--- |
 | **1: Adhering to a Highly Repetitive Free-Time Routine** | Camilo spends 90% of his free time repeating the exact same typical activities in his daily life after finishing work. | Once his workday ends, he defaults to highly familiar, repetitive behaviors such as talking to his sister, watching TV series or movies, or playing basketball. | These activities represent his immediate comfort zone. They require minimal cognitive effort, present no social anxiety, and do not demand active planning or coordination, making them highly comfortable fallback options that he repeats out of habit. |
