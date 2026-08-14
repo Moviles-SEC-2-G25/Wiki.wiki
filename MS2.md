@@ -501,6 +501,77 @@ To give the interviewee an opportunity to mention relevant experiences, needs, o
 
 Ask about **real past experiences** whenever possible instead of hypothetical behavior. Let the interviewee answer spontaneously before using examples or suggested options. Avoid proposing specific features too early, as this can bias the responses. 
 
+
+### **Interview Structure: Alejandro Pardo**
+
+* **Interviewee:** Arianna Ortiz (21 year old, Colombian female, Uniandes student)
+* **Interview time:** 6–7 minutes
+* **Objective:** Validate whether users actually lose track of content they save across social platforms, understand their current (likely broken) organization system, and test reactions to centralization, tagging, and transcription as solutions — without pitching the app too early.
+
+#### 1. Introduction (1 minute)
+
+**Purpose:** Set expectations, create a relaxed environment, and gain consent.
+
+**Script:**
+
+> "Hi! Thank you so much for taking the time to participate. The goal of this conversation is to get a better understanding of how people handle the content they find online specifically the content they find interesting or useful and want to save to revisit later. This could be anything: Instagram posts, TikToks, YouTube videos, recipes, products you want to buy, recommendations, articles, podcasts, and so on. We are interested in understanding what you currently do when you come across something you want to keep: where you save it, how you organize it, and what happens to that content afterward. Is it okay if I take some notes during the conversation?”
+
+#### 2. Warm-Up & Current Routine (1–2 minutes)
+
+**Purpose:** Understand baseline behavior — where and how much they save, without leading them toward the problem yet.
+
+**Question 1**
+
+Think about the last week. How often did you save, bookmark, or screenshot something online because you wanted to come back to it later?
+
+**Question 2**
+
+Where does that saved content usually end up? (Instagram saved folder, screenshots, notes app, Pinterest, WhatsApp to yourself, etc.)
+
+#### 3. Problem Exploration: Losing Track (2 minutes)
+
+**Purpose:** Surface the actual pain — do things get lost, forgotten, or never revisited? Is this a real friction or a non-issue?
+
+**Question 3**
+
+Tell me about a time you tried to find something you knew you'd saved — a video, a post, a recipe, a product — but couldn't remember where you'd put it. What happened?
+
+**Question 4**
+
+How often would you say saved content just... sits there and never gets used? Why do you think that happens?
+
+**Question 5**
+If you had to explain your current "system" for organizing saved content to someone else, what would you say?
+
+#### 4. Hypothesis Validation: Centralization, Tags & Transcription (1.5–2 minutes)
+
+**Purpose:** Test specific solution triggers — a single organized space, personal notes/tags, and transcription — without over-explaining the app.
+
+**Question 6**
+
+Imagine there was one place where everything you saved from any app — Instagram, TikTok, YouTube, WhatsApp — automatically landed, already organized. Would that change how you use saved content? How?
+
+**Question 7**
+
+If you could add a quick personal note or tag to something you saved (like "recipe for Sunday" or "gift idea for mom"), do you think you'd actually use that feature, or would it feel like extra work?
+
+**Question 8**
+
+Some saved content is video or audio — a recipe explained in a reel, a tip in a podcast clip. Would having that automatically turned into searchable text be useful to you? Why or why not?
+
+#### 5. Wrap-Up (1 minute)
+
+**Purpose:** Close the interview and leave room for anything uncovered.
+
+**Script:**
+
+> "That's really helpful, thank you! Is there anything else about how you save or lose track of content that we didn't cover?"
+
+### Interview Evidence
+* [Interview Lex Betancourt](https://uniandes-my.sharepoint.com/:u:/g/personal/l_betancourte_uniandes_edu_co/IQCT8sAn1wB9TaxhKYX4cZGIAQJOr1NTvs0OIbx2_o7NSGc)
+
+* [Transcript](https://uniandes-my.sharepoint.com/:w:/g/personal/l_betancourte_uniandes_edu_co/IQCbZDPbBDZFQLKU7qItf3pdAa7p5DMYiRK8tvonFSIUunI?e=gyrYQX)
+
 ________
 ## **3. Interviews Summary**
 
