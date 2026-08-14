@@ -322,6 +322,7 @@ Do you know another student who might have a different experience from yours and
 ### Interview Evidence
 * [Interview Lex Betancourt](https://uniandes-my.sharepoint.com/:u:/g/personal/l_betancourte_uniandes_edu_co/IQCT8sAn1wB9TaxhKYX4cZGIAQJOr1NTvs0OIbx2_o7NSGc)
 
+* [Transcript](https://uniandes-my.sharepoint.com/:w:/g/personal/l_betancourte_uniandes_edu_co/IQCbZDPbBDZFQLKU7qItf3pdAa7p5DMYiRK8tvonFSIUunI?e=gyrYQX)
 
 
 
