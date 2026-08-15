@@ -796,3 +796,11 @@ The solutions were not generated randomly. They were directly connected to the *
 
 ## **7. Prototype**
 [Figma Prototype](https://evoke-sable-68054762.figma.site/)
+[Prototype video](https://uniandes-my.sharepoint.com/:v:/g/personal/l_betancourte_uniandes_edu_co/IQB8WSumE1q6R4lA70Bh-9o9AWAJynG18dVVC4tVPqUA6iY?e=hfXVh7)
+
+### Disclaimer
+
+It should be noted that the video shows Lucas Mejía, Alejandro Pardo, and Julián Contreras in the same location; for this reason, they turned on the camera to prove that everyone was present.
+
+The order of appearance was as follows: Lucas Mejía, Sebastián Maldonado, Lex Betancourt, Julián Ramírez, Alejandro Pardo, and Julián Contreras.
+
