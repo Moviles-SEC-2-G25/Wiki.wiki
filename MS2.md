@@ -135,6 +135,8 @@ Would you like to have the option to pay from within the app?
 
 ### Interview Evidence
 * [Interview Sebastian Maldonado](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Entrevista%20Mo%CC%81viles%20Sebasti%C3%A1n%20Maldonado.m4a)
+### Transcript Evidence
+* [Transcript Sebastian Maldonado](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/videos/Transcript_Sebastian_Maldonado.md)
 _________________
 ### **Interview Structure: Wellness Made Fun - Lex Betancourt**
 
