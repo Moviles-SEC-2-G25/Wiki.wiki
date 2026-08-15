@@ -795,8 +795,8 @@ This allowed the team to compare practical solutions with more innovative, engag
 The solutions were not generated randomly. They were directly connected to the **observed user behaviors, interview insights, pain points, and opportunities** identified in the previous research activities.
 
 ## **7. Prototype**
-[Figma Prototype](https://evoke-sable-68054762.figma.site/)
-[Prototype video](https://uniandes-my.sharepoint.com/:v:/g/personal/l_betancourte_uniandes_edu_co/IQB8WSumE1q6R4lA70Bh-9o9AWAJynG18dVVC4tVPqUA6iY?e=hfXVh7)
+* [Figma Prototype](https://evoke-sable-68054762.figma.site/)
+* [Prototype video](https://uniandes-my.sharepoint.com/:v:/g/personal/l_betancourte_uniandes_edu_co/IQB8WSumE1q6R4lA70Bh-9o9AWAJynG18dVVC4tVPqUA6iY?e=hfXVh7)
 
 ### Disclaimer
 
