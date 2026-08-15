@@ -735,15 +735,68 @@ ______
 
 The brainstorming process started individually. Each team member reviewed the situations, journey maps, and interview findings related to their assigned problem and generated possible solutions based on the needs, frustrations, and opportunities identified. All ideas were then placed on a shared whiteboard without filtering them beforehand.
 
-During class, the team reviewed the complete set of ideas, discussed their potential value, and organized them into four categories: The Rational Choice, The Most Likely to Delight, The Darling, and The Long Shot. This helped us compare practical solutions with more innovative, engaging, or experimental alternatives.
+### **Brainstorming Process**
 
-### Solutions Generated
-Skip the Line Campus Lunch Pickup - Julian Contreras & Sebastian Maldonado: pre-order and scheduled pickup; live menu availability; real-time crowd maps; schedule-aware lunch planning; group lunch ordering; integrated ordering and payment; order-ready notifications; one-tap reordering; wait-time warnings based on available free time; scheduled “ready by” pickup times; and ordering directly from the classroom.
-Breaking Out of the Comfort Zone - Lucas Mejia: playful challenge-based activities; a side-quest platform for discovering new experiences; sharing discoveries with friends; completing challenges over a defined period; and community challenges in predefined public locations.
-Content Centralization - Julian Ramirez & Alejandro Pardo: unified cross-platform search; automatic backups of saved content; AI-based content categorization; a minimal search-first interface; personalized AI-generated organization structures; a unified inbox for saved posts; automatic visual boards; contextual resurfacing of forgotten content; and keyword/image-based cross-platform search.
-Wellness Made Fun - Lex Betancourt: an Instant Emotional Reset for quick 2–3 minute support; a Personalized Emotional Companion; wellness recommendations based on familiar activities such as music or walking; a Mental Clutter Organizer to turn overwhelming thoughts into clear next steps; and an Emotional First-Aid Gateway that guides users toward self-care, guided support, or professional help.
+The brainstorming process started individually. Each team member reviewed the situations, journey maps, and interview findings related to their assigned problem and generated possible solutions based on the needs, frustrations, and opportunities identified.
 
-This process ensured that the proposed solutions were not generated randomly, but were directly connected to observed user behaviors, interview insights, identified pain points, and opportunities found during the previous research activities.
+All ideas were then placed on a shared whiteboard without filtering them beforehand.
+
+During class, the team reviewed the complete set of ideas, discussed their potential value, and organized them into four categories:
+
+* **The Rational Choice**
+* **The Most Likely to Delight**
+* **The Darling**
+* **The Long Shot**
+
+This allowed the team to compare practical solutions with more innovative, engaging, or experimental alternatives.
+
+### **Solutions Generated**
+
+#### **Skip the Line Campus Lunch Pickup - Julian Contreras & Sebastian Maldonado**
+
+* Pre-order and scheduled pickup.
+* Live menu availability.
+* Real-time crowd maps.
+* Schedule-aware lunch planning.
+* Group lunch ordering.
+* Integrated ordering and payment.
+* Order-ready notifications.
+* One-tap reordering.
+* Wait-time warnings based on available free time.
+* Scheduled “ready by” pickup times.
+* Ordering directly from the classroom.
+
+#### **Breaking Out of the Comfort Zone - Lucas Mejia**
+
+* Playful challenge-based activities.
+* A side-quest platform for discovering new experiences.
+* Sharing discoveries with friends.
+* Completing challenges over a defined period.
+* Community challenges in predefined public locations.
+
+#### **Content Centralization - Julian Ramirez & Alejandro Pardo**
+
+* Unified cross-platform search.
+* Automatic backups of saved content.
+* AI-based content categorization.
+* A minimal search-first interface.
+* Personalized AI-generated organization structures.
+* A unified inbox for saved posts.
+* Automatic visual boards.
+* Contextual resurfacing of forgotten content.
+* Keyword/image-based cross-platform search.
+
+#### **Wellness Made Fun - Lex Betancourt**
+
+* **Instant Emotional Reset:** quick 2–3 minute emotional support.
+* **Personalized Emotional Companion:** a customizable and empathetic assistant.
+* **Wellness Through Familiar Activities:** recommendations based on activities such as music, walking, writing, or breathing.
+* **Mental Clutter Organizer:** organize overwhelming thoughts into clear next steps.
+* **Emotional First-Aid Gateway:** guide users toward self-care, guided support, or professional help.
+
+### **Outcome**
+
+The solutions were not generated randomly. They were directly connected to the **observed user behaviors, interview insights, pain points, and opportunities** identified in the previous research activities.
 
 ## **7. Prototype**
 [Filma Prototype](https://evoke-sable-68054762.figma.site/)
