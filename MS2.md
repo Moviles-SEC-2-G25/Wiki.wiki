@@ -733,10 +733,6 @@ ______
 ## **6. Brainstorming Process**
 <img width="1245" height="1128" alt="Sidequest type platforma that offers different type of opportunitues for people to do new things" src="https://github.com/user-attachments/assets/457c268c-5dd4-470c-9861-03013d57032b" />
 
-The brainstorming process started individually. Each team member reviewed the situations, journey maps, and interview findings related to their assigned problem and generated possible solutions based on the needs, frustrations, and opportunities identified. All ideas were then placed on a shared whiteboard without filtering them beforehand.
-
-### **Brainstorming Process**
-
 The brainstorming process started individually. Each team member reviewed the situations, journey maps, and interview findings related to their assigned problem and generated possible solutions based on the needs, frustrations, and opportunities identified.
 
 All ideas were then placed on a shared whiteboard without filtering them beforehand.
@@ -799,4 +795,4 @@ This allowed the team to compare practical solutions with more innovative, engag
 The solutions were not generated randomly. They were directly connected to the **observed user behaviors, interview insights, pain points, and opportunities** identified in the previous research activities.
 
 ## **7. Prototype**
-[Filma Prototype](https://evoke-sable-68054762.figma.site/)
+[Figma Prototype](https://evoke-sable-68054762.figma.site/)
