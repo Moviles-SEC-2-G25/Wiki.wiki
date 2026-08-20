@@ -33,13 +33,9 @@ The interview revealed several important behaviors:
 
 These findings suggested that the problem is not simply a lack of activities. A major opportunity is to **reduce the effort required to discover, select, and start something different**.
 
-### **Evidence**
+These insights were documented and later validated through empathy maps and journey mapping
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a12ba8c6-857d-49f7-b493-8e8fa69f3f61" />
 
-<!-- Insert screenshot of the interview or interview insights here -->
-
-![Interview Evidence](PASTE_IMAGE_URL_HERE)
-
-> **Suggested image:** Screenshot of the interview transcript highlighting Camilo's repetitive routine, his preference for externally organized activities, and his reaction to small playful challenges.
 
 ---
 
@@ -98,14 +94,6 @@ These situations helped identify the main design opportunities:
 - Match activities with personal interests.
 - Allow different levels of social exposure.
 - Make the first step extremely easy.
-
-### **Evidence**
-
-<!-- Insert screenshot of the What–How–Why situations table here -->
-
-![Situation Analysis Evidence](PASTE_IMAGE_URL_HERE)
-
-> **Suggested image:** Screenshot of the four What–How–Why situations derived from Camilo's interview.
 
 ---
 
@@ -183,16 +171,6 @@ Main barriers:
 Opportunity:
 
 Build an **explorer identity** through personalized progress and continuously refreshed experiences.
-
-### **Evidence**
-
-<!-- Insert Customer Journey Map screenshot here -->
-
-![Customer Journey Map](PASTE_IMAGE_URL_HERE)
-
-> **Suggested image:** Complete Customer Journey Map showing objectives, needs, emotions, and barriers across the five stages.
-
----
 
 ## 5. Define Phase — Problem Framing
 
