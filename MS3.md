@@ -371,9 +371,7 @@ For this reason, the Side-Quest Discovery Platform was selected as the **core so
 
 ## 10. Final Selected Solution
 
-The final concept selected was:
-
-# **Side-quests: Breaking Out of the Routine**
+The final concept selected was: **Side-quests: Discovery Platform**
 
 The application provides users with **small, personalized, game-like activities designed to introduce variety into everyday life without requiring significant planning**.
 
