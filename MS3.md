@@ -484,23 +484,12 @@ After completing or skipping a quest, the app could ask for extremely simple fee
 
 This information could improve future recommendations without requiring long questionnaires.
 
----
-
-## 12. Smart Feature Validation Against Research
-
-| Research Insight | Design Response | Smart Feature |
-| :--- | :--- | :--- |
-| Repetitive free-time routine | Provide external inspiration | Personalized quest recommendations |
-| User joins plans when someone else organizes them | Remove planning effort | Automatic quest generation |
-| Social environments can create friction | Allow control over social exposure | Social comfort personalization |
-| Strong interests motivate exploration | Match quests with interests | Interest-based recommendations |
-| Complex challenges reduce participation | Start with small actions | Adaptive difficulty |
-| Too many choices can create paralysis | Limit and prioritize options | Context-aware filtering |
-| Novelty may disappear over time | Continuously adapt experiences | Recommendation learning |
+These smart features were derived directly from the barriers identified in the interview, What–How–Why situations, and Customer Journey Map, particularly planning friction, choice overload, social discomfort, and the need for personally relevant challenges.
 
 ---
 
-## 13. Validation Against the Customer Journey
+
+## 12. Validation Against the Customer Journey
 
 The final solution was also mapped against each stage of the Customer Journey.
 
@@ -516,7 +505,7 @@ This ensures that the selected concept addresses the complete experience rather 
 
 ---
 
-## 14. Application of Concepts Taught in Class
+## 13. Application of Concepts Taught in Class
 
 The new brainstorming process explicitly applied the following concepts:
 
@@ -547,7 +536,7 @@ The process did not end after generating multiple Post-its. Instead, the team:
 
 ---
 
-## 15. Conclusion
+## 14. Conclusion
 
 The brainstorming process moved from user evidence to a concrete solution rather than starting with a predetermined application idea.
 
