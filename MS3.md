@@ -1,5 +1,3 @@
-# **Micro Sprint 3**
-
 # **1. Brainstorming Process**
 ## 1. Objective of the Brainstorming Phase
 
