@@ -34,7 +34,7 @@ The interview revealed several important behaviors:
 These findings suggested that the problem is not simply a lack of activities. A major opportunity is to **reduce the effort required to discover, select, and start something different**.
 
 These insights were documented and later validated through empathy maps and journey mapping
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a12ba8c6-857d-49f7-b493-8e8fa69f3f61" />
+<img width="1720" height="1080" alt="image" src="https://github.com/user-attachments/assets/a12ba8c6-857d-49f7-b493-8e8fa69f3f61" />
 
 
 ---
