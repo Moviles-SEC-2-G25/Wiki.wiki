@@ -1,4 +1,586 @@
 # **Micro Sprint 3**
 
-## **1. Brainstorming Process**
-Below is the list of problems selected by the team for analysis during this sprint:
+# **1. Brainstorming Process**
+## 1. Objective of the Brainstorming Phase
+
+The purpose of this new brainstorming phase was to transform the insights obtained from the **interview, What–How–Why situations, and Customer Journey Map** into possible solutions for the selected problem:
+
+### **Side-quests: Breaking Out of the Routine**
+
+People often struggle to break out of their routines and find the motivation to try new things. Although they may be interested in exploring different activities, remaining inside their comfort zone usually requires less effort, planning, and social exposure.
+
+The brainstorming process followed a user-centered Design Thinking approach:
+
+1. **Empathize** — Understand actual behaviors and motivations.
+2. **Define** — Identify the main barriers behind routine inertia.
+3. **Ideate** — Generate multiple possible solutions using divergent thinking.
+4. **Converge** — Compare, classify, and combine the most promising ideas.
+5. **Prototype** — Define a final concept that can later be tested with users.
+
+---
+
+## 2. Empathize Phase — Interview Insights
+
+The process started by analyzing the interview conducted with **Camilo Sánchez**, a 22-year-old student.
+
+The interview revealed several important behaviors:
+
+- Around **90% of his free time is spent repeating familiar activities**.
+- He is willing to try new activities when someone else has already organized the plan.
+- Planning and initiating a different activity by himself creates additional friction.
+- Unfamiliar social environments can prevent him from accepting a new experience.
+- Strong personal interest can overcome this social barrier.
+- Small and simple challenges are more attractive than complex activities that require significant time or preparation.
+- Sharing achievements is not necessarily a primary motivation; the experience itself can be enough.
+
+These findings suggested that the problem is not simply a lack of activities. A major opportunity is to **reduce the effort required to discover, select, and start something different**.
+
+### **Evidence**
+
+<!-- Insert screenshot of the interview or interview insights here -->
+
+![Interview Evidence](PASTE_IMAGE_URL_HERE)
+
+> **Suggested image:** Screenshot of the interview transcript highlighting Camilo's repetitive routine, his preference for externally organized activities, and his reaction to small playful challenges.
+
+---
+
+## 3. Situation Analysis — What, How, Why
+
+The interview findings were structured into four situations using the **What–How–Why method**.
+
+### Situation 1 — Repetitive Free-Time Routine
+
+**What:**  
+Camilo spends most of his free time repeating the same activities.
+
+**How:**  
+After work, he usually chooses familiar activities such as watching movies, talking to his sister, or playing basketball.
+
+**Why:**  
+These activities require almost no planning or uncertainty and represent his immediate comfort zone.
+
+### Situation 2 — Joining Externally Organized Plans
+
+**What:**  
+Camilo sometimes participates in activities outside his routine.
+
+**How:**  
+He usually joins when another person has already proposed and organized the activity.
+
+**Why:**  
+Removing the planning and coordination effort significantly lowers the barrier to participation.
+
+### Situation 3 — Social Barrier
+
+**What:**  
+Camilo rejects some opportunities to try unfamiliar activities.
+
+**How:**  
+He avoided a mountain-climbing activity because it involved people he did not know.
+
+**Why:**  
+The combination of an unfamiliar activity and unfamiliar people created too much social friction.
+
+### Situation 4 — Intrinsic Interest Overcomes Friction
+
+**What:**  
+Camilo sometimes voluntarily tries completely new experiences.
+
+**How:**  
+He is willing to enter unfamiliar environments when the activity strongly interests him.
+
+**Why:**  
+Personal curiosity can become strong enough to overcome uncertainty and social discomfort.
+
+These situations helped identify the main design opportunities:
+
+- Reduce planning effort.
+- Reduce choice overload.
+- Match activities with personal interests.
+- Allow different levels of social exposure.
+- Make the first step extremely easy.
+
+### **Evidence**
+
+<!-- Insert screenshot of the What–How–Why situations table here -->
+
+![Situation Analysis Evidence](PASTE_IMAGE_URL_HERE)
+
+> **Suggested image:** Screenshot of the four What–How–Why situations derived from Camilo's interview.
+
+---
+
+## 4. Customer Journey Map Analysis
+
+A Customer Journey Map was created to explore how a user could move from routine inertia to trying new activities.
+
+The journey was divided into five stages:
+
+1. **Spark of Interest and Inertia**
+2. **Quest Discovery and Choice**
+3. **Quest Execution and Experience**
+4. **Post-Quest Reflection and Loot**
+5. **Integration and Behavior Change**
+
+The map identified important needs and barriers throughout the experience.
+
+### Stage 1 — Spark of Interest
+
+Main barriers:
+
+- “I am too tired.”
+- “I will do it later.”
+- Routine habit inertia.
+
+Opportunity:
+
+Provide a **small, playful, low-commitment prompt** that makes starting feel easy.
+
+### Stage 2 — Quest Discovery
+
+Main barriers:
+
+- Too many options.
+- Choice paralysis.
+- Vague descriptions.
+- Complex interfaces.
+
+Opportunity:
+
+Show a small number of **clearly categorized and relevant side-quests** based on context.
+
+### Stage 3 — Quest Execution
+
+Main barriers:
+
+- Unexpected difficulty or cost.
+- Social anxiety.
+- Physical or environmental limitations.
+
+Opportunity:
+
+Provide simple instructions and adapt activities to the user's situation.
+
+### Stage 4 — Reflection and Rewards
+
+Main barriers:
+
+- Rewards may feel meaningless or childish.
+- Lack of feedback.
+- Lack of perceived progress.
+
+Opportunity:
+
+Use meaningful reflection, progress tracking, and optional achievements instead of rewards only for their own sake.
+
+### Stage 5 — Long-Term Integration
+
+Main barriers:
+
+- Novelty may disappear.
+- Too much planning.
+- Lack of long-term motivation.
+
+Opportunity:
+
+Build an **explorer identity** through personalized progress and continuously refreshed experiences.
+
+### **Evidence**
+
+<!-- Insert Customer Journey Map screenshot here -->
+
+![Customer Journey Map](PASTE_IMAGE_URL_HERE)
+
+> **Suggested image:** Complete Customer Journey Map showing objectives, needs, emotions, and barriers across the five stages.
+
+---
+
+## 5. Define Phase — Problem Framing
+
+After combining the interview, situations, and journey map, the problem was reframed into the following design question:
+
+### **How might we make trying new experiences easy, personally relevant, and playful enough that users can break routine inertia without requiring significant planning or social effort?**
+
+This framing focuses on four main needs:
+
+- **Low friction**
+- **Personal relevance**
+- **Small achievable actions**
+- **Playful motivation**
+
+---
+
+## 6. Divergent Thinking — Idea Generation
+
+The ideation phase initially followed a **divergent thinking process**.
+
+Each team member independently generated possible solutions based on the findings from their interviews, situations, and journey maps. No ideas were rejected during this stage.
+
+The rules followed were:
+
+- Prioritize quantity before evaluation.
+- Avoid criticism during idea generation.
+- Explore both realistic and unconventional ideas.
+- Build solutions from observed user needs.
+- Avoid limiting ideas according to current technical constraints.
+
+All ideas were then placed on a shared whiteboard so they could be reviewed together.
+
+### **Evidence**
+
+<!-- Insert screenshot of the original brainstorming whiteboard here -->
+
+![Divergent Brainstorming Board](PASTE_IMAGE_URL_HERE)
+
+> **Suggested image:** Screenshot of the shared whiteboard showing the initial solution Post-its generated by all team members before classification.
+
+---
+
+## 7. Solutions Generated for Breaking Out of the Routine
+
+From the interview and research related to this problem, five main solution concepts were generated.
+
+### 1. Playful Challenge Application
+
+An application that periodically gives users small and playful challenges that encourage them to try something different.
+
+Example:
+
+> “Take a different route home today.”
+
+---
+
+### 2. Side-Quest Discovery Platform
+
+A platform containing different categories of optional side-quests that users can explore according to their interests, available time, and desired difficulty.
+
+Possible categories:
+
+- Food
+- Sports
+- Creativity
+- Nature
+- Social
+- Exploration
+- Learning
+
+---
+
+### 3. Shared Discoveries and Challenges
+
+Users could optionally share completed activities or discoveries with friends, allowing one person's experience to inspire another person's next side-quest.
+
+---
+
+### 4. Long-Term Quest Challenges
+
+The application could create longer challenges such as:
+
+> “Complete 10 different side-quests this month.”
+
+This would encourage users to progressively introduce more variety into their routines.
+
+---
+
+### 5. Community Side-Quests
+
+Users could participate in challenges linked to predefined public locations, events, or communities, creating game-like opportunities to interact with other people.
+
+This idea directly explores the social barrier identified in the interview, but requires careful design because unfamiliar social situations can also discourage participation.
+
+---
+
+## 8. Convergent Thinking — Idea Classification
+
+After the divergent stage, the team performed a **convergent thinking process** during class.
+
+Instead of keeping every idea as an independent solution, the ideas were discussed and organized according to four categories taught in class:
+
+### **The Rational Choice**
+
+The solution that best balances user value, feasibility, and direct connection to the identified problem.
+
+**Selected concept:**  
+**Side-Quest Discovery Platform**
+
+It directly reduces planning effort while allowing users to choose activities according to their interests and availability.
+
+---
+
+### **The Most Likely to Delight**
+
+The idea most likely to create an enjoyable and memorable user experience.
+
+**Selected concept:**  
+**Playful Challenge Application**
+
+Receiving unexpected but achievable mini-challenges could introduce spontaneity into an otherwise repetitive routine.
+
+---
+
+### **The Darling**
+
+The concept the team finds particularly attractive because of its potential to create deeper engagement.
+
+**Selected concept:**  
+**Long-Term Quest Challenges**
+
+Progression systems and collections of completed quests could help users gradually build an identity around exploration.
+
+---
+
+### **The Long Shot**
+
+A more ambitious or uncertain idea with interesting potential but higher implementation or adoption risk.
+
+**Selected concept:**  
+**Community Side-Quests**
+
+Connecting users through real-world challenges could create unique experiences, but the interview showed that unfamiliar social environments can also become a significant barrier.
+
+---
+
+### Sharing as a Supporting Feature
+
+The **Shared Discoveries and Challenges** idea was not selected as the core concept because the interview indicated that sharing is not necessarily a strong motivation.
+
+Instead, sharing was retained as an **optional supporting feature**.
+
+### **Evidence**
+
+<!-- Insert screenshot of the categorized brainstorming board here -->
+
+![Convergent Brainstorming](PASTE_IMAGE_URL_HERE)
+
+> **Suggested image:** Screenshot showing the Post-its reorganized into The Rational Choice, The Most Likely to Delight, The Darling, and The Long Shot.
+
+---
+
+## 9. Evaluation Criteria
+
+The ideas were compared using the following criteria:
+
+| Criterion | Description |
+| :--- | :--- |
+| **User Value** | Does the idea solve a need found in the interview or journey map? |
+| **Friction Reduction** | Does it make trying something new easier? |
+| **Personal Relevance** | Can the experience adapt to individual interests? |
+| **Feasibility** | Can the concept realistically be implemented in a mobile application? |
+| **Engagement Potential** | Can it motivate users to return without becoming repetitive? |
+| **Scalability** | Can more activities, categories, or contexts be added over time? |
+
+The **Side-Quest Discovery Platform** performed strongly because it addresses the main problem while also allowing other ideas to become features inside the same product.
+
+### **Evidence**
+
+<!-- Insert evaluation matrix or classroom selection activity here -->
+
+![Idea Evaluation](PASTE_IMAGE_URL_HERE)
+
+> **Suggested image:** Evaluation matrix comparing the main ideas using feasibility, impact, engagement, personalization, and scalability.
+
+---
+
+## 10. Final Selected Solution
+
+The final concept selected was:
+
+# **Side-quests: Breaking Out of the Routine**
+
+The application provides users with **small, personalized, game-like activities designed to introduce variety into everyday life without requiring significant planning**.
+
+Instead of asking users to independently search for something new, the application reduces the effort of deciding:
+
+> **“What could I do differently today?”**
+
+A typical interaction could be:
+
+1. The user opens the application.
+2. The system identifies their available time, interests, and preferred difficulty.
+3. A small set of side-quests is suggested.
+4. The user selects one.
+5. The app provides simple instructions.
+6. The user completes the activity.
+7. A short reflection or progress update is recorded.
+8. Future quests improve according to previous preferences.
+
+The final concept therefore combines elements from several brainstorming ideas rather than selecting only one Post-it:
+
+- **Side-Quest Platform** → Core experience.
+- **Playful Challenges** → Engagement mechanism.
+- **Long-Term Quests** → Progression.
+- **Sharing** → Optional social feature.
+- **Community Quests** → Possible future extension.
+
+This convergence step transformed multiple isolated ideas into one coherent product concept.
+
+---
+
+## 11. Smart Features
+
+Smart features can improve the experience by reducing the exact types of friction identified during the research.
+
+The objective is not to include AI simply as an additional feature, but to use intelligent behavior where it directly improves the user journey.
+
+### 11.1 Smart Quest Recommendation
+
+The application could learn from:
+
+- User interests.
+- Previously completed quests.
+- Skipped quests.
+- Preferred categories.
+- Available time.
+- Preferred level of social interaction.
+
+The system could then recommend quests with a higher probability of being accepted.
+
+**Example:**
+
+> “You have 25 minutes free and usually enjoy sports. Try shooting 20 basketball free throws from a position you normally avoid.”
+
+---
+
+### 11.2 Context-Aware Quest Filtering
+
+The app could automatically reduce irrelevant options using contextual information such as:
+
+- Available time.
+- Location.
+- Time of day.
+- Quest duration.
+- Indoor/outdoor preference.
+- Desired difficulty.
+
+This directly addresses the **choice paralysis** identified in the Journey Map.
+
+---
+
+### 11.3 Adaptive Difficulty
+
+The system could progressively modify challenge intensity according to previous behavior.
+
+For example:
+
+**Level 1:**  
+Try a different drink.
+
+**Level 2:**  
+Visit a café you have never visited.
+
+**Level 3:**  
+Attend a small event related to one of your interests.
+
+This allows users to move outside their comfort zone gradually instead of immediately confronting high-friction challenges.
+
+---
+
+### 11.4 Smart Social Comfort Settings
+
+Because social anxiety emerged as an important barrier, the application could personalize quests according to the user's preferred social exposure:
+
+- Solo.
+- With close friends.
+- With any friend.
+- Small public interaction.
+- Community activity.
+
+The system could progressively suggest more socially challenging quests only if the user is comfortable doing so.
+
+---
+
+### 11.5 Personalized Learning from Feedback
+
+After completing or skipping a quest, the app could ask for extremely simple feedback:
+
+> 👍 I would do something like this again  
+> 👎 Not for me
+
+This information could improve future recommendations without requiring long questionnaires.
+
+---
+
+## 12. Smart Feature Validation Against Research
+
+| Research Insight | Design Response | Smart Feature |
+| :--- | :--- | :--- |
+| Repetitive free-time routine | Provide external inspiration | Personalized quest recommendations |
+| User joins plans when someone else organizes them | Remove planning effort | Automatic quest generation |
+| Social environments can create friction | Allow control over social exposure | Social comfort personalization |
+| Strong interests motivate exploration | Match quests with interests | Interest-based recommendations |
+| Complex challenges reduce participation | Start with small actions | Adaptive difficulty |
+| Too many choices can create paralysis | Limit and prioritize options | Context-aware filtering |
+| Novelty may disappear over time | Continuously adapt experiences | Recommendation learning |
+
+---
+
+## 13. Validation Against the Customer Journey
+
+The final solution was also mapped against each stage of the Customer Journey.
+
+| Journey Stage | User Need | Solution |
+| :--- | :--- | :--- |
+| **Spark of Interest** | External inspiration with low commitment | Small personalized quest notification |
+| **Quest Discovery** | Avoid choice overload | Smart recommendations and filters |
+| **Quest Execution** | Clear and simple guidance | Step-by-step quest instructions |
+| **Reflection & Loot** | Meaningful feedback | Reflection, achievements, and progress |
+| **Behavior Change** | Maintain novelty over time | Adaptive recommendations and explorer progression |
+
+This ensures that the selected concept addresses the complete experience rather than only the initial discovery stage.
+
+---
+
+## 14. Application of Concepts Taught in Class
+
+The new brainstorming process explicitly applied the following concepts:
+
+- **Empathy-driven design**
+- **What–How–Why analysis**
+- **Customer Journey Mapping**
+- **Problem framing**
+- **Divergent thinking**
+- **Convergent thinking**
+- **The Rational Choice**
+- **The Most Likely to Delight**
+- **The Darling**
+- **The Long Shot**
+- **Evidence-based ideation**
+- **User-centered feature prioritization**
+- **Smart and adaptive features**
+
+The main improvement compared with the previous brainstorming exercise was making the **convergence stage explicit**.
+
+The process did not end after generating multiple Post-its. Instead, the team:
+
+1. Generated alternatives.
+2. Compared their potential.
+3. Classified them using the four ideation categories.
+4. Identified strengths and risks.
+5. Combined complementary ideas.
+6. Selected one final product direction.
+
+---
+
+## 15. Conclusion
+
+The brainstorming process moved from user evidence to a concrete solution rather than starting with a predetermined application idea.
+
+The interview showed that users may want to try different experiences but remain inside their routines because familiar activities require less planning, uncertainty, and social effort.
+
+The situations and Journey Map transformed these observations into design opportunities, while divergent brainstorming generated several alternatives.
+
+The convergence process then identified the **Side-Quest Discovery Platform** as the strongest foundation and incorporated the most valuable elements of the other ideas.
+
+The resulting concept, **Side-quests: Breaking Out of the Routine**, combines:
+
+- Low-friction discovery.
+- Personalized challenges.
+- Playful interaction.
+- Gradual difficulty.
+- Progression.
+- Optional social experiences.
+- Smart recommendations.
+
+The final solution therefore addresses the root causes identified during the research while creating a flexible foundation for future prototyping and user validation.
+```
