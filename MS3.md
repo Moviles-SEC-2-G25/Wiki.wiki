@@ -340,14 +340,33 @@ The ideas were compared using the following criteria:
 
 The **Side-Quest Discovery Platform** performed strongly because it addresses the main problem while also allowing other ideas to become features inside the same product.
 
-### **Evidence**
+### **Idea Evaluation Matrix**
 
-<!-- Insert evaluation matrix or classroom selection activity here -->
+The main ideas generated during the brainstorming process were evaluated using a 1–5 scale across five criteria: **Feasibility, Impact, Engagement, Personalization, and Scalability**.
 
-![Idea Evaluation](PASTE_IMAGE_URL_HERE)
+| Idea | Feasibility | Impact | Engagement | Personalization | Scalability | Total Score |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Playful Challenge Application** | 5 | 4 | 5 | 3 | 5 | **22** |
+| **Side-Quest Discovery Platform** | 4 | 5 | 5 | 5 | 5 | **24** |
+| **Shared Discoveries and Challenges** | 4 | 3 | 4 | 3 | 4 | **18** |
+| **Long-Term Quest Challenges** | 5 | 4 | 5 | 4 | 5 | **23** |
+| **Community Side-Quests** | 3 | 4 | 5 | 4 | 4 | **20** |
 
-> **Suggested image:** Evaluation matrix comparing the main ideas using feasibility, impact, engagement, personalization, and scalability.
+#### **Evaluation Criteria**
 
+- **Feasibility:** How realistic the idea is to implement as a mobile application.
+- **Impact:** How strongly the idea addresses the problems identified during the research.
+- **Engagement:** How likely the solution is to motivate users to participate and return.
+- **Personalization:** How well the experience can adapt to individual interests, preferences, and comfort levels.
+- **Scalability:** How easily the solution can grow by adding new users, categories, quests, or contexts.
+
+#### **Evaluation Result**
+
+The **Side-Quest Discovery Platform** obtained the highest score (**24/25**) because it combines strong user impact, engagement, personalization, and scalability while remaining technically feasible.
+
+The **Long-Term Quest Challenges** concept also scored highly (**23/25**), making it a strong complementary feature for maintaining motivation and progression over time.
+
+For this reason, the Side-Quest Discovery Platform was selected as the **core solution**, while elements from the other ideas were incorporated as supporting features.
 ---
 
 ## 10. Final Selected Solution
