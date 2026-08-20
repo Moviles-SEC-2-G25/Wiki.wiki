@@ -320,7 +320,8 @@ Instead, sharing was retained as an **optional supporting feature**.
 
 ### **Evidence**
 
-<img width="437" height="469" alt="image" src="https://github.com/user-attachments/assets/45e95347-a754-44b0-bc37-8357e16defd2" />
+<img width="735" height="482" alt="image" src="https://github.com/user-attachments/assets/90924eb8-09e4-45a9-8a4a-6af3d2b8ae0b" />
+
 
 ---
 
