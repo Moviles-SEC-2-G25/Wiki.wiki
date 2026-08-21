@@ -726,7 +726,7 @@ This process allowed the team to move from broad problem exploration to a single
 
 ## 3.3 Empathy Map 4
 
-<img width="4890" height="4358" alt="new_2026-08-21_21-27-25" src="https://github.com/user-attachments/assets/0c14f463-efe9-4bbb-8027-d21e01f3d59a" />
+<img width="909" height="815" alt="new_2026-08-21_21-27-25" src="https://github.com/user-attachments/assets/0c14f463-efe9-4bbb-8027-d21e01f3d59a" />
 
 
 # **4. Personas Maps**
