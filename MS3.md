@@ -718,6 +718,6 @@ This process allowed the team to move from broad problem exploration to a single
 
 ## Empathy Map 2
 
-<img width="909" height="775" alt="Empathy map Template_2026-08-21_19-48-55_page-0001" src="https://github.com/user-attachments/assets/332bf84a-df12-4a98-a476-ef24c66b3461" />
+<img width="909" height="815" alt="Empathy map Template_2026-08-21_19-48-55_page-0001" src="https://github.com/user-attachments/assets/332bf84a-df12-4a98-a476-ef24c66b3461" />
 
 
