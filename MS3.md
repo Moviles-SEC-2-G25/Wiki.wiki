@@ -558,3 +558,7 @@ The resulting concept, **Side-quests: Breaking Out of the Routine**, combines:
 
 The final solution therefore addresses the root causes identified during the research while creating a flexible foundation for future prototyping and user validation.
 ```
+# **3. Empathy Maps**
+## Empathy Map 1
+
+<img width="909" height="775" alt="image" src="https://github.com/user-attachments/assets/76638840-3063-45dc-b727-23448cba2fcc" />
