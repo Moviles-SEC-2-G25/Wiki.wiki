@@ -725,7 +725,8 @@ This process allowed the team to move from broad problem exploration to a single
 <img width="909" height="815" alt="Empathy map Template 2_2026-08-21_20-34-00" src="https://github.com/user-attachments/assets/a5896ffe-b0c0-436d-ad29-86a726db9989" />
 
 ## 3.3 Empathy Map 4
-[new_2026-08-21_21-24-34.pdf](https://github.com/user-attachments/files/31321916/new_2026-08-21_21-24-34.pdf)
+
+<img width="4890" height="4358" alt="new_2026-08-21_21-27-25" src="https://github.com/user-attachments/assets/0c14f463-efe9-4bbb-8027-d21e01f3d59a" />
 
 
 # **4. Personas Maps**
