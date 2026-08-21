@@ -39,9 +39,9 @@ These insights were documented and later validated through empathy maps and jour
 
 ---
 
-## 3. Situation Analysis — What, How, Why
+## 3. Situation Analysis — What, How, Why, Who
 
-The interview findings were structured into four situations using the **What–How–Why method**.
+The interview findings were structured into four situations using the **What–How–Why–Who method**.
 
 ### Situation 1 — Repetitive Free-Time Routine
 
@@ -54,6 +54,9 @@ After work, he usually chooses familiar activities such as watching movies, talk
 **Why:**  
 These activities require almost no planning or uncertainty and represent his immediate comfort zone.
 
+**Who:**  
+Camilo is a 22-year-old student with a highly repetitive free-time routine. He tends to prefer familiar activities that require little planning and allow him to remain within a comfortable and predictable environment.
+
 ### Situation 2 — Joining Externally Organized Plans
 
 **What:**  
@@ -64,6 +67,9 @@ He usually joins when another person has already proposed and organized the acti
 
 **Why:**  
 Removing the planning and coordination effort significantly lowers the barrier to participation.
+
+**Who:**  
+Camilo and his close friends are involved in this situation. Camilo is open to new experiences, but he tends to rely on his social circle to initiate and organize alternative plans before deciding to participate.
 
 ### Situation 3 — Social Barrier
 
@@ -76,6 +82,9 @@ He avoided a mountain-climbing activity because it involved people he did not kn
 **Why:**  
 The combination of an unfamiliar activity and unfamiliar people created too much social friction.
 
+**Who:**  
+Camilo and a group of unfamiliar people are involved. Camilo has a small and close social circle, so interacting with strangers while simultaneously trying an unfamiliar activity can make him feel outside his usual environment and reduce his willingness to participate.
+
 ### Situation 4 — Intrinsic Interest Overcomes Friction
 
 **What:**  
@@ -86,6 +95,9 @@ He is willing to enter unfamiliar environments when the activity strongly intere
 
 **Why:**  
 Personal curiosity can become strong enough to overcome uncertainty and social discomfort.
+
+**Who:**  
+Camilo is the main person involved, potentially interacting with unfamiliar people or environments. Although he usually prefers familiar social settings, he becomes more adventurous and willing to take risks when an activity strongly matches his personal interests.
 
 These situations helped identify the main design opportunities:
 
