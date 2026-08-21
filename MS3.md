@@ -758,5 +758,28 @@ Based on these findings, this Empathy Map represents a **time-constrained univer
 
 <img width="1522" height="1836" alt="Persona Daniel" src="https://github.com/user-attachments/assets/29300f31-7627-47f3-9c46-3ab6f2e8bd42" />
 
+# 5. Selected Problem: Side-quests — Breaking Out of the Routine
 
+University students often want to do new things, but it can be hard to actually break out of their usual routine. From our research, we found three main reasons for this. For some students, planning something different feels like too much effort (Camilo). For others, having too many options makes it difficult to decide what to do (Valentina). And for students who also work, free time can be limited or unpredictable, leaving them with little time to even look for activities.
 
+### General Solution: Side-Quest Discovery Platform
+
+Our solution is a platform that makes it easier to find something new without having to spend a lot of time planning or deciding.
+
+Instead of opening an app and asking yourself, *"What should I do today?"*, you simply open it and get a few **side-quests** that match your situation. They can be based on how much free time you have, your interests, your location, and how comfortable you feel doing something alone or with other people.
+
+The solution works through four main ideas:
+
+1. **Simple discovery.**
+   The app gives you a small number of relevant activities instead of making you search through hundreds of options. You can quickly find something that fits the time you have available.
+
+2. **Recommendations that fit you.**
+   The suggestions change depending on your interests, mood, and comfort level. You might get a solo activity one day and a social activity another day. This makes the experience more personal and less overwhelming.
+
+3. **Small and fun challenges.**
+   Activities are presented as quests rather than obligations. Most of them are short and easy to start, so trying something new doesn't feel like a big commitment. For users who enjoy it, there can also be optional features such as streaks, progress, or an "Explorer" identity.
+
+4. **The app learns from you.**
+   Every time you complete, skip, or accept a quest, the app gets a better idea of what you like. Over time, the recommendations can become more relevant and, if the user wants, gradually suggest activities that are a little more challenging or social.
+
+In short, the goal isn't to tell students to simply *"be more spontaneous."* Instead, the platform makes spontaneity easier by removing the things that usually get in the way: **planning, too many choices, lack of time, and the uncertainty of trying something new.** The user only needs to take one small first step.
