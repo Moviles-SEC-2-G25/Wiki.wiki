@@ -712,15 +712,15 @@ Therefore, the convergence process occurred at two different levels:
 This process allowed the team to move from broad problem exploration to a single product direction while preserving the strongest ideas identified during the research and brainstorming stages.
 
 # **3. Empathy Maps**
-## Empathy Map 1
+## 3.1 Empathy Map 1
 
 <img width="909" height="775" alt="image" src="https://github.com/user-attachments/assets/76638840-3063-45dc-b727-23448cba2fcc" />
 
-## Empathy Map 2
+## 3.2 Empathy Map 2
 
 <img width="909" height="815" alt="Empathy map Template_2026-08-21_19-48-55_page-0001" src="https://github.com/user-attachments/assets/332bf84a-df12-4a98-a476-ef24c66b3461" />
 
-## Empathy Map 3
+## 3.3 Empathy Map 3
 
 <img width="909" height="815" alt="Empathy map Template 2_2026-08-21_20-34-00" src="https://github.com/user-attachments/assets/a5896ffe-b0c0-436d-ad29-86a726db9989" />
 
