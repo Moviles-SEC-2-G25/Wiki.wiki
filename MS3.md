@@ -732,14 +732,9 @@ This link (https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6745318) discusse
 ## Empathy Map 5 — Research-Based Prospective User
 
 The interview originally conducted by Sebastián Maldonado during MS2 focused on the **Skip the Line Campus Lunch Pickup** problem. Since the team later converged on **Side-quests: Breaking Out of the Routine**, this prospective user was developed using secondary research related to leisure participation, barriers to activities, and engagement in personally meaningful activities.
-
 Research on leisure constraints identifies different types of barriers that can influence participation in recreational activities. These include **intrapersonal constraints**, such as psychological barriers; **interpersonal constraints**, such as the availability of other people; and **structural constraints**, such as resources or other conditions that interfere with participation.
-
 Research related to behavioral activation also supports the relevance of engaging in pleasurable and personally meaningful activities, frequently incorporating mechanisms such as activity selection, scheduling, and monitoring.
-
 Based on these findings, this Empathy Map represents a **time-constrained university student who is interested in having enjoyable and varied experiences but whose participation can be limited by time, effort, available companions, and the relevance of the activity**.
-
-The statements in this map represent a research-based prospective user and should not be interpreted as statements made by the participant interviewed during MS2.
 
 **Sources:**
 - Santopetro, N. J., Jones, D., Garron, A., Meyer, A., Joyner, K., & Hajcak, G. (2024). Examining a fully automated mobile-based behavioral activation intervention in depression: Randomized controlled trial. JMIR Mental Health.
