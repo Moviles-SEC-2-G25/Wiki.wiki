@@ -557,7 +557,6 @@ The resulting concept, **Side-quests: Breaking Out of the Routine**, combines:
 - Smart recommendations.
 
 The final solution therefore addresses the root causes identified during the research while creating a flexible foundation for future prototyping and user validation.
-```
 
 # **3. Empathy Maps**
 ## Empathy Map 1
