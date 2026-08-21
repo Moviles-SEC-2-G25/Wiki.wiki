@@ -738,6 +738,8 @@ Research on leisure constraints identifies different types of barriers that can 
 Research related to behavioral activation also supports the relevance of engaging in pleasurable and personally meaningful activities, frequently incorporating mechanisms such as activity selection, scheduling, and monitoring.
 Based on these findings, this Empathy Map represents a **time-constrained university student who is interested in having enjoyable and varied experiences but whose participation can be limited by time, effort, available companions, and the relevance of the activity**.
 
+<img width="9768" height="6877" alt="Empathy map Template_2026-08-21_22-23-46" src="https://github.com/user-attachments/assets/40385dfd-0373-454a-863e-a89216995ffb" />
+
 **Sources:**
 - Santopetro, N. J., Jones, D., Garron, A., Meyer, A., Joyner, K., & Hajcak, G. (2024). Examining a fully automated mobile-based behavioral activation intervention in depression: Randomized controlled trial. JMIR Mental Health.
 - Martin, F., Oliver, T., & Oliver, S. (2021). Behavioral activation as an “active ingredient” of interventions addressing depression and anxiety among young people: A systematic review and evidence synthesis. BMC Psychology.
