@@ -570,6 +570,147 @@ The resulting concept, **Side-quests: Breaking Out of the Routine**, combines:
 
 The final solution therefore addresses the root causes identified during the research while creating a flexible foundation for future prototyping and user validation.
 
+# **2. Decision and Convergence Process**
+
+## 2.1 From Four Problems to One
+
+During MS2, the team explored four different problems instead of committing to a single problem from the beginning:
+
+- **Side-quests: Breaking Out of the Routine**
+- **Wellness Made Fun**
+- **Content Centralization**
+- **Skip the Line Campus Lunch Pickup**
+
+Each problem was explored through interviews and later analyzed using the What–How–Why methodology. The team also developed Journey Maps for selected problems and used the findings obtained during the research process to identify behaviors, barriers, needs, and design opportunities.
+
+The purpose of the convergence process was to compare the four alternatives and select one problem that could provide a strong foundation for the following stages of the project.
+
+## 2.2 Analysis of the Four Problems
+
+### **Side-quests: Breaking Out of the Routine**
+
+The research showed that wanting to try something different does not necessarily mean that a person will actually do it.
+
+During the interview related to this problem, the participant reported spending approximately 90% of his free time doing familiar activities. He also explained that he is more likely to participate in a different activity when somebody else has already organized the plan, suggesting that planning and initiation can become important barriers.
+
+The interview also revealed an interpersonal barrier. The participant described rejecting an unfamiliar activity when it involved people he did not know. However, strong personal interest in an activity could motivate him to overcome that discomfort.
+
+Finally, the participant reacted more positively to small, low-commitment challenges than to complex challenges requiring considerable time or preparation.
+
+These findings suggested that the opportunity was not simply to provide more activities. The solution could instead reduce the effort, uncertainty, choice, and social friction involved in starting something different.
+
+---
+
+### **Wellness Made Fun**
+
+The research related to this problem showed that university students can experience emotional overload and already use different strategies to regulate stress.
+
+The interview suggested that dedicated wellness applications do not only compete with other wellness applications. Familiar everyday tools that students already use, such as music applications, can become the preferred option because they require very little effort during stressful moments.
+
+The problem presented opportunities related to immediate support, personalization, low-friction interactions, self-care activities, and access to professional resources.
+
+At the same time, this domain would require particularly careful consideration of privacy, trust, professional validation, and the limits of the support that a mobile application should provide.
+
+---
+
+### **Content Centralization**
+
+The interviews related to this problem showed that users save content across multiple platforms and can later experience difficulties finding or organizing it.
+
+The research also revealed that saved content does not always have enough perceived value for users to invest additional effort in organizing it. Manual organization can therefore become another source of friction.
+
+Participants reacted more positively to concepts such as automatic organization, centralized retrieval, and reduced manual effort.
+
+This problem presented a clear opportunity around automation, search, retrieval, and organization of fragmented digital content.
+
+---
+
+### **Skip the Line Campus Lunch Pickup**
+
+The interviews provided direct evidence that cafeteria waiting times can influence students' decisions.
+
+Participants described losing a considerable part of their available break waiting to order and receive food. This could result in choosing a less desirable alternative, changing restaurants, or avoiding the cafeteria altogether.
+
+The interviews also showed that students value solutions that reduce waiting time and allow them to make better use of limited periods between academic responsibilities.
+
+This made the problem concrete and observable and revealed opportunities around pre-ordering, payment, food availability, scheduled pickup, and waiting-time reduction.
+
+## 2.3 Comparison Criteria
+
+After analyzing the evidence collected for the four problems, the team compared their potential using the following criteria:
+
+| Criterion | Description |
+| :--- | :--- |
+| **User Relevance** | Whether the research revealed a meaningful behavior, barrier, or unmet need. |
+| **Design Opportunity** | Whether the problem allows different possible solutions instead of immediately implying a single feature. |
+| **Context-Awareness Potential** | Whether variables such as time, location, preferences, or the user's situation could meaningfully modify the experience. |
+| **Engagement Potential** | Whether the solution could create continued interaction instead of solving only an isolated task. |
+| **Solution Flexibility** | Whether different findings from the research could be addressed within the same product concept. |
+| **Project Potential** | Whether the problem provides enough depth to continue exploring users, smart features, scenarios, and future iterations. |
+
+The objective of these criteria was not to determine that the other problems were invalid. The research provided meaningful evidence for all four alternatives. Instead, the criteria helped the team identify which problem provided the most appropriate design space for the following stages of the project.
+
+## 2.4 Selected Problem — Side-quests: Breaking Out of the Routine
+
+After comparing the four alternatives, the team selected **Side-quests: Breaking Out of the Routine** as the problem to continue developing.
+
+The decision was not based on the assumption that the other problems were irrelevant. In fact, the interviews provided meaningful evidence and design opportunities for each alternative.
+
+Side-quests was selected because the research revealed a problem influenced by several interacting barriers rather than a single isolated friction point. Trying something different can depend on planning effort, personal interests, available time, social comfort, and the perceived difficulty or commitment required by an activity.
+
+These characteristics create an opportunity for a solution whose behavior can adapt according to the user's situation rather than presenting the same experience every time.
+
+The problem also provides room to explore several mechanisms identified during the research:
+
+- Reducing planning effort.
+- Reducing choice overload.
+- Matching activities with personal interests.
+- Considering the user's available time and context.
+- Adapting the desired level of social interaction.
+- Using small, achievable challenges instead of requiring high-commitment activities.
+- Gradually adapting challenge difficulty.
+- Learning from activities that users accept, complete, skip, or reject.
+
+For these reasons, the team considered Side-quests a strong foundation for a **context-aware, personalized, and adaptive mobile experience** while maintaining a direct connection with the behaviors identified during the research.
+
+## 2.5 Second Convergence — From Problem to Solution
+
+After selecting Side-quests as the problem, the team performed a second convergence process to determine which solution concept should be developed.
+
+The divergent brainstorming process generated several alternatives:
+
+- Playful Challenge Application.
+- Side-Quest Discovery Platform.
+- Shared Discoveries and Challenges.
+- Long-Term Quest Challenges.
+- Community Side-Quests.
+
+These alternatives were classified using the four ideation categories discussed during the design process:
+
+- **The Rational Choice:** Side-Quest Discovery Platform.
+- **The Most Likely to Delight:** Playful Challenge Application.
+- **The Darling:** Long-Term Quest Challenges.
+- **The Long Shot:** Community Side-Quests.
+
+Sharing was retained as an optional supporting feature rather than a core concept because the interview evidence did not identify sharing as a primary motivation.
+
+The alternatives were then compared according to feasibility, impact, engagement, personalization, and scalability. The **Side-Quest Discovery Platform** obtained the strongest overall evaluation and was therefore selected as the core solution.
+
+Instead of discarding the remaining alternatives, complementary elements were incorporated into the selected concept:
+
+- **Side-Quest Discovery Platform** → Core experience.
+- **Playful Challenges** → Engagement mechanism.
+- **Long-Term Quest Challenges** → Progression mechanism.
+- **Sharing** → Optional social feature.
+- **Community Side-Quests** → Possible future extension.
+
+Therefore, the convergence process occurred at two different levels:
+
+1. **Problem convergence:** Four investigated problems → **Side-quests: Breaking Out of the Routine**.
+2. **Solution convergence:** Multiple Side-quest concepts → **Side-Quest Discovery Platform**.
+
+This process allowed the team to move from broad problem exploration to a single product direction while preserving the strongest ideas identified during the research and brainstorming stages.
+
 # **3. Empathy Maps**
 ## Empathy Map 1
 
