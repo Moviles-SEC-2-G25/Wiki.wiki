@@ -727,7 +727,7 @@ This process allowed the team to move from broad problem exploration to a single
 ## 3.3 Empathy Map 4
 
 <img width="909" height="815" alt="new_2026-08-21_21-27-25" src="https://github.com/user-attachments/assets/0c14f463-efe9-4bbb-8027-d21e01f3d59a" />
-
+This link [“Here”](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6745318) discusses the lack of time as a form of “time poverty.” Although this phenomenon is studied in the United States, a parallel can be drawn with Colombia as a similar context, since many students at the university have to work and study at the same time. This time poverty increases stress and reduces their ability to plan additional activities.
 
 # **4. Personas Maps**
 ## 4.1 Persona Map 1 (Camilo)
