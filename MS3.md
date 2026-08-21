@@ -724,6 +724,18 @@ This process allowed the team to move from broad problem exploration to a single
 
 <img width="909" height="815" alt="Empathy map Template 2_2026-08-21_20-34-00" src="https://github.com/user-attachments/assets/a5896ffe-b0c0-436d-ad29-86a726db9989" />
 
+# **4. Personas Maps*
+## 4.1 Persona Map 1 (Camilo)
+
+<img width="1522" height="1636" alt="Persona Camilo" src="https://github.com/user-attachments/assets/b8e73d81-f71e-479b-b5d5-1a426a3cfd4b" />
+
+## 4.2 Persona Map 2 (Valentina)
+
+<img width="1522" height="1636" alt="Persona Valentina" src="https://github.com/user-attachments/assets/74bea8ce-42ad-436b-8c3e-ee8bb54fa844" />
+
+## 4.3 Persona Map 3 (Daniel)
+
+<img width="1522" height="1636" alt="Persona Daniel" src="https://github.com/user-attachments/assets/29300f31-7627-47f3-9c46-3ab6f2e8bd42" />
 
 
 
