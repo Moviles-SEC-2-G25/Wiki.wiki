@@ -637,7 +637,7 @@ This made the problem concrete and observable and revealed opportunities around 
 
 ## 2.3 Comparison Criteria
 
-After analyzing the evidence collected for the four problems, the team compared their potential using the following criteria:
+After analyzing the evidence collected for the four problems, the team reflected on the alternatives using the following criteria to make the convergence rationale explicit:
 
 | Criterion | Description |
 | :--- | :--- |
