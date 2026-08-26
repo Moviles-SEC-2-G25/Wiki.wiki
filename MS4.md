@@ -3,6 +3,10 @@
 
 # **2. Analytic Persona**
 
+The following Analytics Persona represents the product decision-maker who uses the insights produced by the Sidequests analytics engine to improve recommendation relevance, quest engagement, and product decisions.
+
+<img width="1522" height="1637" alt="Moviles drawio" src="https://github.com/user-attachments/assets/e109b9d6-6de7-47d5-80a9-101de5c98142" />
+
 
 # **3. Problems-Alternative-Solutions (PAS)**
 
