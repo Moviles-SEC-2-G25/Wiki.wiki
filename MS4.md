@@ -1,4 +1,4 @@
-# **1. Problem selected and the other for the proposed solution**
+# **1. Problem selected and proposed solution**
 
 
 # **2. Analytic Persona**
