@@ -38,6 +38,6 @@ The following Analytics Persona represents the product decision-maker who uses t
 **Q3:** At what specific step in the recommendation generation flow do users most frequently abandon the app without accepting the sidequest?
 
 ### Type 4 - Benefits from data
-**Q4:** Does generating a sidequest using a user's preferences result in a 30-day retention rate that is at least 15% higher than sidequests generated using only general proximity data?
+**Q4:** Does generating a sidequest using the user's preferences result in a 30-day retention rate that is at least 15% higher than sidequests generated using only general proximity data?
 
 # **6. VD Map**
