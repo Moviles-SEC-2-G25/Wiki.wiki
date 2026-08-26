@@ -17,5 +17,13 @@
 
 # **5. Business Questions**
 
+### Type 2 - Direct User Experience Improvement
+
+**Q1:** For users who frequently skip suggested Side-Quests, what combination of quest duration, difficulty, and category maximizes the likelihood that they will accept and complete a recommendation?
+
+### Type 3 - Features Analysis
+
+**Q2:** What percentage of users complete Side-Quests suggested by the personalized recommendation system compared with users who manually browse and select quests, and does personalization significantly improve completion rates?
+
 
 # **6. VD Map**
