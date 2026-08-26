@@ -1,7 +1,7 @@
 # **1. Problem selected and proposed solution**
-##Problem selected:
+## Problem selected:
 University students often get stuck in repetitive routines because trying something new requires planning, effort, and sometimes social interaction. Even when want new experiences, the difficulty of diciding what to do and how to start can keep them in their confort zone.
-##Proposed solution:
+## Proposed solution:
 We propose a mobile side-quest discovery platform that recommends small, presonalized activities based on ther user's interests, available time, and confort level. By providing simple, playful, and low-commitment quests, the app makes it easier for students to break their routine and thy new experiences.
 
 # **2. Analytic Persona**
