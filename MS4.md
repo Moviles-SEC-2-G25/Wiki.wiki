@@ -41,10 +41,10 @@ The following Analytics Persona represents the product decision-maker who uses t
 **Q2:** What percentage of users complete Side-Quests suggested by the personalized recommendation system compared with users who manually browse and select quests, and does personalization significantly improve completion rates?
 
 ### Type 1 - App Telemetry
-**Q3:** At what specific step in the recommendation generation flow do users most frequently abandon the app without accepting the sidequest?
+**Q3:** What is the average battery drainage percentage per hour when the app's background GPS tracking is actively rendering the user's position on the sidequest map?
 
 ### Type 4 - Benefits from data
-**Q4:** Does generating a sidequest using the user's preferences result in a 30-day retention rate that is at least 15% higher than sidequests generated using only general proximity data?
+**Q4:** What are the specific commercial blocks in Bogotá where users spend more than 20 minutes completing physical sidequests on weekends, providing high-value foot-traffic data to pitch to local businesses for sponsored "checkpoint" quests?
 
 ### Type 2 - Direct User Experience Improvement
 
