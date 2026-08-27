@@ -25,6 +25,8 @@ The following Analytics Persona represents the product decision-maker who uses t
 
 # **4. Context Canvas**
 
+<img width="1150" height="627" alt="image" src="https://github.com/user-attachments/assets/00509b17-153b-443b-9374-5f0470fa9e92" />
+
 
 # **5. Business Questions**
 
