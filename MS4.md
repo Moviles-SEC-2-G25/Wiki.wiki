@@ -41,7 +41,7 @@ The following Analytics Persona represents the product decision-maker who uses t
 **Q2:** What percentage of users complete Side-Quests suggested by the personalized recommendation system compared with users who manually browse and select quests, and does personalization significantly improve completion rates?
 
 ### Type 1 - App Telemetry
-**Q3:** What is the average battery drainage percentage per hour when the app's background GPS tracking is actively rendering the user's position on the sidequest map?
+**Q3:** At what specific line of code or module does the app most frequently crash when a user brings the app back to the foreground after tracking a location-based quest in the background for more than 10 minutes?
 
 ### Type 4 - Benefits from data
 **Q4:** What are the specific commercial blocks in Bogotá where users spend more than 20 minutes completing physical sidequests on weekends, providing high-value foot-traffic data to pitch to local businesses for sponsored "checkpoint" quests?
