@@ -1,8 +1,8 @@
 # **1. Problem selected and proposed solution**
 ## Problem selected:
-University students often get stuck in repetitive routines because trying something new requires planning, effort, and sometimes social interaction. Even when want new experiences, the difficulty of diciding what to do and how to start can keep them in their confort zone.
+University students often get stuck in repetitive routines because trying something new requires planning, effort, and sometimes social interaction. Even when want new experiences, the difficulty of deciding what to do and how to start can keep them in their confort zone.
 ## Proposed solution:
-We propose a mobile side-quest discovery platform that recommends small, presonalized activities based on ther user's interests, available time, and confort level. By providing simple, playful, and low-commitment quests, the app makes it easier for students to break their routine and thy new experiences.
+We propose a mobile side-quest discovery platform that recommends small, personalized activities based on the user's interests, available time, and confort level. By providing simple, playful, and low-commitment quests, the app makes it easier for students to break their routine and thy new experiences.
 
 # **2. Analytic Persona**
 
@@ -21,6 +21,8 @@ The following Analytics Persona represents the product decision-maker who uses t
 | **4. The procastinator** <br> Saved a TikTok video about an interesting place in the city, has a free afternoon today, and remembers she wanted to go. | **Valentina (21)**<br><br>*Focus:* **Zero logistics planning** (Execution) | She wants to have memorable and spontaneous experiences, but feels "lazy" when she realizes the activity requires too much logistical preparation, long travel time, or a financial/time commitment she isn't willing to make. | 1. Letting saved videos pile up without ever visiting the places.<br>2. Waiting for a friend to take on the organizer role.<br>3. Staying home consuming passive content. | An "Instant Plans" platform that takes her saved spots and automatically generates the logistics based on her location (routes, low costs, no reservations). Everything is ready to just say "let's go," without requiring her to plan anything. |
 |**5. The unmotivated Explorer** A student decides to try a new activity but loses motivation before actually doing it.|  A university student who wants to try new experiences but struggles to follow through without external motivation.| University students may want to try new activities but often lose motivation because there is on one or nothing encouraging them to actually follow through with the activity| Ask frends to join, wait for someone else to orgnize the activity, or rely on personal motivation to complete it| A mobile platform where students can join students con join or create small group challenges and receive reminders, progress updates, and rewards for completing them.|
 |**6. The Time-Conscious explorer** A busy student has some free time and considers trying a new activity but is unsure if it will be worth the time investment.| A university student who wants new experiences but carefully manages their limited free time| Students may avoid trying new activities because they are unsure whether the experience will be worth the time they have available, especially when they have a busy academic schendule.| Ask frends for recommendations, search for reviews online, or choose a familiar activity that they already know will fit their schendule.| A mobile app that recommends experiences bases on the user's available time, showing the estimated duration, difficulty, location, and expected experience before they commit|
+| **7. The Planning-Friction Explorer** <br> A student has free time and wants to do something different but gives up when finding and organizing an activity requires too much effort. | University student interested in trying different activities. <br><br>*Focus:* **Planning effort reduction** | The user wants to do something different during free time, but searching for, selecting, and organizing an activity requires more effort than repeating a familiar routine. | 1. Repeat a familiar activity.<br>2. Wait for a friend to organize a plan.<br>3. Manually search social media, Google, or event platforms. | **Context-Aware Sidequest Recommendations** that present a small set of activities filtered according to available time, interests, desired difficulty, and relevant context, reducing the effort required to start something different. |
+| **8. The Socially Cautious Explorer** <br> A user finds an unfamiliar activity interesting but hesitates because it requires more social interaction than they are comfortable with. | User interested in new experiences but uncomfortable with unfamiliar social environments. <br><br>*Focus:* **Social comfort adaptation** | An activity may be personally interesting but still be rejected when it requires a level of social exposure that exceeds the user's comfort level. | 1. Participate only with close friends.<br>2. Choose solo activities.<br>3. Wait for someone familiar to organize the plan.<br>4. Avoid the activity completely. | **Adaptive Social Sidequests** that allow users to define their preferred level of social interaction and receive solo, friend-based, or progressively more social quests according to their preferences and previous behavior. |
 
 
 # **4. Context Canvas**
@@ -43,5 +45,13 @@ The following Analytics Persona represents the product decision-maker who uses t
 
 ### Type 4 - Benefits from data
 **Q4:** Does generating a sidequest using the user's preferences result in a 30-day retention rate that is at least 15% higher than sidequests generated using only general proximity data?
+
+### Type 2 - Direct User Experience Improvement
+
+**Q5:** Given the user's available time, preferred social interaction, and previous quest interactions, which three compatible Sidequests have the highest relevance score for the current session?
+
+### Type 3 - Features Analysis
+
+**Q6:** Which Sidequest categories have a completion rate below 20% among quests accepted during the last 30 days?
 
 # **6. VD Map**
