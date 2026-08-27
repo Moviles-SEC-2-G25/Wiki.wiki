@@ -34,7 +34,7 @@ The following Analytics Persona represents the product decision-maker who uses t
 
 ### Type 2 - Direct User Experience Improvement
 
-**Q1:** For users who frequently skip suggested Side-Quests, what combination of quest duration, difficulty, and category maximizes the likelihood that they will accept and complete a recommendation?
+**Q1:** Given that the current user has skipped the last three suggestions, which available Side-Quests match their historically most-completed combination of duration, difficulty, and category for this specific time of day?
 
 ### Type 3 - Features Analysis
 
