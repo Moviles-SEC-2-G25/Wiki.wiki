@@ -1,8 +1,8 @@
 # **1. Problem selected and proposed solution**
 ## Problem selected:
-University students often get stuck in repetitive routines because trying something new requires planning, effort, and sometimes social interaction. Even when want new experiences, the difficulty of deciding what to do and how to start can keep them in their confort zone.
+University students often get stuck in repetitive routines because trying something new requires planning, effort, and sometimes social interaction. Even when want they new experiences, the difficulty of deciding what to do and how to start can keep them in their comfort zone.
 ## Proposed solution:
-We propose a mobile side-quest discovery platform that recommends small, personalized activities based on the user's interests, available time, and confort level. By providing simple, playful, and low-commitment quests, the app makes it easier for students to break their routine and thy new experiences.
+We propose a mobile side-quest discovery platform that recommends small, personalized activities based on the user's interests, available time, and comfort level. By providing simple, playful, and low-commitment quests, the app makes it easier for students to break their routine and the new experiences.
 
 # **2. Analytic Persona**
 
