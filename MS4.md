@@ -74,3 +74,4 @@ The following Analytics Persona represents the product decision-maker who uses t
 **Q10:** In which quest categories and background tracking durations does location tracking exceed 10% battery consumption per hour, and how does that consumption correlate with users abandoning quests before completion?
 
 # **6. VD Map**
+<img width="1676" height="1822" alt="VD-Sidequests drawio (1)" src="https://github.com/user-attachments/assets/dd892313-e7b6-4576-82b8-51fa2f17d056" />
