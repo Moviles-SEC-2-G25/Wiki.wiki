@@ -57,4 +57,20 @@ The following Analytics Persona represents the product decision-maker who uses t
 
 **Q6:** Which Sidequest categories have a completion rate below 20% among quests accepted during the last 30 days?
 
+### Type 2 - Direct User Experience Improvement
+
+**Q7:** Given the current user's context (time of day, day of the week, and location), which combination of effort level and estimated cost range yields the highest acceptance rate for this user's previously accepted quests?
+
+### Type 2 - Direct User Experience Improvement
+
+**Q8:** How many days must pass before a previously completed quest category can be suggested again to a specific user without reducing their acceptance rate?
+
+### Type 3 - Features Analysis
+
+**Q9:** Which of the available quest filters (available time, difficulty, social level, cost, distance) are used least frequently during quest selection, and which of them are candidates for removal or redesign?
+
+### Type * - Combination (Types 1 + 2)
+
+**Q10:** In which quest categories and background tracking durations does location tracking exceed 10% battery consumption per hour, and how does that consumption correlate with users abandoning quests before completion?
+
 # **6. VD Map**
