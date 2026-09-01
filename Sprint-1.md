@@ -259,13 +259,15 @@ For users with low willingness to participate in socially demanding activities, 
 | **System Response** | The system clears the active quest status without heavily penalizing the user's overall progress. Crucially, it instantly unblocks the user's state, allowing them to immediately browse, request, and start a new Side-Quest. It also logs the abandonment reason to adjust future recommendations. |
 | **Execution Context** | The user has encountered a real-world obstacle, such as a sudden schedule change, bad weather, or a closed venue. The user needs a graceful, guilt-free way to exit the activity state and return the app to its baseline discovery mode so they can pivot to a different activity right away. |
 
-### Functional Scenario 6 — Choose Between Location-Based and Location-Independent Side-Quests
+### Quality Scenario 6 — Interrupted Image Upload During Quest Verification
 
 | Element | Description |
 | --- | --- |
-| **User Action** | When browsing or requesting a new activity, the user toggles a filter to choose between location-based Side-Quests (which require traveling to a specific spot) and location-independent Side-Quests (which can be done from anywhere and require no location verification). |
-| **System Response** | The system adjusts its recommendation pool. If "location-based" is selected, it uses the device's GPS to find nearby tasks and enables location verification for completion. If "location-independent" is selected, the system bypasses GPS tracking and serves universal quests (e.g., "Organize your phone's camera roll," "Call a friend," or "Meditate for 10 minutes"). |
-| **Execution Context** | The user wants to engage with the app but might be restricted by factors like late hours, bad weather, limited mobility, or a simple desire to stay indoors. The toggle provides necessary flexibility, ensuring the user can still participate and progress without being forced to travel or verify their physical coordinates. |
+| **Scenario name** | Slow or dropped connection while uploading a picture for quest completion |
+| **Quality attributes** | Resilience, Usability, Eventual connectivity |
+| **App status and context** | The user finishes a Side-Quest and takes a photo to verify completion or share their experience with the community. |
+| **Changes in the context** | The user's device captures a high-resolution image, but the network connection is extremely slow, drops entirely, or the user immediately closes the app after pressing "Submit". |
+| **System reaction** | The application instantly marks the quest as "completed" on the UI to prevent blocking the user. The heavy image payload is compressed and queued for a background upload. If the connection fails, the app caches the image locally and silently retries the upload once a stable connection is re-established, ensuring the user experience remains frictionless. |
 
 ### Functional Scenario 7
 [Team member]
