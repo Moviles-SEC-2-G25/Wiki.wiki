@@ -219,11 +219,21 @@ What is the completion rate of each Sidequest category among quests accepted dur
 # **7. VD Map**
 # **8. Functional Scenarios**
 
-### Functional Scenario 1
-[Team member]
+### Functional Scenario 1 — Complete and Rate a Side-Quest
 
-### Functional Scenario 2
-[Team member]
+| Element | Description |
+| --- | --- |
+| **User Action** | The user finishes an active Side-Quest and marks it as completed. The user then provides quick feedback indicating whether the activity was enjoyable and whether they would like to receive similar quests in the future. |
+| **System Response** | The system records the quest as completed, stores the user's feedback, updates progress and achievements, and adjusts the recommendation profile so future Side-Quests better match the user's preferences. |
+| **Execution Context** | The user has just completed a Side-Quest and wants to register the experience with minimal interaction. The feedback should require only a few taps so that the reflection step does not create unnecessary friction. |
+
+### Functional Scenario 2 — Skip a Side-Quest and Request Another
+
+| Element | Description |
+| --- | --- |
+| **User Action** | The user receives a Side-Quest recommendation but decides that it does not fit the current mood, available time, difficulty, or social comfort level. The user skips the recommendation and requests another option. |
+| **System Response** | The system records the skipped quest, uses the reason for rejection when available, and generates a new recommendation that better matches the user's current context and preferences. |
+| **Execution Context** | The user wants to do something different but does not want to browse a long list of alternatives. The interaction should preserve the low-friction experience by replacing the rejected quest quickly. |
 
 ### Functional Scenario 3 — Request Personalized Side-Quests
 
@@ -269,11 +279,25 @@ What is the completion rate of each Sidequest category among quests accepted dur
 
 # **9. Quality Scenarios**
 
-### Quality Scenario 1
-[Team member]
+### Quality Scenario 1 — Slow Recommendation Service Response
 
-### Quality Scenario 2
-[Team member]
+| Element | Description |
+| --- | --- |
+| **Scenario name** | Recommendation service responds slowly |
+| **Quality attributes** | Performance, availability |
+| **App status and context** | The user has opened the app and requested a new personalized Side-Quest. The application has the user's basic preferences and recent quest history available. |
+| **Changes in the context** | The backend recommendation service experiences unusually high latency or temporarily takes longer than expected to return a ranked set of quests. |
+| **System reaction** | The application displays a loading state for a limited period and, if the personalized recommendation cannot be obtained quickly, shows a fallback set of locally cached or generally relevant Side-Quests. The user can still start an activity without waiting indefinitely. |
+
+### Quality Scenario 2 — Location Permission Is Denied
+
+| Element | Description |
+| --- | --- |
+| **Scenario name** | User denies location permission |
+| **Quality attributes** | Usability, privacy, resilience |
+| **App status and context** | The user is requesting Side-Quest recommendations for the first time or has disabled location access in the device settings. |
+| **Changes in the context** | The application cannot access GPS information required for nearby or location-sensitive recommendations. |
+| **System reaction** | The application continues working without blocking the user. It requests optional manual location input or provides quests that do not depend on precise location. The system clearly explains that location-based recommendations may be less accurate while preserving the user's privacy choice. |
 
 ### Quality Scenario 3 — Internet Connection Lost During an Active Side-Quest
 
