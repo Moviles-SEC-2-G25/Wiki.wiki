@@ -1,0 +1,403 @@
+# Sprint 1 — Solution Context and Design
+
+## 1. Selected Problem, Proposed Solution, Revenue Model and Value Proposition
+
+### 1.1 Selected Problem — Side-quests: Breaking Out of the Routine
+
+University students often want to introduce more variety into their free time, but trying something new can require planning, decision-making, time, and sometimes social coordination. Even when they are interested in new experiences, familiar activities are often easier because they require less effort and uncertainty.
+
+Our previous research identified several recurring barriers:
+
+- Planning and organizing a different activity can require more effort than repeating a familiar routine.
+- Too many possible options can create decision overload.
+- Limited or unpredictable free time can make searching for activities difficult.
+- Some users may avoid otherwise interesting activities when they require uncomfortable levels of social interaction.
+- Uncertainty about duration, cost, distance, or difficulty can discourage users from committing to an unfamiliar experience.
+- Repetitive recommendations can reduce the novelty that users expect from the experience.
+
+The central problem is therefore not simply a lack of available activities, but the friction involved in discovering, selecting, and starting something different.
+
+### 1.2 Proposed Solution — Side-Quest Discovery Platform
+
+Sidequests is a mobile discovery platform that recommends small, personalized, game-like activities designed to help university students break out of repetitive routines without requiring extensive planning.
+
+Instead of asking users to search independently for something new to do, the application presents a small number of Sidequests that match their current context and preferences.
+
+Recommendations may consider:
+
+- Available time.
+- User interests.
+- Preferred difficulty.
+- Estimated cost.
+- Location.
+- Time of day.
+- Preferred level of social interaction.
+- Previously accepted, skipped, and completed quests.
+
+A typical interaction would be:
+
+1. The user opens the application.
+2. The user indicates or confirms relevant contextual information such as available time.
+3. The system identifies compatible Sidequests.
+4. A small set of personalized recommendations is displayed.
+5. The user reviews the duration, difficulty, cost, location, and social characteristics of a quest.
+6. The user accepts and completes the activity.
+7. The user can provide simple feedback.
+8. Future recommendations improve according to previous interactions.
+
+The objective is to make trying something different easier than independently searching for, comparing, and organizing an activity.
+
+### 1.3 Revenue Model — Sponsored Side-Quests
+
+The primary revenue model proposed for Sidequests is **Sponsored Side-Quests**, a form of native advertising in which local businesses, university organizations, cultural institutions, or event organizers can pay to make relevant activities available through the platform.
+
+Unlike traditional banner or interstitial advertising, sponsored content would maintain the same Side-Quest format as the rest of the application and would only be recommended when it matches the user's context and preferences.
+
+For example, a local café could sponsor a Side-Quest such as:
+
+> "Try a drink you have never ordered before at a nearby café."
+
+A cultural organization could promote:
+
+> "Visit a free exhibition located within 15 minutes of campus."
+
+Sponsored Sidequests must always be clearly identified as sponsored content and should continue respecting the user's available time, interests, location, budget, and social preferences.
+
+#### Value for each actor
+
+- **Users:** discover relevant experiences without having to search and plan them manually.
+- **Local businesses and organizations:** reach users who are already interested in discovering new activities.
+- **Sidequests:** generates revenue without requiring every student to pay for access to the core experience.
+
+The platform would not need to sell personally identifiable user information. Behavioral and contextual information would be used internally to determine whether a sponsored Sidequest is relevant to a user.
+
+### 1.4 Value Proposition
+
+#### Target Users
+
+University students who want to introduce more variety into their free time but frequently remain in familiar routines because discovering and organizing new activities requires additional time, effort, decision-making, or social coordination.
+
+#### User Needs
+
+Users need an easy way to:
+
+- Discover something different to do.
+- Find activities that fit the time they currently have available.
+- Avoid spending excessive time comparing alternatives.
+- Find activities related to their personal interests.
+- Control the expected cost, effort, difficulty, and social interaction of an activity.
+- Try new experiences without extensive planning.
+
+#### Pain Points
+
+The research identified several recurring barriers:
+
+- Planning a different activity requires more effort than repeating a familiar routine.
+- Too many alternatives can create decision overload.
+- Limited or unpredictable free time makes searching difficult.
+- Some users reject interesting experiences when they require uncomfortable social interaction.
+- Unclear duration, cost, distance, or difficulty increases uncertainty.
+- Repetitive recommendations can reduce perceived novelty.
+
+#### Current Alternatives
+
+Users currently rely on alternatives such as:
+
+- Repeating familiar activities.
+- Browsing social media for ideas.
+- Searching Google, maps, or event platforms.
+- Asking friends what to do.
+- Waiting for another person to organize a plan.
+- Saving activities or places for later and never acting on them.
+
+These alternatives either require active searching and planning or depend on someone else taking the initiative.
+
+#### Customer Reachability
+
+The initial target population is reachable through:
+
+- University communities.
+- Student organizations.
+- Campus events.
+- Social media.
+- Peer recommendations.
+- University communication channels.
+
+#### Value Proposition Statement
+
+> **For university students who want more variety in their free time but are held back by planning effort, choice overload, limited time, or social friction, Sidequests transforms available moments into small personalized challenges adapted to the user's interests and current context, making trying something new easier than planning it independently.**
+
+---
+
+## 2. Problems – Alternatives – Solutions (PAS)
+
+
+
+---
+
+## 3. Context Canvas
+
+The Context Canvas consolidates the relevant users, environmental conditions, app interactions, backend services, and constraints of the proposed Sidequests solution.
+
+
+
+---
+
+## 4. Personas
+
+For a group of 6, Sprint 1 requires at least **3 prospective personas and 1 Analytics Persona**.
+
+### 4.1 Prospective Persona 1 
+
+[Insert persona image.]
+
+### 4.2 Prospective Persona 2 
+
+[Insert persona image.]
+
+### 4.3 Prospective Persona 3
+
+[Insert persona image.]
+
+### 4.4 Analytics Persona 
+
+The Analytics Persona represents the product decision-maker who uses insights produced by the Sidequests analytics engine to improve recommendation relevance, quest engagement, and product decisions.
+
+[Insert Analytics Persona image.]
+
+---
+
+## 5. Empathy Maps
+
+For a group of 6, Sprint 1 requires at least **4 Empathy Maps**.
+
+### 5.1 Empathy Map 1
+
+[Insert image.]
+
+### 5.2 Empathy Map 2
+
+[Insert image.]
+
+### 5.3 Empathy Map 3
+
+[Insert image.]
+
+### 5.4 Empathy Map 4
+
+[Insert image.]
+
+### 5.5 Empathy Map 5
+
+[Optional additional map already developed during MS3.]
+
+---
+
+## 6. Business Questions
+
+### 6.1 Type 1 — App Telemetry
+
+**BQ1:**  
+[Team member question]
+
+**BQ2:**  
+[Team member question]
+
+### 6.2 Type 2 — Direct User Experience Improvement
+
+**BQ3:**  
+[Team member question]
+
+**BQ4:**  
+[Team member question]
+
+**BQ5 — Personalized Quest Recommendation:**  
+Given the user's available time, preferred level of social interaction, interests, and previous quest interactions, which three available Sidequests have the highest relevance for the current session?
+
+**BQ6:**  
+[Team member question]
+
+### 6.3 Type 3 — Feature Analysis
+
+**BQ7:**  
+[Team member question]
+
+**BQ8:**  
+[Team member question]
+
+**BQ9 — Quest Category Performance:**  
+What is the completion rate of each Sidequest category among quests accepted during the last 30 days, and which categories have the lowest completion rates?
+
+**BQ10:**  
+[Team member question]
+
+### 6.4 Type 4 — Benefits from Data
+
+**BQ11:**  
+[Team member question]
+
+**BQ12:**  
+[Team member question]
+
+### 6.5 Type 5 — Combined Business Questions
+
+**BQ13:**  
+[Team member question]
+
+**BQ14:**  
+[Team member question]
+
+---
+
+## 7. VD Map
+
+The final VD Map must include all **14 Business Questions** and only use data sources that can be obtained through the Sidequests solution or are publicly available.
+
+
+
+---
+
+## 8. Functional Scenarios
+
+### Functional Scenario 1
+[Team member]
+
+### Functional Scenario 2
+[Team member]
+
+### Functional Scenario 3 — Request Personalized Side-Quests
+
+| Element | Description |
+| --- | --- |
+| **User Action** | The user opens the discovery screen and requests Side-Quest recommendations after indicating the amount of free time currently available. |
+| **System Response** | The system evaluates the user's available time, interests, previous quest interactions, preferred social interaction level, and available quest information. It then displays a small set of compatible Side-Quests ranked according to relevance. |
+| **Execution Context** | The user has some free time between activities and wants to do something different without manually searching through multiple alternatives. The device may provide the current location if the user has granted location permission. |
+
+### Functional Scenario 4 — Accept and Start a Side-Quest
+
+| Element | Description |
+| --- | --- |
+| **User Action** | The user selects one of the recommended Side-Quests, reviews its duration, difficulty, estimated cost, location, and social requirements, and chooses to accept it. |
+| **System Response** | The application registers the quest as accepted, displays the instructions required to complete it, saves its relevant information locally, and updates the user's current quest status. |
+| **Execution Context** | The user has selected an activity that matches the available time and current preferences and is preparing to begin the activity. The user may leave the application, move between locations, or temporarily lose network connectivity while completing the quest. |
+
+### Functional Scenario 5
+[Team member]
+
+### Functional Scenario 6
+[Team member]
+
+### Functional Scenario 7
+[Team member]
+
+### Functional Scenario 8
+[Team member]
+
+### Functional Scenario 9
+[Team member]
+
+### Functional Scenario 10
+[Team member]
+
+### Functional Scenario 11
+[Team member]
+
+### Functional Scenario 12
+[Team member]
+
+---
+
+## 9. Quality Scenarios
+
+### Quality Scenario 1
+[Team member]
+
+### Quality Scenario 2
+[Team member]
+
+### Quality Scenario 3 — Internet Connection Lost During an Active Side-Quest
+
+| Element | Description |
+| --- | --- |
+| **Scenario name** | Internet connection lost during an active Side-Quest |
+| **Quality attributes** | Eventual connectivity, resilience |
+| **App status and context** | The user has already accepted a Side-Quest and the application is displaying its instructions and tracking its current completion state. |
+| **Changes in the context** | The user moves to an area with poor or unavailable internet connectivity while completing the Side-Quest. |
+| **System reaction** | The application keeps the accepted quest, instructions, and locally generated progress available. Actions that require synchronization are stored locally and automatically synchronized with the backend when connectivity becomes available again. |
+
+### Quality Scenario 4 — App Sent to Background During a Location-Based Quest
+
+| Element | Description |
+| --- | --- |
+| **Scenario name** | Application moves to the background during a location-based Side-Quest |
+| **Quality attributes** | Performance, resilience |
+| **App status and context** | The user is completing a location-based Side-Quest and temporarily leaves the application to use another app. The current quest and its progress are active. |
+| **Changes in the context** | The application remains in the background for several minutes and the mobile operating system may reclaim memory or suspend application resources. |
+| **System reaction** | The application preserves the minimum necessary quest state so that, when the user returns, the active Side-Quest and its progress can be restored without restarting the activity or losing previously recorded information. |
+
+### Quality Scenario 5
+[Team member]
+
+### Quality Scenario 6
+[Team member]
+
+### Quality Scenario 7
+[Team member]
+
+### Quality Scenario 8
+[Team member]
+
+### Quality Scenario 9
+[Team member]
+
+### Quality Scenario 10
+[Team member]
+
+### Quality Scenario 11
+[Team member]
+
+### Quality Scenario 12
+[Team member]
+
+---
+
+# 10. Ethics Reflection
+
+[Insert Ethics video link here.]
+
+---
+
+# 11. Individual Contributions
+
+## Lucas Mejía's Contributions
+
+- [Add actual contributions.]
+
+## Sebastián Maldonado's Contributions
+
+- Defined the proposed revenue model for Sidequests.
+- Developed the value proposition based on user needs, pain points, alternatives, and customer reachability.
+- Developed Functional Scenario 3: Request Personalized Side-Quests.
+- Developed Functional Scenario 4: Accept and Start a Side-Quest.
+- Developed Quality Scenario 3: Internet Connection Lost During an Active Side-Quest.
+- Developed Quality Scenario 4: App Sent to Background During a Location-Based Side-Quest.
+- Developed a Type 2 Business Question about personalized Sidequest recommendations.
+- Developed a Type 3 Business Question about Sidequest category completion performance.
+
+## Lex Betancourt's Contributions
+
+- [Add actual contributions.]
+
+## Julián Ramírez's Contributions
+
+- [Add actual contributions.]
+
+## Alejandro Pardo's Contributions
+
+- [Add actual contributions.]
+
+## Julián Contreras's Contributions
+
+- [Add actual contributions.]
+
+---
