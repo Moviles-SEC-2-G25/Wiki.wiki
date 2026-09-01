@@ -208,11 +208,11 @@ What is the completion rate of each Sidequest category among quests accepted dur
 
 ### 6.5 Type 5 — Combined Business Questions
 
-**BQ13:**  
-[Team member question]
+**BQ13 — Adaptive Quest Optimization:**  
+For users who frequently skip recommended Side-Quests, how does automatically adapting quest duration, difficulty, and category based on previous interactions affect both recommendation acceptance rate and overall quest completion rate?
 
-**BQ14:**  
-[Team member question]
+**BQ14 — Social Comfort Personalization:**  
+For users with low willingness to participate in socially demanding activities, does adapting Side-Quest recommendations to their preferred social exposure level increase completion and return rates compared with showing non-personalized social challenges?
 
 ---
 
