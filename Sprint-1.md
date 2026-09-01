@@ -329,11 +329,25 @@ For users with low willingness to participate in socially demanding activities, 
 | **Changes in the context** | The application remains in the background for several minutes and the mobile operating system may reclaim memory or suspend application resources. |
 | **System reaction** | The application preserves the minimum necessary quest state so that, when the user returns, the active Side-Quest and its progress can be restored without restarting the activity or losing previously recorded information. |
 
-### Quality Scenario 5
-[Team member]
+### Quality Scenario 5 — Device Enters Low Battery Mode During a Quest
 
-### Quality Scenario 6
-[Team member]
+| Element | Description |
+| --- | --- |
+| **Scenario name** | Device enters low battery mode during an active Side-Quest |
+| **Quality attributes** | Efficiency, Usability, Performance |
+| **App status and context** | The user is actively engaged in a location-based Side-Quest that relies on continuous GPS tracking and potentially the camera for verification. |
+| **Changes in the context** | The user's device battery drops below a critical threshold (e.g., 20%) and the operating system triggers a low-power or battery-saver mode. |
+| **System reaction** | The application detects the low battery state and automatically reduces the frequency of GPS polling, disables heavy UI animations, and defers non-essential background data synchronization. It prioritizes core functionality so the user can complete and verify the quest without draining the remaining battery. |
+
+### Quality Scenario 6 — Invalid or Spoofed GPS Data Detection
+
+| Element | Description |
+| --- | --- |
+| **Scenario name** | Detection of simulated or spoofed GPS coordinates during location verification |
+| **Quality attributes** | Security, Integrity, Resilience |
+| **App status and context** | The user is attempting to complete a location-based Side-Quest by triggering the geographical verification step to claim their reward or experience points. |
+| **Changes in the context** | The device reports GPS coordinates matching the target destination, but the operating system flags the location provider as mocked, or the backend detects an impossible travel velocity (e.g., "teleporting" across the city in seconds). |
+| **System reaction** | The application rejects the automatic geographic verification without crashing or freezing. It gently informs the user that the location signal is invalid, prevents the automatic completion of the quest, and prompts them to either disable location spoofing or use a fallback manual verification method (such as taking a photo). |
 
 ### Quality Scenario 7
 [Team member]
