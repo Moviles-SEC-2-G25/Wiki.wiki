@@ -165,7 +165,7 @@ Based on these findings, this Empathy Map represents a **time-constrained univer
 ### 6.1 Type 1 — App Telemetry
 
 **BQ1:**  
-[Team member question]
+At what specific line of code or module does the app most frequently crash when a user brings the app back to the foreground after tracking a location-based quest in the background for more than 10 minutes?
 
 **BQ2:**  
 [Team member question]
@@ -201,7 +201,7 @@ What is the completion rate of each Sidequest category among quests accepted dur
 ### 6.4 Type 4 — Benefits from Data
 
 **BQ11:**  
-[Team member question]
+What are the specific commercial blocks in Bogotá where users spend more than 20 minutes completing physical sidequests on weekends, providing high-value foot-traffic data to pitch to local businesses for sponsored "checkpoint" quests?
 
 **BQ12:**  
 [Team member question]
