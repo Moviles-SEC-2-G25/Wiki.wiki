@@ -184,7 +184,7 @@ Based on these findings, this Empathy Map represents a **time-constrained univer
 ### 6.1 Type 1 — App Telemetry
 
 **BQ1:**  
-At what specific line of code or module does the app most frequently crash when a user brings the app back to the foreground after tracking a location-based quest in the background for more than 10 minutes?
+At what specific software module does the app most frequently crash when a user brings the app back to the foreground after tracking a location-based quest in the background for more than 10 minutes?
 
 **BQ2:**  
 [Team member question]
