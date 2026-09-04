@@ -211,7 +211,7 @@ What are the most frequent reasons users select when abandoning an active Side-Q
 **BQ7: Group Challenge Adoption**  
 What percentage of active users join at least one Group Quest Challenge, and how does the completion rate of group challenges compare with individual Side-Quests for the same users?
 
-**BQ8: Recommendation Diversity **  
+**BQ8: Recommendation Diversity**  
 How does increasing the diversity of Side-Quest recommendations affect acceptance and return rates among users who have already completed multiple Side-Quests?
 
 **BQ9: Quest Category Performance:**  
@@ -230,10 +230,10 @@ What is the acceptance and completion rate of sponsored Side-Quests compared wit
 
 ### 6.5 Type 5 — Combined Business Questions
 
-**BQ13 — Adaptive Quest Optimization:**  
+**BQ13: Adaptive Quest Optimization:**  
 For users who frequently skip recommended Side-Quests, how does automatically adapting quest duration, difficulty, and category based on previous interactions affect both recommendation acceptance rate and overall quest completion rate?
 
-**BQ14 — Social Comfort Personalization:**  
+**BQ14: Social Comfort Personalization:**  
 For users with low willingness to participate in socially demanding activities, does adapting Side-Quest recommendations to their preferred social exposure level increase completion and return rates compared with showing non-personalized social challenges?
 
 ---
