@@ -304,8 +304,12 @@ For users with low willingness to participate in socially demanding activities, 
 | **System Response** |The system registers the user as a participant, displays the current challenge progress and participating members, and updates the group's progress as participants complete the required activities.|
 | **Execution Context** | The user wants additional motivation or social interaction to complete a Side-Quest and chooses to participate in a collaborative challenge.|
 
-### Functional Scenario 9
-[Team member]
+### Functional Scenario 9 - Set Up and Update the Preference Profile
+| Element | Description |
+| --- | --- |
+| **User Action** |On first use, the user completes a short setup where they select their interests, preferred difficulty, typical available time, budget range and preferred level of social interaction. The user can skip optional steps and later modify any of these preferences from the profile screen.|
+| **System Response** |The system stores the selected preferences locally and associates them with the user profile, uses them as the initial input for the recommendation engine, and immediately reflects any later change in the next set of recommended Side-Quests. Skipped steps are replaced by neutral default values so the user is never blocked.|
+| **Execution Context** | The user is opening the application for the first time or wants to correct preferences that no longer reflect their situation. The setup must remain short, since users expect minimal onboarding and may abandon the process if it requires too much effort before showing any value.|
 
 ### Functional Scenario 10
 [Team member]
