@@ -127,7 +127,11 @@ The initial target population is reachable through:
 
 ---
 # **2. Problems, Alternatives and Solutions**
+
 # **3. Context Canvas**
+
+<img width="1150" height="627" alt="image" src="https://github.com/user-attachments/assets/00509b17-153b-443b-9374-5f0470fa9e92" />
+
 # **4. Prospective and Analytics Personas**
 
 # **5. Empathy Maps**
