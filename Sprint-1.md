@@ -186,16 +186,16 @@ Based on these findings, this Empathy Map represents a **time-constrained univer
 **BQ1:**  
 At what specific software module does the app most frequently crash when a user brings the app back to the foreground after tracking a location-based quest in the background for more than 10 minutes?
 
-**BQ2:**  
-[Team member question]
+**BQ2: Group Challenge Module**  
+How many participants successfully join a Group Challenge, and how often does the Group Challenge module fail to create, register, or update participant progress during an active challenge?
 
 ### 6.2 Type 2 — Direct User Experience Improvement
 
 **BQ3:**  
 [Team member question]
 
-**BQ4:**  
-[Team member question]
+**BQ4: Instant Plans**  
+How much does providing ready-to-execute Side-Quest plans reduce the time and number of interactions required for a user to start a Side-Quest?
 
 **BQ5 — Personalized Quest Recommendation:**  
 Given the user's available time, preferred level of social interaction, interests, and previous quest interactions, which three available Sidequests have the highest relevance for the current session?
@@ -208,8 +208,8 @@ Given the user's available time, preferred level of social interaction, interest
 **BQ7:**  
 [Team member question]
 
-**BQ8:**  
-[Team member question]
+**BQ8: Recommendation Diversity **  
+How does increasing the diversity of Side-Quest recommendations affect acceptance and return rates among users who have already completed multiple Side-Quests?
 
 **BQ9 — Quest Category Performance:**  
 What is the completion rate of each Sidequest category among quests accepted during the last 30 days, and which categories have the lowest completion rates?
