@@ -311,14 +311,26 @@ For users with low willingness to participate in socially demanding activities, 
 | **System Response** |The system stores the selected preferences locally and associates them with the user profile, uses them as the initial input for the recommendation engine, and immediately reflects any later change in the next set of recommended Side-Quests. Skipped steps are replaced by neutral default values so the user is never blocked.|
 | **Execution Context** | The user is opening the application for the first time or wants to correct preferences that no longer reflect their situation. The setup must remain short, since users expect minimal onboarding and may abandon the process if it requires too much effort before showing any value.|
 
-### Functional Scenario 10
-[Team member]
+### Functional Scenario 10 - Verify Side-Quest Completion with a Photo
+| Element | Description |
+| --- | --- |
+| **User Action** |After finishing a Side-Quest that requires evidence, the user takes or selects a photo and submits it to confirm completion.|
+| **System Response** |The system compresses the image, associates it with the completed quest, marks the quest as completed in the interface without waiting for the upload to finish, and queues the file for background synchronization. The photo is stored in the user's quest history.|
+| **Execution Context** | The user has just finished an activity in a physical location and wants to register it quickly before continuing with their day. Network conditions may be unstable and the user may close the application immediately after submitting.|
 
-### Functional Scenario 11
-[Team member]
+### Functional Scenario 11 - Receive and Act on a Contextual Side-Quest Notification
+| Element | Description |
+| --- | --- |
+| **User Action** |The user receives a notification suggesting a Side-Quest at a moment when they are likely to have free time, and taps it to open the application.|
+| **System Response** |The system opens directly on the suggested Side-Quest detail, showing its duration, difficulty, estimated cost and location, so the user can accept it without navigating through the discovery flow. It also registers whether the notification led to an accepted quest, was dismissed or was ignored.|
+| **Execution Context** |The user is not actively looking for an activity and may be between classes, commuting or at home. The notification must respect the user's notification settings and must not interrupt an already active Side-Quest.|
 
-### Functional Scenario 12
-[Team member]
+### Functional Scenario 12 - Discover and Complete a Sponsored Side-Quest
+| Element | Description |
+| --- | --- |
+| **User Action** |The user receives a recommendation that includes a Side-Quest sponsored by a local business or organization, clearly labelled as sponsored content, and decides whether to accept it like any other quest.|
+| **System Response** |The system only includes the sponsored quest when it matches the user's available time, interests, budget and location, displays the sponsorship label, and records acceptance, rejection and completion so the performance of sponsored content can be reported to the sponsor in aggregated form.|
+| **Execution Context** |The user is browsing recommendations as usual and does not expect the experience to change because a quest is sponsored. The sponsorship must never override the user's contextual constraints or degrade the relevance of the recommendation.|
 
 ---
 
