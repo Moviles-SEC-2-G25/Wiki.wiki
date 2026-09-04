@@ -414,17 +414,41 @@ For users with low willingness to participate in socially demanding activities, 
 | **Changes in the context** |the user's behavior changes significantly, such as repeatedly skipping a previouly preferred category or completing activities with a different difficulty level|
 | **System reaction** |The system updates the user's recommendation profile and adjusts future Side-Quest suggestions to reflect the new behavioral pattern|
 
-### Quality Scenario 9
-[Team member]
+### Quality Scenario 9 - External Service Becomes Unavailable
+| Element | Description |
+| --- | --- |
+| **Scenario name** |An external service required for contextual filtering becomes unavailable|
+| **Quality attributes** |Interoperability, availability, resilience|
+| **App status and context** |The user requests recommendations and the Context-Aware Service is enriching candidate quests with map, distance and weather information obtained from external providers.|
+| **Changes in the context** |One of the external providers returns an error, times out, or exceeds its request quota.|
+| **System reaction** |The application degrades gracefully instead of failing: it discards only the unavailable contextual dimension, still returns recommendations using the remaining criteria, and indicates that distance or weather information is temporarily unavailable. Failed calls are retried with backoff and cached values are reused when they are recent enough.|
 
-### Quality Scenario 10
-[Team member]
+### Quality Scenario 10 - Peak Concurrent Demand on the Recommendation Service
+| Element | Description |
+| --- | --- |
+| **Scenario name** |Large number of simultaneous recommendation requests|
+| **Quality attributes** |Scalability, performance|
+| **App status and context** |The application is operating normally and the quest catalog has grown considerably as new sponsored and community quests are added.|
+| **Changes in the context** |A large number of users request recommendations at the same time, for example at the end of the academic day or during a campus event.|
+| **System reaction** |The system maintains an acceptable response time by prioritizing the ranking of a bounded candidate set instead of evaluating the entire catalog, and relies on caching for frequently requested contexts. If demand exceeds capacity, requests are queued and the user receives locally cached quests rather than an error.|
 
-### Quality Scenario 11
-[Team member]
+### Quality Scenario 11 - Conflicting Quest State Between Device and Backend
+| Element | Description |
+| --- | --- |
+| **Scenario name** |Local quest state conflicts with the state stored in the backend|
+| **Quality attributes** |Data consistency, resilience|
+| **App status and context** |The user has an accepted Side-Quest with progress registered locally while offline, and the same profile also has state stored in the backend.|
+| **Changes in the context** |Connectivity is restored, or the user signs in from a different device, and the locally stored quest state does not match the state registered in the backend.|
+| **System reaction** |The system reconciles both states using the most recent completion events, preserves progress that only exists locally, and never silently discards a quest the user already completed. If a genuine conflict cannot be resolved automatically, the application keeps the state most favorable to the user and reports the inconsistency for later review.|
 
 ### Quality Scenario 12
-[Team member]
+| Element | Description |
+| --- | --- |
+| **Scenario name** |A recommended Side-Quest is unsafe or inappropriate for the user's context|
+| **Quality attributes** |Safety, usability, privacy|
+| **App status and context** |The user is receiving recommendations that may include quests published by sponsors or by other members of the community.|
+| **Changes in the context** |A quest turns out to be inappropriate, to involve a risky location, or to be recommended at a time of day or in a context where completing it would not be safe for the user.|
+| **System reaction** |The system filters quests according to time of day, location and the user's declared social comfort level before recommending them, allows the user to report a quest, and removes reported content from that user's recommendation pool immediately while it is reviewed. Sponsored quests are subject to the same restrictions as any other content.|
 
 ---
 
