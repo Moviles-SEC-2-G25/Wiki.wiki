@@ -286,11 +286,20 @@ For users with low willingness to participate in socially demanding activities, 
 | **System Response** | The system adjusts its recommendation pool. If "location-based" is selected, it uses the device's GPS to find nearby tasks and enables location verification for completion. If "location-independent" is selected, the system bypasses GPS tracking and serves universal quests (e.g., "Organize your phone's camera roll," "Call a friend," or "Meditate for 10 minutes"). |
 | **Execution Context** | The user wants to engage with the app but might be restricted by factors like late hours, bad weather, limited mobility, or a simple desire to stay indoors. The toggle provides necessary flexibility, ensuring the user can still participate and progress without being forced to travel or verify their physical coordinates. |
 
-### Functional Scenario 7
-[Team member]
+### Functional Scenario 7 - Adaptive Difficulty Progression
+| Element | Description |
+| --- | --- |
+| **User Action** | The uer completes several Side-Quests and continues using the application|
+|**System Response** |The system analyses the user's previous completed and skipped quests and adjusts the difficulty of future Side-Quests. If the user consistently completes easier challenges, the systema gradualy introduces more challenging activities.|
+| **Execution Context** |The user has accumulated enough interaction history for the system to identify their current level and adapt future challenges without requiring the user to manually change the difficulty|
 
-### Functional Scenario 8
-[Team member]
+
+### Functional Scenario 8 - Join a Group Quest Challenge
+| Element | Description |
+| --- | --- |
+| **User Action** |The user finds a group Side-Quest and chooses to join the challenge with other participants|
+| **System Response** |The system registers the user as a participant, displays the current challenge progress and participating members, and updates the group's progress as participants complete the required activities.|
+| **Execution Context** | The user wants additional motivation or social interaction to complete a Side-Quest and chooses to participate in a collaborative challenge.|
 
 ### Functional Scenario 9
 [Team member]
@@ -368,11 +377,23 @@ For users with low willingness to participate in socially demanding activities, 
 | **Changes in the context** | The user's device captures a high-resolution image, but the network connection is extremely slow, drops entirely, or the user immediately closes the app after pressing "Submit". |
 | **System reaction** | The application instantly marks the quest as "completed" on the UI to prevent blocking the user. The heavy image payload is compressed and queued for a background upload. If the connection fails, the app caches the image locally and silently retries the upload once a stable connection is re-established, ensuring the user experience remains frictionless. |
 
-### Quality Scenario 7
-[Team member]
+### Quality Scenario 7 - Protection of user behavioral Data
+| Element | Description |
+| --- | --- |
+| **Scenario name** |Protection of personal and behavioral Data|
+| **Quality attributes** |Security, Privacy|
+| **App status and context** |The user has completed, skipped, or rated multiple Side-Quests, generating behavioral information used to improve recommendations|
+| **Changes in the context** |An unauthorized component or user attempts to access the user's behavioral history or personal preferences|
+| **System reaction** |The application restricts access to the user's behavioral data through authentication and authorization machanisms and prevents unauthorized users or components from retrieving private information|
 
-### Quality Scenario 8
-[Team member]
+### Quality Scenario 8 - Recommendation Adaptability
+| Element | Description |
+| --- | --- |
+| **Scenario name** |Recommendations adpat after significant changes in user behavior|
+| **Quality attributes** |Adaptability, Personalization |
+| **App status and context** |The user has an established recommendation profile based on previous Side-Quest interactions.|
+| **Changes in the context** |the user's behavior changes significantly, such as repeatedly skipping a previouly preferred category or completing activities with a different difficulty level|
+| **System reaction** |The system updates the user's recommendation profile and adjusts future Side-Quest suggestions to reflect the new behavioral pattern|
 
 ### Quality Scenario 9
 [Team member]
