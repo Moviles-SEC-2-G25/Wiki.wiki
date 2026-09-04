@@ -441,7 +441,7 @@ For users with low willingness to participate in socially demanding activities, 
 | **Changes in the context** |Connectivity is restored, or the user signs in from a different device, and the locally stored quest state does not match the state registered in the backend.|
 | **System reaction** |The system reconciles both states using the most recent completion events, preserves progress that only exists locally, and never silently discards a quest the user already completed. If a genuine conflict cannot be resolved automatically, the application keeps the state most favorable to the user and reports the inconsistency for later review.|
 
-### Quality Scenario 12
+### Quality Scenario 12 - Unsafe or Inappropriate Quest Content
 | Element | Description |
 | --- | --- |
 | **Scenario name** |A recommended Side-Quest is unsafe or inappropriate for the user's context|
