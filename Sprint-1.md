@@ -195,7 +195,7 @@ How many participants successfully join a Group Challenge, and how often does th
 ### 6.2 Type 2 — Direct User Experience Improvement
 
 **BQ3:**  
-[Team member question]
+At which step of the initial preference setup do users most frequently abandon the process, and how does completing each step affect the acceptance rate of their first recommended Side-Quest?
 
 **BQ4: Instant Plans**  
 How much does providing ready-to-execute Side-Quest plans reduce the time and number of interactions required for a user to start a Side-Quest?
@@ -204,12 +204,12 @@ How much does providing ready-to-execute Side-Quest plans reduce the time and nu
 Given the user's available time, preferred level of social interaction, interests, and previous quest interactions, which three available Sidequests have the highest relevance for the current session?
 
 **BQ6:**  
-[Team member question]
+What are the most frequent reasons users select when abandoning an active Side-Quest, and how do these reasons vary according to the quest's estimated duration, cost and distance?
 
 ### 6.3 Type 3 — Feature Analysis
 
 **BQ7:**  
-[Team member question]
+What percentage of active users join at least one Group Quest Challenge, and how does the completion rate of group challenges compare with individual Side-Quests for the same users?
 
 **BQ8: Recommendation Diversity **  
 How does increasing the diversity of Side-Quest recommendations affect acceptance and return rates among users who have already completed multiple Side-Quests?
@@ -218,7 +218,7 @@ How does increasing the diversity of Side-Quest recommendations affect acceptanc
 What is the completion rate of each Sidequest category among quests accepted during the last 30 days, and which categories have the lowest completion rates?
 
 **BQ10:**  
-[Team member question]
+What proportion of sessions uses the location-independent filter instead of location-based Side-Quests, and how do time of day and weather conditions affect that proportion?
 
 ### 6.4 Type 4 — Benefits from Data
 
@@ -226,7 +226,7 @@ What is the completion rate of each Sidequest category among quests accepted dur
 What are the specific commercial blocks in Bogotá where users spend more than 20 minutes completing physical sidequests on weekends, providing high-value foot-traffic data to pitch to local businesses for sponsored "checkpoint" quests?
 
 **BQ12:**  
-[Team member question]
+What is the acceptance and completion rate of sponsored Side-Quests compared with non-sponsored ones, segmented by business category and by the user's declared interests?
 
 ### 6.5 Type 5 — Combined Business Questions
 
