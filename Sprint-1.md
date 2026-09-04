@@ -145,7 +145,7 @@ The initial target population is reachable through:
 
 # **3. Context Canvas**
 
-<img width="1150" height="627" alt="image" src="https://github.com/user-attachments/assets/00509b17-153b-443b-9374-5f0470fa9e92" />
+<img width="2321" height="1265" alt="context canvas" src="https://github.com/user-attachments/assets/d26def2c-2a4d-4b6d-82ed-17c4f1748aaf" />
 
 # **4. Prospective and Analytics Personas**
 
