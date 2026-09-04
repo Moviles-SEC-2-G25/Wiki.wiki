@@ -12,6 +12,7 @@ Welcome to our project wiki. Here you will find all documentation, design proces
 * Julian David Contreras Pinilla
 ---
 
+## [[Sprint 1]]
 * **[[MS2]]** 
 * **[[MS3]]** 
 * **[[MS4]]**
