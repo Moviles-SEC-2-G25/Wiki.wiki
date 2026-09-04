@@ -149,6 +149,9 @@ The initial target population is reachable through:
 
 # **4. Prospective and Analytics Personas**
 
+**Analytics Persona**
+<img width="1022" height="1137" alt="Moviles drawio" src="https://github.com/user-attachments/assets/e109b9d6-6de7-47d5-80a9-101de5c98142" />
+
 # **5. Empathy Maps**
 
 ## 5.1 Empathy Map 1
