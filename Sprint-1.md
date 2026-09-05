@@ -241,6 +241,7 @@ For users with low willingness to participate in socially demanding activities, 
 # **7. VD Map**
 <img width="1274" height="3205" alt="VD-Sidequests_Final" src="https://github.com/user-attachments/assets/6e84d201-1b8b-40c7-a5fa-4079443c48b0" />
 
+Data source nodes are replicated per branch for readability. Repeated nodes with the same name represent the same source.
 
 # **8. Functional Scenarios**
 
