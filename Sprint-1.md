@@ -457,3 +457,4 @@ Data source nodes are replicated per branch for readability. Repeated nodes with
 ---
 
 # **10. Ethics Video**
+[Video here](https://uniandes-my.sharepoint.com/:v:/g/personal/jr_ramireza1_uniandes_edu_co/IQAOZPtLJiV1TqfBybM19IG9AUJJfK9wM9FFBXZFFB0hSEY?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=G6tozs)
