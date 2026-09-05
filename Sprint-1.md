@@ -148,8 +148,18 @@ The initial target population is reachable through:
 <img width="1821" height="765" alt="context canvas" src="https://github.com/user-attachments/assets/d26def2c-2a4d-4b6d-82ed-17c4f1748aaf" />
 
 # **4. Prospective and Analytics Personas**
+## Persona Prospective (Camilo)
+<img width="1101" height="1180" alt="Screenshot_20260904_205023_Samsung Notes" src="https://github.com/user-attachments/assets/e48c1322-1dbe-48b0-82b5-0a9c49b8d00a" />
 
-**Analytics Persona**
+## Persona Prospective (Valentina)
+<img width="1195" height="1282" alt="Screenshot_20260904_205016_Samsung Notes" src="https://github.com/user-attachments/assets/bc9311e7-9b51-4dc5-a55b-0bfb6043db8a" />
+
+
+## Persona Prospective (Daniel)
+
+<img width="1522" height="1836" alt="Persona Daniel" src="https://github.com/user-attachments/assets/29300f31-7627-47f3-9c46-3ab6f2e8bd42" />
+
+## Analytics Persona
 <img width="1022" height="1137" alt="Moviles drawio" src="https://github.com/user-attachments/assets/e109b9d6-6de7-47d5-80a9-101de5c98142" />
 
 # **5. Empathy Maps**
