@@ -16,6 +16,37 @@ Its main differentiators are:
 
 ## **2.  UI/UX design**
 ### **2.1. Colour Palette**
+
+The Sidequests color palette combines indigo, amber and teal to communicate exploration, spontaneity and discovery. Indigo acts as the primary brand color because it balances the imaginative and adventurous identity associated with the concept of a “side quest” with the trust required from a frequently used mobile application. Amber is used selectively to highlight spontaneous actions, recommendations and rewarding interactions, while teal supports activity categories and discovery-related functionality. Neutral backgrounds and dark typography maintain visual clarity and prevent the interface from becoming overly game-like, allowing the experience to remain modern, accessible and easy to navigate.
+
+<table>
+  <tr>
+    <th>Color</th>
+    <th>Preview</th>
+    <th>HEX</th>
+    <th>Suggested Role</th>
+  </tr>
+  <tr>
+    <td><b>Explorer Indigo</b></td>
+    <td><img width="197" height="110" alt="image" src="https://github.com/user-attachments/assets/ea933977-36db-4448-9471-e3728985b65c" /></td>
+    <td><code>#5B4BDB</code></td>
+    <td>Primary actions, navigation, and brand identity</td>
+  </tr>
+  <tr>
+    <td><b>Quest Amber</b></td>
+    <td><img width="160" height="92" alt="image" src="https://github.com/user-attachments/assets/6a0c5bfb-fe26-467c-8808-85e6c0de38df" /></td>
+    <td><code>#FFB347</code></td>
+    <td>Highlights, rewards, and recommendations</td>
+  </tr>
+  <tr>
+    <td><b>Discovery Teal</b></td>
+    <td><img width="146" height="85" alt="image" src="https://github.com/user-attachments/assets/aa95e14d-b185-4f47-a75d-cbbb8e3a1810" /></td>
+    <td><code>#2AB7A9</code></td>
+    <td>Categories, filters, and secondary actions</td>
+  </tr>
+</table>
+
+
 ### **2.2. Fonts**
 For a 'sidequests'mobile app targeting young people and focused on minimizing cognitive load, the typography must balance a modern, engaging personality with extreme legibility. A dual-font strategy works best: a character-rich font for headings to sell the "quest" vibe, and a highly legible workhorse font for the UI body components.
 | Style | Heading Font (Personality) | Body Font (Usability) | Vibe & UI Impact |
