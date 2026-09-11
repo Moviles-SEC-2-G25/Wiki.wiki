@@ -67,3 +67,17 @@ For a 'sidequests'mobile app targeting young people and focused on minimizing co
 ### **2.3. Icons and Images**
 ### **2.4. UI Prototype**
 ### **2.5. Navigational Patterns**
+
+We chose a **persistent bottom tab bar** as the primary navigational pattern, consisting of three core destinations: **Explore, Quest, and Profile**.
+
+This decision reflects the app’s central user journey. **Explore** helps users discover activities that match their available time, location, and interests; **Quest** provides immediate access to the activity currently in progress; and **Profile** brings together personal preferences, achievements, completed quests, and settings. Since these are the three main reasons for opening the app, keeping them permanently visible avoids hiding essential functions inside a hamburger menu or navigation drawer.
+
+The bottom tab bar also follows familiar mobile conventions on both iOS and Android, making the interface immediately understandable without additional onboarding. Each destination combines a recognizable icon with a short uppercase label, while a coloured indicator identifies the active section. This constant feedback helps users understand where they are and move between the app’s main areas in **one tap**.
+
+The overall navigation is intentionally **flat and shallow**, while still supporting contextual drill-down where necessary. From **Explore**, users can filter recommendations by time, location, or interest; these controls refine the current content rather than acting as separate navigation destinations. Selecting a quest card opens its detail view, where users can review its duration, estimated cost, location, difficulty, and required steps before accepting it. A back arrow returns them to discovery, while the bottom tab bar remains available throughout the flow.
+
+After a quest is accepted, navigation becomes **task-focused and progressive**. The Quest screen presents the activity as a sequence of numbered steps, highlights the current step, and displays progress at the top. A prominent **“Complete This Step”** button guides users forward, while **Back** and **Exit** provide clear escape routes. This reduces cognitive load by showing only the information needed at each stage.
+
+The prototype also uses a short, linear onboarding flow before the main navigation appears. Users move through four preference-setting steps using **Continue**, with the option to **skip setup** and explore freely. This pattern gathers information for personalised recommendations without preventing users from reaching the main experience.
+
+Overall, the navigational structure maps directly to the user’s journey: **discover an activity (Explore), complete it step by step (Quest), and review or manage personal progress (Profile)**. This one-to-one relationship between user intent and navigation destination keeps the app predictable, efficient, and easy to learn.
