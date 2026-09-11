@@ -22,7 +22,7 @@ For a 'sidequests'mobile app targeting young people and focused on minimizing co
 |---|---|---|---|
 | **Friendly & Approachable** | Outfit | DM Sans | Outfit is geometric and round, making the app feel like a friendly companion rather than a demanding task manager. DM Sans is warm yet highly scannable. |
 
-### **UI/UX Design Reasoning**
+#### **UI/UX Design Reasoning**
 
 * **Mitigating Choice Overload (Cognitive Load):** The app's core value is reducing the effort of planning. Complex or decorative fonts require more cognitive processing to read. Workhorse sans-serifs DM Sans have tall x-heights and open counters, making them instantly scannable when users are quickly glancing at their phone between classes.
 
