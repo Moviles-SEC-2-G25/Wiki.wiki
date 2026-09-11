@@ -13,3 +13,10 @@ Its main differentiators are:
 - Low planning effort and easy-to-start activities.
 - Personalization based on previous accepted, skipped and completed quests.
 - Recommendations designed around short and unpredictable periods of free time.
+
+## 2.  UI/UX design
+### 2.1. Colour Palette
+### 2.2. Fonts
+### 2.3. Icons and Images
+### 2.4. UI Prototype
+### 2.5. Navigational Patterns
