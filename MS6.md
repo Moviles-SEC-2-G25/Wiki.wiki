@@ -22,6 +22,16 @@ For a 'sidequests'mobile app targeting young people and focused on minimizing co
 |---|---|---|---|
 | **Friendly & Approachable** | Outfit | DM Sans | Outfit is geometric and round, making the app feel like a friendly companion rather than a demanding task manager. DM Sans is warm yet highly scannable. |
 
+### **UI/UX Design Reasoning**
+
+* **Mitigating Choice Overload (Cognitive Load):** The app's core value is reducing the effort of planning. Complex or decorative fonts require more cognitive processing to read. Workhorse sans-serifs DM Sans have tall x-heights and open counters, making them instantly scannable when users are quickly glancing at their phone between classes.
+
+* **Appealing to Gen Z:** Traditional serifs can feel academic, formal, or like a textbook, which exactly what young people are trying to escape during their free time. Modern geometric sans-serifs feel fresh, dynamic, and align with the design language of different tools.
+
+* **Designing for Short Bursts:** Because users are interacting with Sidequests during "short and unpredictable periods," the typographic hierarchy must be aggressive. Using a bolder, slightly wider font for headings (like a quest title: "Explore the Botanical Garden") instantly separates the actionable core from the metadata (time, distance, budget) set in a neutral body font.
+
+* **Accessibility in Changing Contexts:** Students will use the app outdoors in bright sunlight or at night in a dorm room. High-legibility UI fonts ensure the text remains readable across different screen brightness levels, contrast states (Dark Mode vs. Light Mode), and physical environments.
+
 
 ### **2.3. Icons and Images**
 ### **2.4. UI Prototype**
