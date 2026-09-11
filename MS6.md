@@ -1,4 +1,4 @@
-## 1. Value Proposition
+## **1. Value Proposition**
 
 Sidequests helps university students break out of repetitive routines by transforming their available free time into small, personalized and easy-to-start activities.
 The application reduces the effort normally required to discover, compare and organize something new by recommending a small set of Side-Quests according to factors such as the user's available time, interests, location, budget, preferred difficulty, social interaction preferences and previous interactions.
@@ -14,9 +14,15 @@ Its main differentiators are:
 - Personalization based on previous accepted, skipped and completed quests.
 - Recommendations designed around short and unpredictable periods of free time.
 
-## 2.  UI/UX design
-### 2.1. Colour Palette
-### 2.2. Fonts
-### 2.3. Icons and Images
-### 2.4. UI Prototype
-### 2.5. Navigational Patterns
+## **2.  UI/UX design**
+### **2.1. Colour Palette**
+### **2.2. Fonts**
+For a 'sidequests'mobile app targeting young people and focused on minimizing cognitive load, the typography must balance a modern, engaging personality with extreme legibility. A dual-font strategy works best: a character-rich font for headings to sell the "quest" vibe, and a highly legible workhorse font for the UI body components.
+| Style | Heading Font (Personality) | Body Font (Usability) | Vibe & UI Impact |
+|---|---|---|---|
+| **Friendly & Approachable** | Outfit | DM Sans | Outfit is geometric and round, making the app feel like a friendly companion rather than a demanding task manager. DM Sans is warm yet highly scannable. |
+
+
+### **2.3. Icons and Images**
+### **2.4. UI Prototype**
+### **2.5. Navigational Patterns**
