@@ -66,6 +66,7 @@ For a 'sidequests'mobile app targeting young people and focused on minimizing co
 
 ### **2.3. Icons and Images**
 ### **2.4. UI Prototype**
+
 https://beaver-undo-90237796.figma.site/
 ### **2.5. Navigational Patterns**
 
