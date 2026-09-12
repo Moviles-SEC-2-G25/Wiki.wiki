@@ -65,6 +65,133 @@ For a 'sidequests'mobile app targeting young people and focused on minimizing co
 
 
 ### **2.3. Icons and Images**
+#### **Icon System**
+
+Sidequests uses **Lucide** as its single icon library, applied in outline style with a
+uniform 2px stroke. Using one library across the whole product guarantees consistent
+weight, corner radius and optical size, which supports Nielsen's heuristic of
+*consistency and standards*. Emoji were deliberately avoided: they are rendered by the
+operating system and therefore change appearance between Android, iOS and web, which
+would break visual consistency across the fragmented mobile ecosystem.
+
+| Property | Specification |
+|---|---|
+| Library | Lucide (ISC License) |
+| Style | Outline, 2px stroke, rounded caps |
+| Sizes | 24px (bottom navigation, primary actions) · 20px (inline actions, category tags) · 16px (metadata such as time, distance, budget) |
+| Default colour | Neutral grey `#8A8AA3` |
+| Active / selected | Explorer Indigo `#5B4BDB` |
+| Category icons | Discovery Teal `#2AB7A9` |
+| Reward & highlight icons | Quest Amber `#FFB347` |
+| Minimum touch target | 48 × 48 dp |
+
+#### **Navigation Icons**
+
+| Icon | Lucide name | Destination | Meaning |
+|---|---|---|---|
+| Compass | `compass` | Explore | Discovery and orientation — finding something new |
+| Lightning bolt | `zap` | Quest | Immediate, energetic action in progress |
+| Person | `user-round` | Profile | Personal space, preferences and progress |
+
+Each destination pairs the icon with an uppercase text label and a coloured dot
+indicator for the active tab. Icons are never used alone in navigation: the label
+supports *recognition rather than recall* and removes any ambiguity about what each
+section contains.
+
+#### **Action Icons**
+
+| Icon | Lucide name | Where it is used | Meaning |
+|---|---|---|---|
+| Left arrow | `arrow-left` | Quest detail, active quest | Return to the previous screen |
+| Right arrow | `arrow-right` | Continue, Accept Quest, Complete This Step | Move forward in a linear flow |
+| Cross | `x` | Exit button on the active quest | Abandon the quest (escape route) |
+| Check | `check` | Completed steps, completed quests | Task successfully finished |
+| Pencil | `square-pen` | Preferences section | Edit saved preferences |
+| Sliders | `sliders-horizontal` | Explore | Refine recommendations by time, place or interest |
+| Sparkle | `sparkles` | Quest cards | Marks a newly recommended quest |
+
+#### **Quest Metadata Icons**
+
+These 16px icons appear next to the information a user needs before accepting a quest.
+They reduce the amount of text in each card, which is essential because the app is used
+in short, unpredictable moments.
+
+| Icon | Lucide name | Represents |
+|---|---|---|
+| Clock | `clock` | Estimated duration |
+| Map pin | `map-pin` | Location or distance |
+| Wallet | `wallet` | Estimated cost |
+| Gauge | `gauge` | Difficulty level |
+| Users | `users` | Level of social interaction |
+
+#### **Category Icons**
+
+The seven interest categories defined in the Profile each have a dedicated icon in
+Discovery Teal. The same icon is reused in the onboarding preference selector, in the
+filter chips and in the quest cards, so that users learn each symbol once and recognise
+it everywhere.
+
+| Category | Lucide name |
+|---|---|
+| Outdoors | `trees` |
+| Food | `utensils` |
+| Art | `palette` |
+| Learning | `book-open` |
+| Social | `users` |
+| Movement | `footprints` |
+| Mindfulness | `leaf` |
+
+#### **Reward Icons**
+
+Badges use Quest Amber to signal achievement. Unlocked badges are shown in full colour
+with a check mark; locked badges are displayed at reduced opacity with a `lock` icon,
+so progress remains visible without being confused with an available reward.
+
+| Badge | Lucide name |
+|---|---|
+| First Quest | `zap` |
+| Explorer | `compass` |
+| Foodie | `utensils` |
+| Art Lover | `palette` |
+| 7-Day Streak | `flame` |
+| Bookworm | `book-open` |
+
+#### **Images**
+
+| Image type | Format | Usage |
+|---|---|---|
+| Quest cover | 16:9, rounded corners 16px | Header of the quest detail screen |
+| Category thumbnail | 1:1, 48px | Quest cards in Explore |
+| User avatar | 1:1, circular, 56px | Profile header |
+| Badge illustration | 1:1, 40px inside a card | Achievements grid |
+| Empty state illustration | Flat vector, single accent colour | No quests available, no connection |
+
+When a quest has no associated photograph, the card falls back to a solid placeholder
+built from the category colour and its icon. This keeps the layout stable and avoids
+broken or inconsistent visuals, which is especially relevant for content that may be
+loaded over a slow mobile connection.
+
+#### **Design Rationale**
+
+* **Consistency and standards.** A single icon library with fixed sizes and stroke
+  weight prevents the visual noise that appears when symbols come from different
+  sources.
+* **Familiar real-world mapping.** Every symbol reuses an established convention — a
+  clock for time, a pin for place, a wallet for cost — so its meaning is understood
+  without explanation.
+* **Recognition rather than recall.** Categories and badges always use the same icon in
+  every screen, so users identify them at a glance instead of reading labels again.
+* **Aesthetic and minimalist design.** Icons replace repeated text labels in dense
+  areas such as quest metadata, keeping cards scannable and reducing cognitive load,
+  which is the core promise of the product.
+* **Accessibility.** All icons meet a minimum 4.5:1 contrast ratio against their
+  background, have a 48 × 48 dp touch target, and expose a text description to screen
+  readers. Critical actions always combine icon and text label.
+
+> Icons: Lucide (https://lucide.dev), ISC License.
+
+
+
 ### **2.4. UI Prototype**
 <img src="https://github.com/user-attachments/assets/f66c63e0-ff9e-4470-83fb-0ac099b065fd" width="180">
   <img src="https://github.com/user-attachments/assets/5615c9e5-31b8-4701-a71f-291105844938" width="180">
