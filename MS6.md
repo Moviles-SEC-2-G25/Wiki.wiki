@@ -67,7 +67,7 @@ For a 'sidequests'mobile app targeting young people and focused on minimizing co
 
 Sidequests uses **Lucide** as its single icon library, applied in outline style with a uniform 2px stroke. Using one library across the entire product guarantees consistent weight, corner radius and optical size. Emoji were deliberately avoided: they are rendered by the operating system and therefore change appearance between Android, iOS and web, which would break visual consistency across a fragmented mobile ecosystem and remove any control over colour.
 
-<img width="1188" height="1256" alt="sidequests_icon_sheet" src="https://github.com/user-attachments/assets/031fde3c-4eb7-4f4d-a171-1c680c9bdade" />
+<img width="760" alt="sidequests_icon_sheet" src="https://github.com/user-attachments/assets/031fde3c-4eb7-4f4d-a171-1c680c9bdade" />
 
 #### **Icon Specification**
 
