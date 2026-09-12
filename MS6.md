@@ -66,11 +66,10 @@ For a 'sidequests'mobile app targeting young people and focused on minimizing co
 
 ### **2.3. Icons and Images**
 ### **2.4. UI Prototype**
-
-<img width="920" height="1600" alt="WhatsApp Image 2026-09-14 at 10 05 15 PM" src="https://github.com/user-attachments/assets/f66c63e0-ff9e-4470-83fb-0ac099b065fd" />
-<img width="880" height="1600" alt="WhatsApp Image 2026-09-13 at 10 05 15 PM" src="https://github.com/user-attachments/assets/5615c9e5-31b8-4701-a71f-291105844938" />
-<img width="903" height="1600" alt="WhatsApp Image 2026-09-12 at 10 05 14 PM" src="https://github.com/user-attachments/assets/0cb6216b-75c5-4c2a-bfec-62e400b29368" />
-<img width="688" height="1499" alt="WhatsApp Image 2026-09-11 at 10 05 14 PM" src="https://github.com/user-attachments/assets/c3d57dc1-65d8-4264-805e-19d3ab90360d" />
+<img src="https://github.com/user-attachments/assets/f66c63e0-ff9e-4470-83fb-0ac099b065fd" width="180">
+  <img src="https://github.com/user-attachments/assets/5615c9e5-31b8-4701-a71f-291105844938" width="180">
+  <img src="https://github.com/user-attachments/assets/0cb6216b-75c5-4c2a-bfec-62e400b29368" width="180">
+  <img src="https://github.com/user-attachments/assets/c3d57dc1-65d8-4264-805e-19d3ab90360d" width="180">
 
 https://beaver-undo-90237796.figma.site/
 ### **2.5. Navigational Patterns**
