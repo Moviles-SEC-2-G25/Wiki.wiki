@@ -94,7 +94,7 @@ planning an activity independently.
 **View 1: Main Explore View**
 <br>
 <br>
-<img width="720" height="1351" alt="image" src="https://github.com/user-attachments/assets/248e94ce-d331-4825-89a8-4f78762173cd" />
+<img width="400" height="800" alt="image" src="https://github.com/user-attachments/assets/248e94ce-d331-4825-89a8-4f78762173cd" />
 <br>
 <br>
 This view illustrates the main interface of the 'Explore' page, which serves as the primary landing page users encounter after logging into the application. As demonstrated in the prototype, the page offers a robust set of features, including customizable filters (sorted by sidequest duration, category, and location), personalized recommendations, interactive sidequest cards, and notifications for group sidequest invitations.
