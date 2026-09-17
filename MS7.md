@@ -11,7 +11,6 @@
 **View 1: Main Explore View**
 <br>
 <br>
-<br>
 <img width="452" height="880" alt="image" src="https://github.com/user-attachments/assets/8f378a9e-ea7b-491b-b8a4-fd7db69b1a46" />
 <br>
 <br>
