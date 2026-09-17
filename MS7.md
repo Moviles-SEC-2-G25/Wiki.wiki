@@ -5,5 +5,7 @@
 
 # **Part 2: UI/UX**
 ## **Prototype Views**
+### **Flutter Team**
+### **Kotlin Team**
 
 ## **Video: Navigable Prototype**
