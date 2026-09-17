@@ -124,4 +124,12 @@ This additional view within the 'Explore' page displays the complete list of ava
 <br>
 This view displays the user's profile and social activity within Sidequests. At the top, users can see their personal information and progress indicators, including completed sidequests, current streak, and explored categories. The Friends section allows users to manage their current connections, review each friend's username and completed missions, and remove contacts when necessary. The same screen also provides access to rewards and achievements while preserving the persistent bottom navigation for quick access to the application's main sections.
 
+**View 2: Profile — Friend Requests View**
+<br>
+<br>
+<img width="507" height="1020" alt="WhatsApp Image 2026-09-17 at 3 03 02 PM (1)" src="https://github.com/user-attachments/assets/3f42cb8a-2f79-4031-9af1-cd45c19a01dc" />
+<br>
+<br>
+This additional view within the Profile page focuses on managing social connections. Users can review received friend requests and either accept or ignore them directly from the list. The interface also separates sent requests, allowing users to identify invitations that are still pending. By organizing friends, received requests, and sent requests into separate tabs, the screen keeps social interactions clear and easy to manage without leaving the Profile section.
+
 ## **Video: Navigable Prototype**
