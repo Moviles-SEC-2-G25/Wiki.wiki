@@ -112,6 +112,16 @@ This additional view within the 'Explore' page displays the complete list of ava
 
 
 
+
+
 ### **Kotlin Team**
+
+**View 1: Profile — Friends View**
+<br>
+<br>
+<img width="507" height="1020" alt="WhatsApp Image 2026-09-17 at 3 03 02 PM" src="https://github.com/user-attachments/assets/d7da674a-ff99-4a83-90f1-6cf4b696d97e" />
+<br>
+<br>
+This view displays the user's profile and social activity within Sidequests. At the top, users can see their personal information and progress indicators, including completed sidequests, current streak, and explored categories. The Friends section allows users to manage their current connections, review each friend's username and completed missions, and remove contacts when necessary. The same screen also provides access to rewards and achievements while preserving the persistent bottom navigation for quick access to the application's main sections.
 
 ## **Video: Navigable Prototype**
