@@ -132,4 +132,20 @@ This view displays the user's profile and social activity within Sidequests. At 
 <br>
 This additional view within the Profile page focuses on managing social connections. Users can review received friend requests and either accept or ignore them directly from the list. The interface also separates sent requests, allowing users to identify invitations that are still pending. By organizing friends, received requests, and sent requests into separate tabs, the screen keeps social interactions clear and easy to manage without leaving the Profile section.
 
+**View 3: Group Missions — Invitations View**
+<br>
+<br>
+<img width="507" height="1020" alt="image" src="https://github.com/user-attachments/assets/28b66251-8716-48a2-9f83-6cb9ba1c70f1" />
+<br>
+<br>
+This view allows users to manage invitations to group Side-Quests. Each card shows the mission name, the person who sent the invitation, the remaining time to respond, and the current number of participants who have accepted. Users can either reject or accept the invitation directly from the card. The progress indicator and participant avatars provide quick visual feedback about how close the group is to being fully formed.
+
+**View 4: Group Missions — Accepted Missions View**
+<br>
+<br>
+<img width="507" height="1020" alt="image" src="https://github.com/user-attachments/assets/fd076ce1-1659-4760-b0e6-fa24b8f7b87e" />
+<br>
+<br>
+This view displays group Side-Quests that have already been accepted and are currently waiting for the remaining participants. Each mission card shows the organizer, the users involved, the current acceptance count, and a progress bar representing group formation. This screen helps users quickly check the status of upcoming group activities without needing to open each mission individually.
+
 ## **Video: Navigable Prototype**
