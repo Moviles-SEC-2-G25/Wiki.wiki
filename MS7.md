@@ -160,4 +160,4 @@ This screen displays the name of the mission, the steps required to complete it,
 
 ## **Video: Navigable Prototype**
 
-a
+[Video](https://drive.google.com/file/d/1ymSoMOEErydsmxXkVmoK4thunQcD1UzH/view?usp=sharing)
