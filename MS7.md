@@ -122,7 +122,21 @@ This view corresponds to the 'Social' tab, where users can see the verification 
 This view shows the complete information of a sidequest before the user decides to start it. It displays the sidequest's name, description, category, estimated duration, and approximate cost. When the sidequest is sponsored, a label shows the partner business, and the description can include a promotional code. From this screen, users can go back to the previous list with the back arrow, or accept the mission with the "Aceptar misión" button, which takes them to the mission in progress view.
 <br clear="left"/>
 
+**View 5: Profile — Preferences & Achievements View**
+<br>
+<br>
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/e5e4921f-aefe-4fb8-ba28-ed1fca1c3dbb"  align="left" style="margin-right: 15px;"/>
 
+This view shows a lower section of the Profile page focused on the user's preferences and progress. The "Mis preferencias" section lists the user's interest categories, which can be modified through the "Editar" option. Below it, the badges grid shows which achievements have already been earned and which are still locked. Finally, the "Completadas recientemente" list shows the sidequests the user has recently finished, including their date, category, and duration.
+<br clear="left"/>
+
+**View 6: Profile — Published Photos & Settings View**
+<br>
+<br>
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/b9c389b5-c054-4d98-ab09-5403e09dcabe"  align="left" style="margin-right: 15px;"/>
+
+This view shows the last section of the Profile page. The "Fotos publicadas" area displays the photos the user has shared, and when there are none, an empty state explains how to publish them by enabling "Compartir en Social" after completing a mission. The "Ajustes" section lets users switch dark mode on or off, enable notifications about nearby missions, and set a daily reminder. It also shows the account's email address.
+<br clear="left"/>
 
 
 
