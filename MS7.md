@@ -156,11 +156,11 @@ This view displays group Side-Quests that have already been accepted and are cur
 <br>
 This view displays the map along with Side-Quests near the user's location, including their duration and difficulty, as confirmed by photos and location data.
 
-
-<img width="300" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" align="left" style="margin-right: 15px;" />
 **View 6: Mission in Progress - Overview of Steps in a Side-Quest**
 <br>
 <br>
+
+<img width="300" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" align="left" style="margin-right: 15px;" />
 This screen displays the name of the mission, the steps required to complete it, and where it takes you. For each step, it provides information on how to complete that part of the activity. Finally, depending on the activity, you’ll be asked to provide proof of completion—this could be a photo or your location.
 <br clear="left"/>
 ## **Video: Navigable Prototype**
