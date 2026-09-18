@@ -158,4 +158,4 @@ This view displays the map along with Side-Quests near the user's location, incl
 This screen displays the name of the mission, the steps required to complete it, and where it takes you. For each step, it provides information on how to complete that part of the activity. Finally, depending on the activity, you’ll be asked to provide proof of completion—this could be a photo or your location.
 <br clear="left"/>
 <br>
-##**Video: Navigable Prototype**
+## **Video: Navigable Prototype**
