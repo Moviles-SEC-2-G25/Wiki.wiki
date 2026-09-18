@@ -148,16 +148,20 @@ This view allows users to manage invitations to group Side-Quests. Each card sho
 <br>
 This view displays group Side-Quests that have already been accepted and are currently waiting for the remaining participants. Each mission card shows the organizer, the users involved, the current acceptance count, and a progress bar representing group formation. This screen helps users quickly check the status of upcoming group activities without needing to open each mission individually.
 
-**View 5:**
+**View 5: Missions by Location - List view of nearby missions **
 <br>
 <br>
-<img width="200" alt="CP1" src="https://github.com/user-attachments/assets/3171f6e1-fc33-4ba0-9e92-b13e19109fdd" />
+<img width="300" alt="CP1" src="https://github.com/user-attachments/assets/3171f6e1-fc33-4ba0-9e92-b13e19109fdd" />
 <br>
 <br>
-**View 6:**
+This view displays the map along with Side-Quests near the user's location, including their duration and difficulty, as confirmed by photos and location data.
+
+**View 6: Mission in Progress - Overview of Steps in a Side-Quest**
 <br>
 <br>
-<img width="200" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" />
+<img width="300" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" />
 <br>
 <br>
+This screen displays the name of the mission, the steps required to complete it, and where it takes you. For each step, it provides information on how to complete that part of the activity. Finally, depending on the activity, you’ll be asked to provide proof of completion—this could be a photo or your location.
+
 ## **Video: Navigable Prototype**
