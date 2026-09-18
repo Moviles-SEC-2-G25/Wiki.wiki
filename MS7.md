@@ -149,9 +149,15 @@ This view allows users to manage invitations to group Side-Quests. Each card sho
 This view displays group Side-Quests that have already been accepted and are currently waiting for the remaining participants. Each mission card shows the organizer, the users involved, the current acceptance count, and a progress bar representing group formation. This screen helps users quickly check the status of upcoming group activities without needing to open each mission individually.
 
 **View 5:**
-<img width="180" alt="CP1" src="https://github.com/user-attachments/assets/3171f6e1-fc33-4ba0-9e92-b13e19109fdd" />
-
+<br>
+<br>
+<img width="200" alt="CP1" src="https://github.com/user-attachments/assets/3171f6e1-fc33-4ba0-9e92-b13e19109fdd" />
+<br>
+<br>
 **View 6:**
-<img width="180" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" />
-
+<br>
+<br>
+<img width="200" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" />
+<br>
+<br>
 ## **Video: Navigable Prototype**
