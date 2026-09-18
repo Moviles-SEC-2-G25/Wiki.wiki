@@ -146,8 +146,7 @@ This view displays group Side-Quests that have already been accepted and are cur
 <br>
 <br>
 <img width="300" alt="CP1" src="https://github.com/user-attachments/assets/3171f6e1-fc33-4ba0-9e92-b13e19109fdd" align="left" style="margin-right: 15px;"/>
-
-This view displays the map along with Side-Quests near the user's location, including their duration and difficulty, as confirmed by photos and location data.
+This screen shows the "Cerca" (Nearby) tab, where the app surfaces side-quests around the user's current location on a radial map. Each quest card lists its distance, estimated duration, and difficulty level, and indicates whether completion needs to be verified by a photo, GPS check-in, or both. The location-sharing prompt appears when precise distances haven't been enabled yet, so quests are still listed but without a measured distance.
 <br clear="left"/>
 
 **View 6: Mission in Progress - Overview of Steps in a Side-Quest**
