@@ -159,7 +159,7 @@ This view displays the map along with Side-Quests near the user's location, incl
 **View 6: Mission in Progress - Overview of Steps in a Side-Quest**
 <br>
 <br>
-<img width="300" aling="center" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" />
+<img width="300" align="center" alt="CP2" src="https://github.com/user-attachments/assets/a63854fd-93cf-4454-a32f-a52790cb9ebc" />
 <br>
 <br>
 This screen displays the name of the mission, the steps required to complete it, and where it takes you. For each step, it provides information on how to complete that part of the activity. Finally, depending on the activity, you’ll be asked to provide proof of completion—this could be a photo or your location.
