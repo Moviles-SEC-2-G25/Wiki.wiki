@@ -1,5 +1,8 @@
 # **1. Business Questions**
+
 # **2. Analytics Pipeline**
+<img width="1600" height="520" alt="image" src="https://github.com/user-attachments/assets/17b6be7a-13c2-46ef-97d3-b27d670d6076" />
+
 # **3. Architectural Design**
 # **4. Implemented Features**
 ## **4.1 Group**
