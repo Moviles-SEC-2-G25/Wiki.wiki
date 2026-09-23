@@ -18,3 +18,6 @@
   * **Explore Page:** Implemented and connected to the recommendation engine.
   * **Near Me Map:** Implemented and connected to the proximity smart feature to list location-based sidequests near the user.
   * **Onboarding Page:** Implemented with questionnaires for capturing initial user preferences.
+
+* **Functionality**
+  * **Smart Feature:** Implemented a geo-localization feature using `LocationService` for safe GPS handling and `ContextManager` to optimize power consumption dynamically. This system retrieves the user's location to power backend recommendations and allows `NearbyView` to calculate precise straight-line distances using the Haversine formula, successfully listing and sorting sidequests near the user.
