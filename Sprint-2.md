@@ -15,6 +15,6 @@
   * **Repository Pattern:** Implemented the Repository Pattern to separate ViewModels from the details of data access. _AuthRepository_, _ProfileRepository_, _QuestRepository_, and _SocialRepository_ sit between the ViewModels and the remote _SupabaseRemoteDataSource_ and local _LocalDataSource_, which are injected through `app.dart`. ViewModels therefore interact with domain-level methods such as `getCatalog()` and `signUp()` without depending directly on Supabase, Hive, or other storage technologies. Repositories also translate backend-specific exceptions such as `PostgrestException` and `AuthException` into the common `AppException` type. The purpose of this pattern is to centralize data access and error handling while decoupling the rest of the application from specific backend and storage implementations.
 
 * **Views Implemented**
- * **Explore Page:** Implemented and connected to the recommendation engine.
- * **Near Me Map:** Implemented and connected to the proximity smart feature to list location-based sidequests near the user.
- * **Onboarding Page: **Implemented with questionnaires for capturing initial user preferences.
+  * **Explore Page:** Implemented and connected to the recommendation engine.
+  * **Near Me Map:** Implemented and connected to the proximity smart feature to list location-based sidequests near the user.
+  * **Onboarding Page:** Implemented with questionnaires for capturing initial user preferences.
