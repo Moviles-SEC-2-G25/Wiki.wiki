@@ -4,6 +4,10 @@
 <img width="1600" height="450" alt="image" src="https://github.com/user-attachments/assets/17b6be7a-13c2-46ef-97d3-b27d670d6076" />
 
 # **3. Architectural Design**
+
+<img width="1600" height="1004" alt="image" src="https://github.com/user-attachments/assets/7bd453ee-c39e-45b0-8e3e-2da6b1ae43ba" />
+<img width="1600" height="875" alt="image" src="https://github.com/user-attachments/assets/56700f2e-77f3-421c-9657-4ee4bf1b2e06" />
+
 # **4. Implemented Features**
 ## **4.1 Group**
 * Analytics Pipeline
