@@ -83,7 +83,32 @@ For users with low willingness to participate in socially demanding activities, 
 
 ### **Alejandro Pardo**
 * **Business Question Feature:**
-* **Design pattern and Architecture Tactic:**
+* **Business Question Features:**
+  * **BQ8 – Recommendation Diversity (Type 3):** *How does increasing the diversity of Side-Quest recommendations affect acceptance and return rates among users who have already completed multiple Side-Quests?* <br>
+    Implemented as a server-side A/B experiment on top of the shared BQ5 recommendation RPC. Migration `008` extends `recommend_quests` with two variants: `control` (original BQ5 ranking) and `diverse` (same score, minus a novelty penalty for quests shown to the user in the last 7 days and a penalty for repeating a category inside the same list). The variant is assigned per user with a hash of `auth.uid()`, so each user always sees the same arm, and both the Kotlin and Flutter apps use it without implementing the experiment themselves. Flutter copies `variant`, `rank` and `batch_id` into the metadata of `recommendation_shown` events. The analytics query compares both variants per week using category diversity per list, normalized category entropy, repeat exposure, and acceptance rate as a guardrail (diversity should not reduce acceptance). The `bq8` pipeline job stores the result as a BQ8 entry in `analytics.bq_results`, and it was validated end-to-end with real events (3 rows stored).
+
+
+* **Design pattern and Architecture Tactics:**
+
+  * **Adapter Pattern:** `WeatherService` adapts the Open-Meteo API to the app's domain model `WeatherSnapshot`. It is the only class that knows Open-Meteo's JSON format; the rest of the app (`ContextManager`, `QuestViewModel`, views) only works with `WeatherSnapshot`. If the weather provider changes, only the adapter has to be modified.
+  * **Cache with TTL Tactic (Performance):** `WeatherService` keeps an in-memory cache keyed by coordinates rounded to 2 decimals (~1 km) with a 15-minute TTL. This matters because `ContextManager.snapshot()` runs on every analytics event; without the cache, each event would trigger a network request. Unlike the write-through cache in `QuestRepository` (no TTL, prioritizes availability), this cache prioritizes performance and expires, because weather data becomes outdated quickly.
+  * **Timeout + Graceful Degradation Tactic (Availability):** Weather requests have a 5-second timeout and `WeatherService.fetch()` never throws: on any failure it returns the last cached value or `null`. The UI hides the weather card and Explore keeps working with time-of-day context only, so an external-service failure never blocks the app.
+  * **Architectural Pattern Contribution (MVVM + Repository):** Extended every layer for the quest rating flow: `QuestCompletedView` (View) → `QuestViewModel.submitRating()` (ViewModel) → `QuestRepository.rateQuest()` (Repository, translates `PostgrestException` into `AppException`) → `SupabaseRemoteDataSource.rateUserQuest()` → `user_quests` table in Supabase.
+
+
 * **Views Implemented:**
+    * **QuestCompletedView:** Shown after the last step of a quest. The user rates the quest (1–5 stars, required) and selects feedback tags; the rating and tags are stored in `user_quests` in Supabase. It also shows the "You might like" recommendations.
+  * **BiometricLockView:** Shown on app start when the user has an active session and biometric unlock enabled. It asks for fingerprint authentication before opening the app, with a "Use password" fallback.
+  * **Contributions to existing views:** rain/night banner and "Start now" button in `ExploreView` (created by Lucas Mejía), "Weather at the location" card in `QuestDetailView`, and the biometric unlock switch in `ProfileView`.
+
+
 * **Functionalities:**
 
+| Item | Functionality | How it works |
+|---|---|---|
+| **a. Sensor** | Shake for a Surprise Quest | `ShakeDetector` listens to the accelerometer (`userAccelerometerEvents`, gravity removed). When the magnitude exceeds 15 m/s² (2-second debounce), Explore picks a random available quest that fits the selected time and opens its detail. |
+| **b. Type 2 BQ** | Instant Plan – "Start now" (BQ4) | Starts a recommended quest in one tap and measures time and interactions to start, answering BQ4 by comparing `instant_plan` vs `standard` starts. |
+| **c. Context-aware** | Context-Aware Explore | `ContextManager` captures weather and time of day. When it is raining or nighttime, Explore automatically moves `anywhere` (indoor) quests to the top, without hiding the rest, and shows a banner explaining why. No user action is required. The weather code is also stored in analytics events. |
+| **d. Smart feature** | You Might Like | `SimilarQuestRecommender` scores the catalog against the completed quest: +3 same category, +1 per shared tag, +2 similar duration (≤15 min difference), +1 same difficulty. It excludes quests already completed or in progress. If the rating is ≤2, same category becomes −3, so suggestions adapt to the user's feedback. |
+| **e. Authentication** | Biometric Unlock | Optional fingerprint unlock using `local_auth` through `BiometricService`. Enabled from Profile settings; on app start, `AuthGate` requires the fingerprint before opening the app. If it fails, the user can sign in with their password. |
+| **f. External service** | Weather at the Quest Location | Uses the Open-Meteo API to show current temperature, conditions and rain probability for the next hours at the quest location (or the user's location for `anywhere` quests). |
