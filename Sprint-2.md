@@ -15,8 +15,20 @@ At which step of the initial preference setup do users most frequently abandon t
 **BQ4: Instant Plans**  
 How much does providing ready-to-execute Side-Quest plans reduce the time and number of interactions required for a user to start a Side-Quest?
 
-**BQ5: Personalized Quest Recommendation:**  
+**BQ5: Personalized Quest Recommendation**  
 Given the user's available time, preferred level of social interaction, interests, and previous quest interactions, which three available Sidequests have the highest relevance for the current session?
+
+**Owner:** Sebastián Maldonado  
+**Status:** Implemented and validated  
+
+**Rationale:**  
+The purpose of BQ5 is to reduce the effort required to choose a Side-Quest by ranking the most relevant available activities for the current session. The recommendation considers user preferences and session information while preserving user control through Explore filters and the **Not for me** interaction.
+
+**Implementation:**  
+BQ5 is implemented through the shared Supabase `public.recommend_quests` PostgreSQL RPC. The Kotlin client requests up to three recommendations and emits `recommendation_shown` analytics events. The Analytics Engine includes a BQ5-specific SQL query and pipeline job that reconstructs the latest recommendation batch and stores the resulting evidence in `analytics.bq_results`.
+
+**Validation:**  
+BQ5 was validated end-to-end from the Kotlin application by changing available time, interests and location mode, and by verifying that **Not for me** removes a recommendation and requests a replacement when another candidate is available.
 
 **BQ6: Quest Abandonment Reasons**  
 What are the most frequent reasons users select when abandoning an active Side-Quest, and how do these reasons vary according to the quest's estimated duration, cost and distance?
@@ -110,3 +122,22 @@ For users with low willingness to participate in socially demanding activities, 
 | **d. Smart feature** | You Might Like | `SimilarQuestRecommender` scores the catalog against the completed quest: +3 same category, +1 per shared tag, +2 similar duration (≤15 min difference), +1 same difficulty. It excludes quests already completed or in progress. If the rating is ≤2, same category becomes −3, so suggestions adapt to the user's feedback. |
 | **e. Authentication** | Biometric Unlock | Optional fingerprint unlock using `local_auth` through `BiometricService`. Enabled from Profile settings; on app start, `AuthGate` requires the fingerprint before opening the app. If it fails, the user can sign in with their password. |
 | **f. External service** | Weather at the Quest Location | Uses the Open-Meteo API to show current temperature, conditions and rain probability for the next hours at the quest location (or the user's location for `anywhere` quests). |
+
+### **Sebastián Maldonado**
+
+* **Business Question Feature:** <br> Implemented BQ number 5 from the analytics pipeline. BQ5 provides up to three personalized Side-Quest recommendations for the current session based on information such as the user's available time, interests, preferred social interaction level and previous recommendation interactions. The recommendation logic is shared through the Supabase `public.recommend_quests` PostgreSQL RPC instead of being duplicated in the mobile client. The Kotlin application consumes the recommendation results and emits `recommendation_shown` events. The Analytics Engine includes a BQ5-specific query and pipeline job that reconstructs the latest recommendation batch and stores the resulting evidence in `analytics.bq_results`. The functionality was validated end-to-end from the Kotlin application by changing time and interest filters and by verifying that **Not for me** removes a quest from Smart Picks and requests another recommendation when possible.
+
+* **Design pattern and Architecture Tactic:**
+  * **Graceful Degradation / Fallback Tactic (Availability):** Contributed to the availability behavior of the Smart Picks and contextual recommendation flow. When the shared recommendation service or optional contextual information is unavailable, the Kotlin application can continue operating using fallback behavior instead of failing the entire Explore experience. Context acquisition also treats location and weather as optional information, allowing the recommendation experience to continue when those sources are unavailable. The purpose of this tactic is to preserve application availability when a remote dependency, permission or contextual source cannot provide data.
+  * **Observer Pattern:** Implemented an Observer-style reactive UI flow using Kotlin `StateFlow` and Jetpack Compose. `AppViewModel` exposes observable application state and the Compose UI collects that state using lifecycle-aware observation. When the ViewModel changes the application state, the observing UI receives the new state and recomposes the affected elements. This decouples state mutation from UI rendering and keeps recommendation, authentication and context state outside the UI components.
+
+* **Views Implemented**
+  * **Explore / Smart Picks Page:** Contributed to the Kotlin Explore experience used to display personalized Smart Picks. The view allows users to modify available time, interests and location mode and immediately refreshes the recommendation result. It also exposes the **Not for me** interaction so users can reject recommendations while maintaining control over the experience.
+
+* **Functionality**
+  * **Sensor Feature:** Contributed to the camera-based photo-proof functionality by implementing the domain-level completion policy for photo-required quest steps. A step that requires photographic evidence cannot be completed until a valid local photo proof has been captured. The integrated functionality was validated using the Android Studio emulator and the shared Supabase Storage backend.
+  * **BQ Type 2 Feature:** Implemented BQ5 Smart Picks. The feature consumes the shared backend recommendation RPC and displays up to three relevant Side-Quests for the current session.
+  * **Context-Aware Feature:** Integrated contextual evidence into the BQ5 recommendation flow. Recommendation events record information such as time of day, location availability, weather availability and whether contextual fallback was required.
+  * **Smart Feature:** Implemented the Smart Picks personalized recommendation experience. Recommendations react to user preferences, current filters and previous recommendation interactions instead of presenting only a static quest catalogue.
+  * **Authentication:** Contributed to the Kotlin integration with Supabase Auth. The implemented flow supports account creation, sign-in and sign-out and was validated from the Android application.
+  * **External Service:** Integrated the Open-Meteo context result and fallback state into the BQ5 recommendation evidence flow. The integrated application was validated displaying real weather information while continuing to operate when optional contextual information was unavailable.
