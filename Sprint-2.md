@@ -67,6 +67,16 @@ For users with low willingness to participate in socially demanding activities, 
 # **2. Analytics Pipeline**
 <img width="1600" height="450" alt="image" src="https://github.com/user-attachments/assets/17b6be7a-13c2-46ef-97d3-b27d670d6076" />
 
+## **2.1 Analytics Pipeline Rationale**
+
+Both mobile applications use a shared analytics event contract and store interaction events in the shared `public.analytics_events` table.
+
+The Analytics Engine reads operational data and analytics events from PostgreSQL, computes the implemented Business Questions, and writes analytical outputs to the `analytics` schema.
+
+Separating event collection from analytical processing allows Kotlin and Flutter to share the same Business Question definitions instead of implementing separate analytics logic for each platform.
+
+BQ5 has two separate responsibilities: runtime recommendation is provided by the shared PostgreSQL `public.recommend_quests` RPC, while the Analytics Engine reconstructs recommendation evidence from the emitted recommendation events.
+
 # **3. Architectural Design**
 
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/7bd453ee-c39e-45b0-8e3e-2da6b1ae43ba" />
