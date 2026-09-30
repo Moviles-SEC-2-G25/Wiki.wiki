@@ -80,3 +80,10 @@ For users with low willingness to participate in socially demanding activities, 
 
 * **Functionality**
   * **Smart Feature:** Implemented a geo-localization feature using `LocationService` for safe GPS handling and `ContextManager` to optimize power consumption dynamically. This system retrieves the user's location to power backend recommendations and allows `NearbyView` to calculate precise straight-line distances using the Haversine formula, successfully listing and sorting sidequests near the user.
+
+### **Alejandro Pardo**
+* **Business Question Feature:**
+* **Design pattern and Architecture Tactic:**
+* **Views Implemented:**
+* **Functionalities:**
+
