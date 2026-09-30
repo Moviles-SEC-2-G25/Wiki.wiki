@@ -83,13 +83,11 @@ For users with low willingness to participate in socially demanding activities, 
 
 ### **Alejandro Pardo**
 * **Business Question Feature:**
-* **Business Question Features:**
   * **BQ8 – Recommendation Diversity (Type 3):** *How does increasing the diversity of Side-Quest recommendations affect acceptance and return rates among users who have already completed multiple Side-Quests?* <br>
     Implemented as a server-side A/B experiment on top of the shared BQ5 recommendation RPC. Migration `008` extends `recommend_quests` with two variants: `control` (original BQ5 ranking) and `diverse` (same score, minus a novelty penalty for quests shown to the user in the last 7 days and a penalty for repeating a category inside the same list). The variant is assigned per user with a hash of `auth.uid()`, so each user always sees the same arm, and both the Kotlin and Flutter apps use it without implementing the experiment themselves. Flutter copies `variant`, `rank` and `batch_id` into the metadata of `recommendation_shown` events. The analytics query compares both variants per week using category diversity per list, normalized category entropy, repeat exposure, and acceptance rate as a guardrail (diversity should not reduce acceptance). The `bq8` pipeline job stores the result as a BQ8 entry in `analytics.bq_results`, and it was validated end-to-end with real events (3 rows stored).
 
 
 * **Design pattern and Architecture Tactics:**
-
   * **Adapter Pattern:** `WeatherService` adapts the Open-Meteo API to the app's domain model `WeatherSnapshot`. It is the only class that knows Open-Meteo's JSON format; the rest of the app (`ContextManager`, `QuestViewModel`, views) only works with `WeatherSnapshot`. If the weather provider changes, only the adapter has to be modified.
   * **Cache with TTL Tactic (Performance):** `WeatherService` keeps an in-memory cache keyed by coordinates rounded to 2 decimals (~1 km) with a 15-minute TTL. This matters because `ContextManager.snapshot()` runs on every analytics event; without the cache, each event would trigger a network request. Unlike the write-through cache in `QuestRepository` (no TTL, prioritizes availability), this cache prioritizes performance and expires, because weather data becomes outdated quickly.
   * **Timeout + Graceful Degradation Tactic (Availability):** Weather requests have a 5-second timeout and `WeatherService.fetch()` never throws: on any failure it returns the last cached value or `null`. The UI hides the weather card and Explore keeps working with time-of-day context only, so an external-service failure never blocks the app.
