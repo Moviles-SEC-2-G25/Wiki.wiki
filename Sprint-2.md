@@ -87,6 +87,13 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 * Analytics Pipeline
 * Backend: Supabase
 
+| Component / Feature | Platform | Main Responsibility |
+|---|---|---|
+| Shared Supabase backend | Shared | Team |
+| Supabase Auth | Kotlin / Flutter | Mobile subgroups |
+| Remote quest catalogue | Kotlin / Flutter | Mobile subgroups |
+| Shared analytics event contract | Shared | Team |
+
 ## **4.2 Individual**
 ### **Lucas Mejía**
 * **Business Question Feature:** <br> Implemented BQ number 3 from the analytics pipeline. BQ3 was created as a session-level onboarding funnel analysis using the shared _analytics_events_ table. A new event contract records each completed onboarding step with its order and name, implemented in Flutter for the “welcome” and “preferences” screens. The analytics query deduplicates step completions per session, calculates reach and drop-off between consecutive steps, and excludes the final step. Its results are stored as a versioned BQ3 entry in analytics.bq_results, allowing the dashboard to display the results without changes. The implementation was validated end-to-end using real onboarding sessions, including one abandoned after the first step, confirming that the “welcome” step produced a non-zero drop-off rate.
