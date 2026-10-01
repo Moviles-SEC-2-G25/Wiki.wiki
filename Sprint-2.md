@@ -153,3 +153,6 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
   * **External Service:** Integrated the Open-Meteo context result and fallback state into the BQ5 recommendation evidence flow. The integrated application was validated displaying real weather information while continuing to operate when optional contextual information was unavailable.
 * **Architectural Pattern Contribution:**
   * **MVVM-style reactive presentation:** Contributed to the Kotlin presentation architecture through the Explore / Smart Picks flow. The Compose UI observes state exposed by `AppViewModel`, while recommendation, analytics and backend access are delegated to repositories and services instead of being implemented directly inside the view layer.
+
+
+##Ethics video
