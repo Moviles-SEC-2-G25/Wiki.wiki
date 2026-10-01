@@ -156,3 +156,4 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 
 
 ## Ethics video
+https://drive.google.com/file/d/1O8Jd-bydSFchPu0H_FQzYlBHGl3X030I/view?usp=sharing
