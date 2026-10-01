@@ -155,4 +155,4 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
   * **MVVM-style reactive presentation:** Contributed to the Kotlin presentation architecture through the Explore / Smart Picks flow. The Compose UI observes state exposed by `AppViewModel`, while recommendation, analytics and backend access are delegated to repositories and services instead of being implemented directly inside the view layer.
 
 
-##Ethics video
+## Ethics video
