@@ -225,12 +225,6 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 
   * **Private Evidence Storage:** Added backend migration `009_quest_photo_proofs.sql`, creating the private bucket, per-step proof records and ownership-based RLS policies. Access is scoped to the authenticated user's folder and owned quest attempts.
 
-* **Implementation Evidence:**
-
-  * [[Initial camera and quest-lifecycle integration — Kotlin PR #8](https://github.com/Maldinho18/Kotlin-Prototype/pull/8)](https://github.com/Maldinho18/Kotlin-Prototype/pull/8)
-  * [[Photo-proof registration and Factory Method — Kotlin PR #13](https://github.com/Maldinho18/Kotlin-Prototype/pull/13)](https://github.com/Maldinho18/Kotlin-Prototype/pull/13)
-  * [[Private photo-proof Storage and policies — Backend PR #2](https://github.com/Moviles-SEC-2-G25/Sidequests-Backend/pull/2)](https://github.com/Moviles-SEC-2-G25/Sidequests-Backend/pull/2)
-
 
 ## Ethics video
 https://drive.google.com/file/d/1O8Jd-bydSFchPu0H_FQzYlBHGl3X030I/view?usp=sharing
