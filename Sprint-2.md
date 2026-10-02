@@ -41,12 +41,8 @@ What percentage of active users join at least one Group Quest Challenge, and how
 **BQ8: Recommendation Diversity**  
 How does increasing the diversity of Side-Quest recommendations affect acceptance and return rates among users who have already completed multiple Side-Quests?
 
-**BQ9: Quest Category Performance** — *Type 3 (Feature analysis)* — **Implemented by: Julián Contreras**
+**BQ9: Quest Category Performance**
 What is the completion rate of each Sidequest category among quests accepted during the last 30 days, and which categories have the lowest completion rates?
-
-*Rationale:* This question evaluates how each existing category of the catalogue performs once users commit to a quest. Categories with a low completion rate are candidates to be redesigned (shorter steps, different verification) or deprecated, which makes it a Type 3 question about updating or removing features. It is computed from operational data only (`user_quests` joined with `quests`), so it does not depend on any new client event.
-
-*Implementation:* `BQ9_CATEGORY_PERFORMANCE_SQL` in Sidequests-Analytics counts, per category, the quests accepted in the last 30 days and how many of them were completed, and returns the completion rate ordered from lowest to highest. The `bq9` job of the analytics pipeline runs the query and stores the result as a BQ9 entry in `analytics.bq_results`. At user level, the same metric powers the smart feature "Probabilidad de que la termines".
 
 **BQ10: Location-Independent Mode Usage**  
 What proportion of sessions uses the location-independent filter instead of location-based Side-Quests, and how do time of day and weather conditions affect that proportion?
