@@ -228,7 +228,8 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 ### **Julian**
 
 
-- Business Question Feature:
+- **Business Question Feature:**
+
   Implemented the Kotlin-side functionality supporting BQ10: Location-Independent Mode Usage, classified as a Type 2 business question, and also contributed to the existing BQ5: Personalized Quest Recommendation functionality.
   For BQ5, I contributed to the personalized recommendation flow that selects quests based on the user's information and recommendation criteria. This functionality was later extended with contextual information for BQ10, allowing the recommendation flow to also consider location, time of day and weather.
   For BQ10, the application distinguishes between location-based and location-independent recommendation modes. It emits "location_independent_mode_selected" when the user selects the location-independent mode and "location_based_mode_selected" when the GPS-based mode is selected. These events include "location_mode", "time_of_day" and "weather_condition", providing the context required for the BQ10 analysis.
