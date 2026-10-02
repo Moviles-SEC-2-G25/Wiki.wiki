@@ -235,17 +235,17 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
   For BQ10, the application distinguishes between location-based and location-independent recommendation modes. It emits "location_independent_mode_selected" when the user selects the location-independent mode and "location_based_mode_selected" when the GPS-based mode is selected. These events include "location_mode", "time_of_day" and "weather_condition", providing the context required for the BQ10 analysis.
   The analytics implementation groups usage by session and context and stores the BQ10 result in "analytics.bq_results". The final validation against the live Supabase database remains pending.
 
-- Design Pattern and Architecture Tactic:
+- **Design Pattern and Architecture Tactic:**
   
   - Facade: Implemented the Facade pattern through "ContextManager". The "ContextManager" provides a single "readContext()" operation that hides the details of obtaining the device location, retrieving weather information and determining the current time of day. This keeps the recommendation flow from having to coordinate the different context providers directly.
   - Information Hiding / Encapsulation: Kept the location, weather and time-of-day logic behind their corresponding abstractions ("LocationProvider", "WeatherProvider" and "TimeProvider"). This reduces the dependency between the recommendation functionality and the individual context sources.
 
-- Views Implemented:
+- **Views Implemented:**
   
   - Context-Aware Discover / Explorer View: Integrated the context-aware recommendation functionality into the Discover/Explorer flow. The view can use the current context when displaying personalized quest recommendations.
   - Personalized Recommendation Flow: Contributed to the recommendation flow used by BQ5 and extended it with contextual information for BQ10.
 
-- Functionality:
+- **Functionality:**
   
   - A — Sensor Feature: GPS / Device Location: Integrated the device location as a context source for the recommendation system. The current location is obtained through "LocationProvider" and handled by "ContextManager", without exposing the location implementation directly to the rest of the application.
   - B — Type 2 Business Question: BQ5 — Personalized Quest Recommendation: Contributed to the implementation of the personalized quest recommendation functionality. The recommendation flow uses the available user and quest information to provide personalized quest suggestions. This functionality serves as the base for the later context-aware extension.
@@ -254,7 +254,7 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
   - F — External Service: Open-Meteo Weather API: Integrated weather information through "WeatherProvider", using the user's current coordinates to obtain the relevant weather context from Open-Meteo. The external API details remain behind the provider abstraction.
   - Authentication — Supabase Auth: Contributed to the authentication flow using Supabase Auth through the "AuthRepository" abstraction. The implementation supports user registration, login, logout and session-state handling without coupling the presentation layer directly to the authentication service.
 
-- Architectural Pattern Contribution:
+- **Architectural Pattern Contribution:**
   
   - Facade and Context Separation: "ContextManager" acts as the main entry point for obtaining contextual information. It coordinates "LocationProvider", "WeatherProvider" and "TimeProvider", keeping the recommendation flow independent from the details of each context source.
   - MVVM and Repository Separation: The context-aware functionality follows the existing application architecture, with the UI responsible for presentation, "AppViewModel" coordinating application state and repositories handling data access. The context functionality is exposed through "ContextManager" instead of being handled directly by the UI.
