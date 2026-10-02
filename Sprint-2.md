@@ -140,6 +140,30 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 | **e. Authentication** | Biometric Unlock | Optional fingerprint unlock using `local_auth` through `BiometricService`. Enabled from Profile settings; on app start, `AuthGate` requires the fingerprint before opening the app. If it fails, the user can sign in with their password. |
 | **f. External service** | Weather at the Quest Location | Uses the Open-Meteo API to show current temperature, conditions and rain probability for the next hours at the quest location (or the user's location for `anywhere` quests). |
 
+### **Julián Contreras**
+
+- **Business Question Feature:**
+  Implemented BQ9 (Quest Category Performance, Type 3) in the analytics pipeline. The query computes, per category, the quests accepted in the last 30 days, how many were completed and the completion rate, ordered from lowest to highest. The `bq9` pipeline job stores the result in `analytics.bq_results`.
+
+- **Design pattern and Architecture Tactic:**
+  * **Strategy Pattern:** Implemented step verification as interchangeable strategies (`NoVerification`, `LocationVerification`, `PhotoVerification`, `CompositeVerification`) behind `StepVerificationStrategy`, selected from each step's `verification_type`.
+  * **Retry Tactic (Availability):** Photo proofs are stored locally before uploading and kept for "Reintentar subida" when the upload fails for a retryable reason.
+  * **MVVM contribution:** Created `StatsViewModel` and extended `QuestViewModel`, `AuthViewModel`, `QuestRepository`, `AuthRepository` and the remote/local data sources, keeping views free of direct Supabase access.
+
+- **Views Implemented**
+  * **Mis estadísticas (`StatsView`):** Opened from Profile. Shows completed quests, the user's completion rate per category and the steps walked during missions.
+  * **Login with email code (`OtpLoginView`):** Two-state screen (email, then 6-digit code) with a 60-second resend cooldown.
+  * **Mission tab verification controls:** Live step counter, automatic check-in state and photo capture/retry for the current step.
+
+- **Functionality**
+  * **(a) Sensor — Mission pedometer:** Uses the phone's step counter (`pedometer`, with runtime permission through `permission_handler`) while a quest is active. The steps walked in each attempt are saved locally and shown in the Mission tab and in "Mis estadísticas". Devices without a step counter or with the permission denied can still use the app.
+  * **(b) Type 2 BQ — "¿Cómo te sientes hoy?" (answers BQ5):** Chips in Explore ("Solo yo", "Con alguien", "En grupo") override the profile's social level for the current session only and reload the top 3 from `recommend_quests`. `recommendation_shown` records `social_level_source` (`session` or `profile`) so the analytics engine can tell both cases apart.
+  * **(c) Context-aware — Automatic location check-in:** While a quest is active, the app listens to the location and verifies a `location` step automatically when the user is within 50 m of the quest (with a GPS accuracy of 75 m or better). Sampling adapts to battery level and distance, and quests without coordinates do not require location verification.
+  * **(d) Smart feature — "Probabilidad de que la termines":** Each quest card in Explore shows High / Medium / Low / New for you, based on the user's own completion rate in that category (High ≥ 70 %, Medium ≥ 40 %, and "New for you" with fewer than 3 attempts). It is the user-level version of BQ9.
+  * **(e) Authentication — Login with email code:** Passwordless sign-in with a 6-digit code sent by Supabase Auth (`signInWithOtp` without creating new users, then `verifyOTP`).
+  * **(f) External service connected to the backend — Photo proof:** Steps that require a photo use the camera (`image_picker`, JPEG, max 1600 px, quality 70). The photo is uploaded to the private `quest-proofs` bucket in Supabase Storage following the backend path contract, registered in `quest_photo_proofs` and tracked with the `photo_proof_uploaded` event, the same contract used by the Kotlin app.
+
+
 ### **Sebastián Maldonado**
 
 * **Business Question Feature:** <br> Implemented BQ number 5 from the analytics pipeline. BQ5 provides up to three personalized Side-Quest recommendations for the current session based on information such as the user's available time, interests, preferred social interaction level and previous recommendation interactions. The recommendation logic is shared through the Supabase `public.recommend_quests` PostgreSQL RPC instead of being duplicated in the mobile client. The Kotlin application consumes the recommendation results and emits `recommendation_shown` events. The Analytics Engine includes a BQ5-specific query and pipeline job that reconstructs the latest recommendation batch and stores the resulting evidence in `analytics.bq_results`. The functionality was validated end-to-end from the Kotlin application by changing time and interest filters and by verifying that **Not for me** removes a quest from Smart Picks and requests another recommendation when possible.
