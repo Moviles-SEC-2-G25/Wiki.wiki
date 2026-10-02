@@ -185,6 +185,52 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 * **Architectural Pattern Contribution:**
   * **MVVM-style reactive presentation:** Contributed to the Kotlin presentation architecture through the Explore / Smart Picks flow. The Compose UI observes state exposed by `AppViewModel`, while recommendation, analytics and backend access are delegated to repositories and services instead of being implemented directly inside the view layer.
 
+### **Lex**
+
+* **Business Question Feature:**
+
+  Implemented the Kotlin-side functionality supporting **BQ6: Quest Abandonment Reasons**, classified as a **Type 2 business question**: “What are the most frequent reasons users select when abandoning an active Side-Quest, and how do these reasons vary according to the quest's estimated duration, cost and distance?”
+
+  The abandonment flow requires a selected reason and persists its stable code in `user_quests.abandon_reason`. It also emits a `quest_abandoned` event containing the reason, attempt identifier, estimated duration, estimated cost, normalized catalogue distance when available, progress information and photo-proof indicators. Supported reasons include running out of time, excessive distance or cost, unavailable places, difficulty, weather or mood changes, and other reasons.
+
+  Saving progress is recorded separately and is not treated as abandonment. This contribution provides the source evidence needed for BQ6 analysis; end-to-end validation of the aggregated analytics answer remains pending.
+
+* **Design Pattern and Architecture Tactic:**
+
+  * **Factory Method:** Implemented Factory Method in the actual camera capture flow. `PhotoProofFileFactory` is the abstract creator, and its protected `createProof` method delegates product creation to `JpegPhotoProofFileFactory`. The resulting file is exposed through the `PhotoProofFile` interface and consumed by `CameraPhotoProofService`. This separates JPEG file creation from Android camera and URI handling. Each capture receives a unique file, preventing retakes from overwriting previous evidence. This implementation is independent of `AppViewModelFactory` and is covered by unit tests.
+
+  * **Graceful Degradation / Local Fallback Tactic (Availability):** Implemented local-first photo proof. A valid local capture allows users to continue a photo-required step even when remote upload fails. The application preserves the local evidence, distinguishes local capture from successful upload, and exposes **Retry upload**. This reduces the impact of network or Storage failures without incorrectly reporting that the proof was uploaded.
+
+* **Views Implemented:**
+
+  * **Active Quest Screen:** Integrated camera capture into the real Jetpack Compose quest screen. Photo-required steps expose capture controls and display uploading, locally captured, successfully uploaded and upload-error states. The screen also provides **Retry upload** and step-completion controls.
+
+  * **Exit Flow Screen:** Integrated abandonment-reason selection and distinct actions for **Save progress & exit**, **Keep going**, and **Start another quest instead**. Abandonment requires a selected reason, while saving progress preserves the active attempt.
+
+* **Functionality:**
+
+  * **A — Sensor Feature: Camera / Photo Proof:** Integrated the device camera to capture JPEG evidence associated with a specific quest attempt and step. The application stores the capture locally and exposes its capture and upload status in the Active Quest screen. The Kotlin team reported successful Android verification after the shared Storage backend was provisioned.
+
+  * **B — Type 2 Business Question: BQ6:** Implemented mandatory abandonment-reason selection, persistence and analytics instrumentation. Abandonment events provide the reason, estimated duration, estimated cost and catalogue distance when available, supporting comparisons across those dimensions. The data-collection functionality is implemented; validation of the aggregated analytics answer remains pending.
+
+  * **F — External Service: Supabase Storage:** Integrated photo-proof upload with the shared Supabase Storage service, independently of authentication. The application uploads the JPEG to the private `quest-proofs` bucket and registers it in `quest_photo_proofs`. Success is reported only after both operations complete.
+
+  * **Additional Functionality — Quest Lifecycle:** Contributed to quest acceptance, step progress, completion and abandonment persistence. Saving progress keeps the attempt active; abandonment stores the selected reason and clears the active attempt locally. Accepting the quest again creates a new attempt identifier.
+
+  * **Additional Functionality — Photo-Proof Analytics:** Added `photo_proof_captured`, `photo_proof_uploaded` and `photo_proof_upload_failed` events. Analytics records technical metadata rather than image contents or public image URLs.
+
+* **Architectural Pattern Contribution:**
+
+  * **MVVM and Repository Separation:** Contributed to the photo-proof and quest-lifecycle flow by keeping Compose rendering in the UI, state coordination in `AppViewModel`, persistence in repositories, and Android camera integration in a dedicated service. File creation is delegated to the Factory Method implementation.
+
+  * **Private Evidence Storage:** Added backend migration `009_quest_photo_proofs.sql`, creating the private bucket, per-step proof records and ownership-based RLS policies. Access is scoped to the authenticated user's folder and owned quest attempts.
+
+* **Implementation Evidence:**
+
+  * [[Initial camera and quest-lifecycle integration — Kotlin PR #8](https://github.com/Maldinho18/Kotlin-Prototype/pull/8)](https://github.com/Maldinho18/Kotlin-Prototype/pull/8)
+  * [[Photo-proof registration and Factory Method — Kotlin PR #13](https://github.com/Maldinho18/Kotlin-Prototype/pull/13)](https://github.com/Maldinho18/Kotlin-Prototype/pull/13)
+  * [[Private photo-proof Storage and policies — Backend PR #2](https://github.com/Moviles-SEC-2-G25/Sidequests-Backend/pull/2)](https://github.com/Moviles-SEC-2-G25/Sidequests-Backend/pull/2)
+
 
 ## Ethics video
 https://drive.google.com/file/d/1O8Jd-bydSFchPu0H_FQzYlBHGl3X030I/view?usp=sharing
