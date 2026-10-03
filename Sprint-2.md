@@ -102,7 +102,7 @@ The deployment diagram shows where the system executes and how its runtime envir
 
 * **Explicit implementation boundaries:** Analytics execution hosting and scheduling are marked as unconfirmed. No dedicated server, scheduler, FCM, Google Maps or Kubernetes deployment is claimed. Flutter's shared-backend connection is documented, but its weather integration is not asserted without source verification.
 
-### **Kotlin Class Diagram**
+# **Kotlin Class Diagram**
 
 The class diagram focuses on architecturally significant relationships rather than every class in the application. It is divided into three views: MVVM and repositories, context acquisition, and camera/Factory Method.
 
