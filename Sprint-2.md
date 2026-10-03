@@ -107,8 +107,19 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
   * **Near Me Map:** Implemented and connected to the proximity smart feature to list location-based sidequests near the user.
   * **Onboarding Page:** Implemented with questionnaires for capturing initial user preferences.
 
-* **Functionality**
-  * **Smart Feature:** Implemented a geo-localization feature using `LocationService` for safe GPS handling and `ContextManager` to optimize power consumption dynamically. This system retrieves the user's location to power backend recommendations and allows `NearbyView` to calculate precise straight-line distances using the Haversine formula, successfully listing and sorting sidequests near the user.
+* **Features**
+* **a) Compass pointing toward the mission.** On a mission with coordinates, the detail screen shows a compass arrow pointing toward the destination and the remaining distance. It combines the user’s location with the mission coordinates to calculate the bearing and distance, then rotates the arrow relative to the phone’s compass heading. If location or compass data is unavailable, it shows an activation prompt or a fallback message. QuestCompass · QuestDetailView
+
+* **b) BQ6 abandonment analytics.** When a user abandons a mission, the quest_abandoned event now includes the mission’s estimated cost, the current mission step, and the distance to the mission in meters. The ViewModel supplies the cost, coordinates, and step; the analytics tracker calculates the distance from the latest location snapshot and serializes these fields for the analytics event. Distance is omitted if either location is unavailable. QuestViewModel · AnalyticsTracker · AnalyticsEvent
+
+* **c) Phone-context banner.** The app shell displays a banner when the phone is offline or its battery is low. A view model listens for connectivity and battery changes, treating 20% or less as low battery; the banner then explains that missions cannot load offline or that GPS use is reduced to conserve power. If both conditions apply, the offline message takes precedence. ContextStatusViewModel · ContextBanner
+
+* **d) Smart geolocation.** Mission check-ins adapt GPS precision and update frequency according to how close the user is to the destination and the phone’s battery level. While far away, location sampling is less precise and less frequent; within 300 meters, it switches to precise GPS. Low battery reduces sampling where possible, and a 100-meter hysteresis margin helps avoid repeated mode changes caused by GPS fluctuations. LocationCheckInService · check_in_sampling
+
+* **e) Change password from Profile.** A lock button in the Profile opens a dialog where the user enters and confirms a new password. The form checks that it is at least six characters and that both entries match, then sends the update through the auth ViewModel and repository to Supabase. Errors appear in the dialog; success closes it and displays a confirmation message. ProfileView · Change password dialog · AuthRepository
+
+* **f) Mission address using OpenStreetMap Nominatim.** For missions with coordinates, the detail view requests a human-readable address from Nominatim’s reverse-geocoding endpoint and displays the returned address. The request specifies Spanish and an identifying User-Agent; if the mission has no coordinates or the lookup fails or times out, the address is hidden. QuestAddress · ReverseGeocodingService
+
 
 ### **Alejandro Pardo**
 * **Business Question Feature:**
