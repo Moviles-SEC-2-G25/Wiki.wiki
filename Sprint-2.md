@@ -82,6 +82,10 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/7bd453ee-c39e-45b0-8e3e-2da6b1ae43ba" />
 <img width="1600" height="800" alt="image" src="https://github.com/user-attachments/assets/56700f2e-77f3-421c-9657-4ee4bf1b2e06" />
 
+## **3.1 Class Diagram Flutter**
+<img width="1512" height="1025" alt="image" src="https://github.com/user-attachments/assets/eb7adbeb-3d3f-45b2-81a2-03f0ee962c69" />
+
+
 # **Deployment Diagram**
 
 The deployment diagram shows where the system executes and how its runtime environments communicate. GitHub repositories are not represented as runtime services because they version the implementation rather than receive application requests.
