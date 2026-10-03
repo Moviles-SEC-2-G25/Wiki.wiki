@@ -82,6 +82,46 @@ BQ5 has two separate responsibilities: runtime recommendation is provided by the
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/7bd453ee-c39e-45b0-8e3e-2da6b1ae43ba" />
 <img width="1600" height="800" alt="image" src="https://github.com/user-attachments/assets/56700f2e-77f3-421c-9657-4ee4bf1b2e06" />
 
+# **Deployment Diagram**
+
+The deployment diagram shows where the system executes and how its runtime environments communicate. GitHub repositories are not represented as runtime services because they version the implementation rather than receive application requests.
+
+<img width="1720" height="1120" alt="deployment" src="https://github.com/user-attachments/assets/4a82ae31-0b5a-4de6-8d17-527a8d228380" />
+
+* **Separate mobile clients, shared backend:** Kotlin and Flutter run independently on mobile devices and use the same Supabase backend contract. This supports platform-specific implementations without duplicating the operational database or shared backend logic.
+
+* **Managed Supabase environment:** Authentication, PostgREST, Storage and PostgreSQL are grouped within Supabase because they are managed backend services. Mobile clients access them through HTTPS rather than connecting directly to PostgreSQL with database credentials.
+
+* **Shared recommendation logic:** BQ5 is represented as the PostgreSQL RPC `public.recommend_quests`, accessed through PostgREST. This reflects the implemented solution and avoids incorrectly presenting it as a deployed Edge Function.
+
+* **Local and remote photo evidence:** The Android environment includes the camera and private application files because photo capture begins on the device. Remote evidence is stored in the private `quest-proofs` bucket, with per-step records and ownership-based policies. Keeping local evidence allows the quest flow to continue when upload fails, while exposing a manual retry.
+
+* **Direct weather integration:** Kotlin communicates directly with Open-Meteo through HTTPS. Weather acquisition belongs to the mobile context flow; the diagram therefore does not introduce an unimplemented backend weather service.
+
+* **Separate analytics execution boundary:** The Analytics Engine contains Python batch-processing code that connects to the shared PostgreSQL database through `DATABASE_URL`. Operational data and events belong to `public`, while analytics outputs belong to `analytics`; these are schemas in the same database, not separate databases.
+
+* **Explicit implementation boundaries:** Analytics execution hosting and scheduling are marked as unconfirmed. No dedicated server, scheduler, FCM, Google Maps or Kubernetes deployment is claimed. Flutter's shared-backend connection is documented, but its weather integration is not asserted without source verification.
+
+### **Kotlin Class Diagram**
+
+The class diagram focuses on architecturally significant relationships rather than every class in the application. It is divided into three views: MVVM and repositories, context acquisition, and camera/Factory Method.
+
+<img width="1830" height="1170" alt="core" src="https://github.com/user-attachments/assets/0f6516cc-d088-4608-9322-e8e1f2597cd1" />
+<img width="1590" height="1030" alt="context" src="https://github.com/user-attachments/assets/6e78e531-532a-4d75-8087-336861ec289a" />
+<img width="1780" height="1170" alt="factory" src="https://github.com/user-attachments/assets/bccc7f37-226a-440c-af2b-38f1c838108c" />
+
+* **MVVM-style presentation:** Compose functions render application state and forward user actions to `AppViewModel`. The ViewModel coordinates application behavior and exposes observable `StateFlow` state. Lifecycle-aware collection allows the UI to react to state changes without implementing persistence or recommendation logic directly in the views.
+
+* **Repository boundaries:** Catalogue, quest progress, recommendations, analytics and photo-proof persistence have separate repository interfaces. `AppViewModel` depends directly on these interfaces, reflecting the actual code. Supabase implementations encapsulate remote access, while the catalogue also has an in-memory implementation.
+
+* **Context Facade:** `ContextManager` provides one `readContext()` operation over `LocationProvider`, `WeatherProvider` and `TimeProvider`. Consumers receive a unified `UserContext` instead of coordinating individual providers. This is Julián's documented Facade contribution.
+
+* **Camera service boundary:** `CameraPhotoProofService` isolates Android-specific URI and file-sharing behavior. `ActiveQuestScreen` launches the camera and reports captured evidence to the ViewModel, which coordinates upload through `PhotoProofRepository`.
+
+* **Factory Method:** `PhotoProofFileFactory` prepares the private directory and delegates file creation through `createProof`. `JpegPhotoProofFileFactory` creates a unique JPEG product exposed through `PhotoProofFile`. This separates file allocation from Android camera integration and permits file-creation tests without launching the camera. It is Factory Method rather than Abstract Factory because it creates one product abstraction, not families of related products.
+
+* **Accurate UML relationships:** Inheritance from an abstract class uses a solid line with a hollow triangle; interface realization uses a dashed line with a hollow triangle. `SidequestsApp` and `ActiveQuestScreen` are explicitly identified as Compose functions rather than Kotlin classes.
+
 # **4. Implemented Features**
 ## **4.1 Group**
 * Analytics Pipeline
