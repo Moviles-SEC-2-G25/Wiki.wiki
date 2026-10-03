@@ -88,6 +88,8 @@ The deployment diagram shows where the system executes and how its runtime envir
 
 <img width="1720" height="1120" alt="deployment" src="https://github.com/user-attachments/assets/4a82ae31-0b5a-4de6-8d17-527a8d228380" />
 
+### **Rationale**
+
 * **Separate mobile clients, shared backend:** Kotlin and Flutter run independently on mobile devices and use the same Supabase backend contract. This supports platform-specific implementations without duplicating the operational database or shared backend logic.
 
 * **Managed Supabase environment:** Authentication, PostgREST, Storage and PostgreSQL are grouped within Supabase because they are managed backend services. Mobile clients access them through HTTPS rather than connecting directly to PostgreSQL with database credentials.
@@ -109,6 +111,8 @@ The class diagram focuses on architecturally significant relationships rather th
 <img width="1830" height="1170" alt="core" src="https://github.com/user-attachments/assets/0f6516cc-d088-4608-9322-e8e1f2597cd1" />
 <img width="1590" height="1030" alt="context" src="https://github.com/user-attachments/assets/6e78e531-532a-4d75-8087-336861ec289a" />
 <img width="1780" height="1170" alt="factory" src="https://github.com/user-attachments/assets/bccc7f37-226a-440c-af2b-38f1c838108c" />
+
+### **Rationale**
 
 * **MVVM-style presentation:** Compose functions render application state and forward user actions to `AppViewModel`. The ViewModel coordinates application behavior and exposes observable `StateFlow` state. Lifecycle-aware collection allows the UI to react to state changes without implementing persistence or recommendation logic directly in the views.
 
