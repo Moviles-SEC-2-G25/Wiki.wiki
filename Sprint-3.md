@@ -13,7 +13,7 @@
 | f) Mission address (Nominatim) | Yes, for the first lookup | ES4 | Addresses saved on the phone, checked first |
 | Mission actions: accept / abandon / complete a step (support b and d) | Yes, server-only | ES5 | Clear failure, consistent state |
 
-## Scenarios we manage
+### Scenarios we manage
 
 | ID | Scenario |
 |---|---|
@@ -25,15 +25,15 @@
 
 ---
 
-## ES1 — Analytics events that can't be sent (feature b, BQ6)
+### ES1 — Analytics events that can't be sent (feature b, BQ6)
 
-### Why it was necessary
+#### Why it was necessary
 
 `AnalyticsTracker` writes each event straight to `public.analytics_events`, and a failed write used to be dropped silently. `quest_abandoned` is tracked right after the abandonment is saved. Before inserting it, though, the tracker takes a GPS fix and asks for the weather, which can take up to 5 s. If the connection drops in that window, the event is lost.
 
 These losses are not random: they happen most where coverage is poor, such as far-away or outdoor spots. That skews BQ6's breakdown of abandonments by distance.
 
-### Strategy: store-and-forward queue
+#### Strategy: store-and-forward queue
 
 - When an insert fails for lack of connection, the event is saved on the phone (Hive) exactly as it was built.
 - The distance to the mission is the one computed **at the moment of abandonment**. It is never recalculated later, because the user will have moved.
@@ -41,7 +41,7 @@ These losses are not random: they happen most where coverage is poor, such as fa
 - Events the server rejects (invalid value, RLS) are dropped, as before, because retrying won't help.
 - The queue holds at most 200 events; past that, the oldest are dropped. It is deleted at sign-out, because the server stamps `user_id` from the session at insert time.
 
-### How the app behaves
+#### How the app behaves
 
 | Situation | Before | Now |
 |---|---|---|
@@ -52,36 +52,32 @@ These losses are not random: they happen most where coverage is poor, such as fa
 | The server rejects an event | Dropped | Dropped (unchanged) |
 | The user signs out with events still queued | — | The queue is deleted |
 
-### After reconnection
+#### After reconnection
 
 The queue is sent oldest first after the next successful insert, or when ES2 detects that the connection came back.
 
-### Trade-offs
+#### Trade-offs
 
 - If an insert actually reached the server but its reply was lost, a resend creates a duplicate. This is rare, and the analysis can tolerate it.
 - Queued events use the phone's clock for `occurred_at`.
 
-### Implementation
+#### Implementation
 
 `lib/analytics/analytics_tracker.dart` (`track`, `flushPending`), `lib/data/local/local_data_source.dart` (`pending_analytics_events`), `lib/app.dart`. No backend change: `occurred_at` already exists, and the insert policy only checks `user_id`.
 
-### How to see it
+#### How to see it
 
 1. Turn on airplane mode and change the Explore location filter (Todas / Cerca / Donde sea). This emits `location_mode_selected`.
 2. Turn the connection back on.
 3. The row appears in `analytics_events` with `occurred_at` equal to the moment of the tap, not the moment it was sent.
 
-<!-- Evidence: screenshot of analytics_events showing the offline event with its original occurred_at -->
+### ES2 — The connection comes back (feature c, phone-context banner)
 
----
-
-## ES2 — The connection comes back (feature c, phone-context banner)
-
-### Why it was necessary
+#### Why it was necessary
 
 The offline banner says *"Sin conexión: las misiones nuevas no cargarán hasta reconectar"*. When the connection came back, though, the banner just disappeared and nothing reloaded. Explore kept its failed or empty list and Misión kept old data until the user reloaded by hand. Photo uploads saved offline were only retried when the app returned from the background.
 
-### Strategy: detect reconnection and refresh once
+#### Strategy: detect reconnection and refresh once
 
 - `ContextStatusViewModel` already listens for connection changes. When the phone goes from offline to online, it immediately shows a green banner: *"Conexión restablecida: actualizando misiones"*.
 - If the connection is still up 3 s later, the app refreshes **once**:
@@ -90,7 +86,7 @@ The offline banner says *"Sin conexión: las misiones nuevas no cargarán hasta 
   - It sends the queued analytics events (ES1).
 - If the connection drops again within those 3 s, nothing is refreshed. This prevents repeated reloads when the connection keeps dropping in and out.
 
-### How the app behaves
+#### How the app behaves
 
 | Situation | Banner | What happens |
 |---|---|---|
@@ -102,33 +98,30 @@ The offline banner says *"Sin conexión: las misiones nuevas no cargarán hasta 
 
 Banner priority: offline > reconnected > low battery.
 
-### Limitations
+#### Limitations
 
 `connectivity_plus` reports whether a network is connected, not whether the internet actually works. On a Wi-Fi with a login page, the refresh fails and the app keeps its cached data, which is no worse than before.
 
-### Implementation
+#### Implementation
 
 `lib/viewmodel/context/context_status_view_model.dart`, `lib/view/widgets/context_banner.dart`, `lib/view/home_shell.dart`.
 
-### How to see it
+#### How to see it
 
 1. With the app open, turn on airplane mode: the red banner appears.
 2. Turn it off: the green banner appears and, about 3 s later, the missions reload.
 3. Toggling airplane mode on and off within 3 s does not trigger a refresh.
 
-<!-- Evidence: GIF of red banner -> green banner -> reloaded list -->
 
----
+### ES3 — Walking to a mission without data (feature d, smart geolocation)
 
-## ES3 — Walking to a mission without data (feature d, smart geolocation)
-
-### Why it was necessary
+#### Why it was necessary
 
 GPS works without internet, but the far-away mode didn't use it. To save battery, it requests low or medium accuracy. On Android, `geolocator` maps these to `PRIORITY_LOW_POWER` and `PRIORITY_BALANCED_POWER_ACCURACY`, which mostly locate the phone by Wi-Fi and cell towers. That usually needs a network lookup.
 
 Without data, location updates can stop. The app then never sees the user come within 300 m, never switches to precise GPS, and the automatic check-in never happens.
 
-### Strategy: offline-aware GPS sampling
+#### Strategy: offline-aware GPS sampling
 
 While offline **and far away**, the app requests GPS (high accuracy) but keeps the far-away update spacing, so updates stay infrequent. Nothing changes within 300 m of the mission or for the 100 m margin that prevents rapid back-and-forth switching. The service listens for connection changes only while a check-in is active.
 
@@ -138,42 +131,39 @@ While offline **and far away**, the app requests GPS (high accuracy) but keeps t
 | **Offline, far** | **High (GPS)** | **50 m (low battery: 100 m)** |
 | Within 300 m, any connection | High (GPS) | 5 m (low battery: 15 m) |
 
-### After reconnection
+#### After reconnection
 
 If the user is still far away, the app switches back to Wi-Fi/cell positioning to save battery. If they're already within 300 m, nothing changes, because that mode already uses GPS.
 
-### Trade-offs
+#### Trade-offs
 
 - GPS uses more battery than Wi-Fi/cell positioning, so walking offline costs more battery. Spacing out updates reduces how often the app is notified, not how long the GPS runs.
 - The benefit is mainly on Android; iOS falls back to GPS on its own.
 - This keeps arrival *detection* working. Saving the completed step still needs the server (see ES5).
 
-### Implementation
+#### Implementation
 
 `lib/core/verification/check_in_sampling.dart` (new `offline` input) and `lib/data/services/location_check_in_service.dart`. The service also no longer infers "near the mission" from the accuracy level, since the far-away mode can now use GPS too.
 
-### How to see it
+#### How to see it
 
 On an Android phone, turn off Wi-Fi and mobile data but keep location on. Start a mission whose step needs a location and walk toward it. The distance in the "Ubicación" row keeps updating, and the step completes automatically within 50 m once the connection is back (ES5).
 
-<!-- Evidence: screenshots of the Ubicación row updating with data off -->
 
----
+### ES4 — Mission address offline (feature f, Nominatim)
 
-## ES4 — Mission address offline (feature f, Nominatim)
-
-### Why it was necessary
+#### Why it was necessary
 
 The detail screen asked Nominatim for the address every time it opened and kept nothing. Offline, the address was hidden even for missions the user had already seen, although a mission's coordinates never change. On slow networks the loading bar could sit for up to 8 s on every visit.
 
-### Strategy: addresses saved on the phone, checked first
+#### Strategy: addresses saved on the phone, checked first
 
 - Each resolved address is saved on the phone (Hive), keyed by the coordinates rounded to 5 decimals (about 1 m).
 - When the screen opens, the app looks on the phone first. If the address is there, it is shown immediately with no request.
 - **Only successful lookups are saved.** Saving a failure would hide the address permanently after one offline visit.
 - No expiry: the address for fixed coordinates doesn't change. No pre-fetching of the whole catalog either, since bulk lookups go against Nominatim's usage policy.
 
-### How the app behaves
+#### How the app behaves
 
 | Situation | Before | Now |
 |---|---|---|
@@ -182,27 +172,24 @@ The detail screen asked Nominatim for the address every time it opened and kept 
 | Online, mission seen before | New request; loading bar | Shown instantly, no request |
 | Lookup fails or is rate-limited | Hidden | Hidden, and not saved, so the next online visit tries again |
 
-### After reconnection
+#### After reconnection
 
 No background sync. The next time a mission without a saved address is opened online, its address is fetched and saved. Saved addresses are cleared at sign-out with the rest of the local data.
 
-### Implementation
+###I# mplementation
 
 `lib/data/services/reverse_geocoding_service.dart`, `lib/data/local/local_data_source.dart`, `lib/view/widgets/quest_address.dart`. The service is now created once in `lib/app.dart`.
 
-### How to see it
+#### How to see it
 
 1. Open a mission's detail online: the address appears.
 2. Turn on airplane mode and open the same mission again: the address is still there.
 3. Open a mission you never opened before: no address.
 
-<!-- Evidence: same mission detail online and in airplane mode -->
 
----
+### ES5 — Mission actions while offline (support for b and d)
 
-## ES5 — Mission actions while offline (support for b and d)
-
-### Why it was necessary
+#### Why it was necessary
 
 Accepting, abandoning, saving progress, completing and rating a mission are server writes. They update the attempt's state, and the backend's lifecycle trigger stamps `started_at`. The repository only caught database errors, but offline the Supabase client throws raw network errors, which nothing caught. As a result:
 
@@ -210,7 +197,7 @@ Accepting, abandoning, saving progress, completing and rating a mission are serv
 - "Aceptar misión" got stuck the same way;
 - "Completar" failed without saying anything.
 
-### Strategy: fail fast and clearly, keep the state consistent
+#### Strategy: fail fast and clearly, keep the state consistent
 
 These operations need the server, so they are **not** queued. A deferred write would make the backend stamp the wrong times and could conflict with what the user does in the meantime.
 
@@ -220,7 +207,7 @@ Instead:
 - Each screen stays where it is, shows the message and turns its buttons back on.
 - Nothing is changed or tracked locally unless the server confirmed it.
 
-### How the app behaves
+#### How the app behaves
 
 | Action while offline | Before | Now |
 |---|---|---|
@@ -230,25 +217,22 @@ Instead:
 | Rate a finished mission | Raw error | Offline message in the rating screen |
 | Database rejection (RLS) | Error message | Same error message (unchanged) |
 
-### After reconnection
+#### After reconnection
 
 The user repeats the action. The automatic location check-in retries on its own at the next GPS update, at most every 30 s.
 
-### Implementation
+#### Implementation
 
 `lib/repository/quest_repository.dart` (`_remoteWrite`), `lib/viewmodel/quests/quest_view_model.dart` (`abandonQuest` and `acceptQuest` return whether they saved; new `stepErrorMessage`), `lib/view/quests/abandon_mission_view.dart`, `lib/view/quests/quest_detail_view.dart`, `lib/view/quests/mission_tab_view.dart`.
 
-### How to see it
+#### How to see it
 
 In airplane mode, try to abandon a mission, accept one, or tap "Completar". Each shows the offline message and stays usable.
 
-<!-- Evidence: screenshot of the SnackBar on the abandon screen -->
 
----
+### **Features that did not need an EC strategy**
 
-## Features that did not need an EC strategy
-
-### a) Compass toward the mission — fully on the phone
+#### a) Compass toward the mission — fully on the phone
 
 Everything the compass needs is local:
 
@@ -260,7 +244,7 @@ Bearing and distance are computed on the device. Offline, the compass behaves ex
 
 *Note:* "Activar" gets the location through the context snapshot, which also asks for the weather (5 s timeout). On a weak but present connection, the arrow can therefore appear a few seconds late. Making that call location-only is a possible small improvement; it is not implemented.
 
-### e) Change password — server-only, deliberately not queued
+#### e) Change password — server-only, deliberately not queued
 
 `auth.updateUser` runs on Supabase and cannot succeed offline. Queuing it was rejected:
 
