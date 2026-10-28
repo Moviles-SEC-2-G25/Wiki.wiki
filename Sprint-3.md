@@ -2,17 +2,6 @@
 ## **Business Questions**
 ## **Eventual Connectivity Strategies**
 ### **Lucas Mejia**
-# Eventual Connectivity
-
-Sidequests is used outdoors, often while walking to a mission, so short losses of connection are normal: parks, city outskirts, switching between Wi-Fi and mobile data. This page lists the eventual connectivity (EC) scenarios the Flutter app handles. For each one it explains why a strategy was needed, what was implemented, and how the app behaves. It also explains which features did not need one.
-
-**Principles we followed**
-
-- One small strategy per real problem. No sync engine and no new dependencies: everything uses packages already in the project (Hive, `connectivity_plus`, `geolocator`).
-- What can run on the phone keeps running on the phone. A server operation is never reported as successful while offline.
-- Existing behavior, security and analytics accuracy stay the same.
-
-## Summary
 
 | Feature | Needs the network? | Scenario | Strategy |
 |---|---|---|---|
