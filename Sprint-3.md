@@ -1,7 +1,7 @@
 # **Flutter Team**
 ## **Business Questions**
 ## **Eventual Connectivity Strategies**
-### **Lucas Mejia**
+### **1. Lucas Mejia**
 
 | Feature | Needs the network? | Scenario | Strategy |
 |---|---|---|---|
