@@ -1,5 +1,52 @@
 # **Flutter Team**
 ## **Business Questions**
+### **1. Lucas Mejia**
+### **BQ5 — Personalized Quest Recommendation**
+
+**Type:** Type 2 — Direct User Experience Improvement
+
+**Question:** Given the user's available time, preferred level of social interaction, interests, and previous quest interactions, which three available Sidequests have the highest relevance for the current session?
+
+### How it works
+
+- The ranking runs in the backend, in the shared RPC `public.recommend_quests` (Sidequests-Backend, migration 008). Kotlin and Flutter both call it, so they always use the same scoring.
+- Each active quest is scored as follows:
+
+| Criterion | Rule |
+|---|---|
+| Available time | +4. Quests longer than the available time are excluded. |
+| Interests | +3 if the quest's category or tags match the user's interests. |
+| Social level | +2 if it matches `solo` / `social` / `group`. |
+| Location mode | +1 if it matches the selected scope. |
+| Previous interactions | −1.5 for each time the user abandoned the quest, −1.0 for each time they skipped it. Completed and in-progress quests are excluded. |
+| Current session | Quests rejected with "Ahora no" are excluded (`p_excluded_quest_ids`). |
+
+- The RPC returns the **top 3** (`p_limit = 3`).
+- The app sends the session's criteria:
+  - available time: the "TENGO..." chip
+  - social level: the "¿Cómo te sientes hoy?" choice, or the profile's value
+  - interests: from the profile
+  - location scope
+  - quests skipped in this session
+- Each recommendation shown is logged as a `recommendation_shown` event, with `available_minutes`, `social_level`, `rank` and `batch_id`.
+- In Sidequests-Analytics, `BQ5_PERSONALIZED_RECOMMENDATION_SQL` stores the latest top 3 per user and session in `analytics.bq_results`.
+
+### What was implemented (Flutter, branch `lucas-bq5`)
+
+The Backend and Analytics repos already supported BQ5, so only the Flutter app changed:
+
+- **Available time:** the session starts from the profile's typical time, set to the largest chip that fits it (for example, 25 min → 20). Once the user picks a chip, the chip wins. That choice lasts only for the session and is never saved to the profile.
+- **Previous interactions:** an accepted quest leaves the list right away, so it can't be started twice. Completing or abandoning a quest reloads the top 3.
+- **Interests and social level:** saving new preferences in the profile reloads the session's recommendations.
+- **Offline:**
+  - A network failure becomes a retryable error.
+  - Any list ranked for other criteria is cleared.
+  - Explore shows the reason and a "Reintentar" button.
+  - The list reloads automatically when the connection comes back.
+- **Tests:** 16 new tests (ViewModel, repository and widget). All 243 tests pass.
+
+**Files changed:** `quest_view_model.dart`, `quest_repository.dart`, `explore_view.dart`, `edit_preferences_view.dart`, plus tests.
+
 ## **Eventual Connectivity Strategies**
 ### **1. Lucas Mejia**
 
