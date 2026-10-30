@@ -450,10 +450,204 @@ When the photo proof is uploaded, the cache write happens *outside* the error ha
 | Step totals, active step session, pending photos, device settings | Not applicable | These are **local-only** data. The device is the source of truth, so there is no network to go to first. Pending photos use a separate **store-and-forward** mechanism with retry, not a cache. |
 
 
+# Kotlin Team
 
-# **Kotlin Team**
-## **Business Questions**
-## **Eventual Connectivity Strategies**
-## **Multi-threading/Concurrency Strategy**
-## **Local Storage Strategy**
-## **Cache Strategy**
+## Business Questions
+
+### 1. Sebastián Maldonado
+
+### BQ9 — Quest Category Performance
+
+**Type:** Type 3 — Feature Analysis
+
+**Question:** What is the completion rate of each Sidequest category among quests accepted during the last 30 days, and which categories have the lowest completion rates?
+
+### How it works
+
+BQ9 uses data from the shared Supabase database to evaluate quest completion rates by category.
+
+- `public.quests` identifies each quest's category.
+- `public.user_quests` provides accepted attempts and their completion status.
+- `public.analytics_events` records recommendation impressions, acceptances and skipped recommendations.
+- `BQ9_CATEGORY_PERFORMANCE_SQL` calculates category-level metrics for the last 30 days.
+- The shared Analytics dashboard displays a comparison chart and a detailed table.
+
+The main metric is:
+
+**Completion rate (%) = Completed attempts / Accepted attempts × 100**
+
+Skipped attempts are excluded from the completion-rate denominator.
+
+### Kotlin implementation
+
+The application distinguishes between quests opened from **Smart Picks** and quests opened from the general Explore catalogue.
+
+A `recommendation_accepted` event is recorded only when the quest came from the remote Smart Picks list, a new attempt is created and Supabase confirms the acceptance.
+
+This avoids counting catalogue interactions, resumed attempts or failed remote operations as successful recommendation acceptances.
+
+### Results
+
+The BQ9 calculation was executed against the shared Supabase database and its result was stored in `analytics.bq_results`.
+
+| Category | Accepted | Completed | Completion rate |
+|---|---:|---:|---:|
+| Learning | 3 | 2 | 66.67% |
+| Mindfulness | 10 | 5 | 50.00% |
+| Art | 11 | 5 | 45.45% |
+| Movement | 11 | 4 | 36.36% |
+| Food | 8 | 2 | 25.00% |
+| Outdoors | 16 | 2 | 12.50% |
+
+*Snapshot computed on October 29, 2026. Results may change as new activity is recorded.*
+
+**Learning** had the highest observed completion rate, while **Outdoors** had the lowest. These results are descriptive and should be interpreted considering the number of attempts in each category.
+
+### BQ9 — Results Visualization
+
+The BQ9 results were successfully calculated and stored in the shared Supabase database. The Streamlit dashboard retrieves these results and displays completion rates across six quest categories.
+
+Learning had the highest observed completion rate (66.67%, 2 of 3 attempts), while Outdoors had the lowest (12.50%, 2 of 16 attempts).
+
+The results are based on 59 accepted quest attempts, of which 20 were completed, during the analyzed 30-day period.
+
+The dashboard was validated using the shared PostgreSQL database.
+
+---
+
+## Eventual Connectivity Strategies
+
+### 1. Sebastián Maldonado — Offline Quest Catalogue
+
+### Strategy: Network-First with Persistent Cache Fallback
+
+The application requests the latest quest catalogue from Supabase when a refresh is performed. After a successful response, it updates the in-memory catalogue and saves a local JSON snapshot.
+
+If the network request fails, the application attempts to load the last saved catalogue. This allows previously downloaded quests to remain available without internet.
+
+### Functionalities covered
+
+- Explore quest catalogue
+- Quest categories and steps
+- Local catalogue recovery after restarting the application
+- Manual retry after a failed catalogue request
+
+### Connectivity scenarios
+
+| ID | Event | System response | Antipattern avoided | Cache and recovery | Storage |
+|---|---|---|---|---|---|
+| EC-K1 | Internet fails while loading quests | Displays previously downloaded quests when available | Losing usable data after a network failure | Network-first, cache fallback | Private JSON: quests and steps |
+| EC-K2 | The application restarts without internet | Restores the saved catalogue | Depending only on volatile memory | Persistent snapshot recovery | Private JSON file |
+| EC-K3 | The first launch occurs without internet and no saved catalogue exists | Shows bundled sample quests, identified as sample data | Presenting sample data as real server data | Bundled fallback | Packaged sample data |
+| EC-K4 | Internet returns after a failed request | The user can retry the download | Requiring an application restart | Manual refresh and cache replacement | Memory and private JSON |
+
+### Connectivity diagram
+
+```mermaid
+flowchart TD
+    A[Explore requests quests] --> B[Request catalogue from Supabase]
+    B --> C{Request successful?}
+    C -->|Yes| D[Update memory and save JSON]
+    D --> E[Display updated quests]
+    C -->|No| F{Saved catalogue exists?}
+    F -->|Yes| G[Restore saved quests]
+    G --> H[Display cached quests]
+    F -->|No| I[Use bundled sample quests]
+    H --> J[User can retry]
+    I --> J
+    J --> B
+```
+
+**Implementation:** `SidequestsRepository.kt`, `LocalQuestCatalogueStore.kt`, `AppViewModel.kt` and `ScreensDiscover.kt`.
+
+The application does not automatically synchronize every operation when connectivity returns. The catalogue supports manual refresh through the retry action.
+
+---
+
+## Multi-threading/Concurrency Strategy
+
+### 1. Sebastián Maldonado — Kotlin Coroutines for Network and Storage Operations
+
+The application uses Kotlin Coroutines to perform network and file operations without blocking the main UI thread.
+
+### Implementation
+
+- `viewModelScope.launch` starts asynchronous operations tied to the ViewModel lifecycle.
+- `withContext(Dispatchers.IO)` handles catalogue downloads and local file operations.
+- `StateFlow` exposes loading, success and error states to Jetpack Compose.
+
+### Why this strategy?
+
+Network and disk operations can take an unpredictable amount of time. Moving these operations to an I/O dispatcher allows the application interface to remain responsive.
+
+The ViewModel coordinates the requests and updates the UI when the repository returns a result.
+
+**Implementation:** `AppViewModel.kt` and `SidequestsRepository.kt`.
+
+---
+
+## Local Storage Strategy
+
+### 1. Sebastián Maldonado — Persistent Quest Catalogue
+
+### Strategy: Private JSON File Storage
+
+The application stores the most recently downloaded public quest catalogue in Android's private application storage.
+
+The saved snapshot contains:
+
+- Quest information
+- Quest steps
+
+The catalogue file does not store authentication tokens, user credentials, private mission progress or photographic evidence.
+
+### Why JSON storage?
+
+- The catalogue can be serialized as a complete snapshot.
+- No relational queries are required.
+- It can be recovered after the application process is closed.
+- It avoids introducing an unnecessary database dependency for this data.
+
+### Reliability
+
+`LocalQuestCatalogueStore` uses a temporary file before replacing the previous snapshot, reducing the risk of losing the last valid catalogue during an interrupted write.
+
+Malformed local JSON is handled without crashing the catalogue reader.
+
+**Implementation:** `LocalQuestCatalogueStore.kt` and `SidequestsRepository.kt`.
+
+---
+
+## Cache Strategy
+
+### 1. Sebastián Maldonado — Quest Catalogue Cache
+
+**Strategy:** Network-First with Cache Fallback.
+
+The repository keeps the available quest catalogue in memory and saves a persistent copy after a successful download.
+
+### Read strategy
+
+1. Request the latest catalogue from Supabase.
+2. If successful, update the memory cache and save the JSON snapshot.
+3. If the request fails, attempt to load the previously saved snapshot.
+4. If no saved catalogue exists, use the bundled sample quests.
+
+### Cache invalidation
+
+There is no time-based expiration for the saved catalogue.
+
+A successful remote refresh replaces the cached information with the latest downloaded snapshot. This is suitable for a catalogue that does not require continuous updates every second.
+
+### Benefits
+
+- Previously downloaded quests remain available without internet.
+- The application can recover catalogue data after restarting.
+- The UI can reuse quest information already loaded into memory.
+- Failed network requests do not automatically remove the last saved catalogue.
+
+### Limitations
+
+Cached quests can become outdated while the device is offline. The user must refresh the catalogue when internet access is available to retrieve newer information.
+
+**Implementation:** `SidequestsRepository.kt` and `LocalQuestCatalogueStore.kt`.
