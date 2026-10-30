@@ -60,7 +60,7 @@ The Backend and Analytics repos already supported BQ5, so only the Flutter app c
 | f) Mission address (Nominatim) | Yes, for the first lookup | ES4 | Addresses saved on the phone, checked first |
 | Mission actions: accept / abandon / complete a step (support b and d) | Yes, server-only | ES5 | Clear failure, consistent state |
 
-### Scenarios we manage
+### Scenarios
 
 | ID | Scenario |
 |---|---|
