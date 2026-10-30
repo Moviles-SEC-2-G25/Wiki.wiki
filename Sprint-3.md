@@ -505,7 +505,11 @@ The BQ9 calculation was executed against the shared Supabase database and its re
 
 ### BQ9 — Results Visualization
 
-<img width="944" height="870" alt="Screenshot 2026-10-29 220238" src="https://github.com/user-attachments/assets/afba5b95-72be-47ce-87ce-ec2983f2fdb0" />
+![BQ9 Analytics Dashboard](https://github.com/user-attachments/assets/afba5b95-72be-47ce-87ce-ec2983f2fdb0)
+
+The Streamlit dashboard retrieves the stored BQ9 results from the shared PostgreSQL database and visualizes completion rates across six quest categories.
+
+The dashboard was successfully validated using real activity data from the shared Supabase database.
 
 The BQ9 results were successfully calculated and stored in the shared Supabase database. The Streamlit dashboard retrieves these results and displays completion rates across six quest categories.
 
