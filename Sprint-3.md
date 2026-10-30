@@ -505,6 +505,8 @@ The BQ9 calculation was executed against the shared Supabase database and its re
 
 ### BQ9 — Results Visualization
 
+<img width="944" height="870" alt="Screenshot 2026-10-29 220238" src="https://github.com/user-attachments/assets/afba5b95-72be-47ce-87ce-ec2983f2fdb0" />
+
 The BQ9 results were successfully calculated and stored in the shared Supabase database. The Streamlit dashboard retrieves these results and displays completion rates across six quest categories.
 
 Learning had the highest observed completion rate (66.67%, 2 of 3 attempts), while Outdoors had the lowest (12.50%, 2 of 16 attempts).
