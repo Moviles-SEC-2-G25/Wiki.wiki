@@ -748,8 +748,6 @@ The controlled demonstration used an explicitly configured **five-minute observa
 
 Interests had the highest observed drop-off. The same completing user belongs to all four step-completion groups, so the four 100% acceptance bars represent **one accepted quest, not four**. There were no partially completed setups in this snapshot, so it cannot isolate the contribution of individual steps.
 
-These results describe an association and do not establish that completing setup causes higher acceptance. The normal 24-hour configuration is implemented; a separately validated 24-hour snapshot remains pending.
-
 ### BQ3 — Results Visualizations
 
 <img width="1560" height="500" alt="image" src="https://github.com/user-attachments/assets/9ba055d9-217a-462d-a3f4-ae3c43ee9eda" />
