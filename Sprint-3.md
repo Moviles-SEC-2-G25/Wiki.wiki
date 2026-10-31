@@ -521,6 +521,70 @@ The dashboard was validated using the shared PostgreSQL database.
 
 ---
 
+### 2. Carlos Poveda
+
+### BQ1 — Module Failures After a Long Resume
+
+**Type:** Type 1 — App Telemetry
+
+**Question:** At what specific software module does the app most frequently crash when a user brings the app back to the foreground after tracking a location-based quest in the background for more than 10 minutes?
+
+**Decision supported:** which module the team fixes first so that coming back to the app after walking to a Nearby quest is reliable, and whether a new release lowered that module's failure rate.
+
+### Why this moment
+
+Returning to the app after a long background period is one of the most fragile moments on Android: the OS may have killed the process, Doze and battery saver pause GPS and network, the connection may have changed and the Supabase session may need a refresh. In Sidequests it happens in the main use case: the user accepts a Nearby quest, puts the phone away, walks to the place and opens the app again.
+
+### Scope decision
+
+The app does not use GPS in the background (battery and extra permissions), so *"tracking a location-based quest in the background"* is implemented as **an accepted, unfinished Nearby (GPS) quest while the app is in the background**.
+
+### How it works
+
+| Piece | Responsibility | Issue |
+|---|---|---|
+| `SidequestsApplication` + `ProcessLifecycleOwner` | Detects when the whole app (not a single screen) goes to the background and comes back | #21 |
+| `ResumeSessionTracker` | A resume qualifies after **>10 min** in the background with an active Nearby quest. The background start is persisted, so the resume is detected even if Android killed the process | #21 |
+| `UncaughtExceptionHandler` + `ModuleClassifier` | Fatal crashes are written synchronously before the process dies; the module is taken from the first app frame of the stack trace (`context`, `geocoding`, `catalog`, `ui`…) | #22 |
+| `FailureReporter` in `AppViewModel` | Non-fatal failures per module: context (GPS/weather), geocoding, catalogue, Smart Picks, quest progress and photo proof | #22 |
+| `TelemetryStore` (SQLite) + `TelemetryUploadWorker` (WorkManager) | Every event is queued on the phone first and uploaded to `analytics_events` when there is internet | #21 #22 |
+
+Events:
+
+- `bq1_resume_after_background` — **denominator**: qualifying resumes.
+- `module_failure` — **numerator**: `module`, `fatal`, `after_long_resume` (failure within **5 minutes** of the resume), `online`, `app_version`, `resume_at_millis`.
+
+### Calculation (Sidequests-Analytics)
+
+`BQ1_MODULE_FAILURES_AFTER_RESUME_SQL` (last 30 days, per app version):
+
+**Failure rate (%) = resumes with at least one failure of the module while online / resumes after >10 min with a Nearby quest × 100**
+
+- Each resume is counted once (`session_id` + `resume_at_millis`), so several failures in the same resume do not inflate the rate.
+- Failures **without internet** are listed but excluded from the rate: GPS, weather or address failures offline are expected, not bugs.
+- The device time (`occurred_at_millis`) is used because events can be uploaded later (a crash is uploaded on the next start).
+- The rate is computed per `app_version`, to verify that a fix lowered it.
+- Job `--job bq1` stores the result as `BQ1` in `analytics.bq_results`; the dashboard shows a bar chart of the failure rate per module.
+
+### Design decisions
+
+| Decision | Why |
+|---|---|
+| 5-minute window after the resume | Time the app needs to re-sync GPS, weather, catalogue and Smart Picks after coming back |
+| `online` flag | Separates real bugs from expected offline failures |
+| Own pipeline instead of Firebase Crashlytics | Crashlytics only reports crashes and does not know the resume context nor non-fatal failures per module; this keeps every BQ in the team's Supabase table |
+| Debug-only card in Profile | Simulates a long resume, a failure and a crash to validate the whole chain without waiting 10 minutes; it is not included in release builds |
+
+### Validation
+
+- Unit tests: `ResumeSessionTrackerTest`, `ModuleClassifierTest` (Kotlin) and 3 query tests (Analytics).
+- The SQL was executed on PostgreSQL 16 with synthetic events: two failures in the same resume count once, an offline failure is excluded from the rate, a failure outside a long resume is ignored and events older than 30 days are ignored.
+- On a Samsung Galaxy S21 FE: the simulated resume is uploaded; in airplane mode failures stay queued (pending counter > 0) and are uploaded when the network returns (counter back to 0); a simulated crash is uploaded on the next start.
+
+**Pull requests:** Kotlin [#55](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/55) · Analytics [#11](https://github.com/Moviles-SEC-2-G25/Sidequests-Analytics/pull/11) (BQ1 query, closes Analytics #9).
+
+---
+
 ## Eventual Connectivity Strategies
 
 ### 1. Sebastián Maldonado — Offline Quest Catalogue
@@ -570,6 +634,52 @@ The application does not automatically synchronize every operation when connecti
 
 ---
 
+### 2. Carlos Poveda — Queue, Detect and Degrade Gracefully
+
+Each of Carlos's features has an explicit behaviour without internet. Three patterns are used: **store-and-forward** (data that must reach the server), **stale-if-error** (data the user needs to see) and **detect-and-explain** (actions that only the server can do).
+
+### Functionalities covered
+
+- BQ1 telemetry (resume and module failure events)
+- Smart Picks (LRU cache, #23)
+- Theme and smart-feature history (DataStore, #31)
+- Sprint 2 features: offline/battery banner, reverse geocoding, change password, ambient light theme, smart difficulty (BQ13), smart available time
+
+### Connectivity scenarios
+
+| ID | Event | System response | Antipattern avoided | Cache and recovery | Storage |
+|---|---|---|---|---|---|
+| EC-C1 | A failure or a long resume happens without internet | The BQ1 event is saved in a local SQLite queue; WorkManager uploads it when a network is available | Losing telemetry exactly when the app fails | Store-and-forward with network constraint and exponential backoff | SQLite (`sidequests_telemetry.db`) |
+| EC-C2 | The app crashes | The crash is written synchronously before the process dies and uploaded on the next start | Losing the most important failure | Upload scheduled at app start | SQLite |
+| EC-C3 | Smart Picks request fails | The last answer for the same request is shown, labelled *saved (offline)* | Showing an error when a recent answer exists | LRU stale-if-error | Memory (LRU) |
+| EC-C4 | The connection drops while using the app | Red *You're offline* banner with Retry on every screen | Silent failures and spinners that never end | — | — |
+| EC-C5 | The connection comes back | Catalogue, Smart Picks, context and address are refreshed automatically once | Requiring a manual restart | Automatic refresh on the offline→online transition | — |
+| EC-C6 | Address lookup without internet | Keeps the last known address and shows *Address unavailable offline*; retried on reconnection | Blocking the context card | Nominatim LRU cache (32 entries) | Memory |
+| EC-C7 | Change password without internet | The dialog explains it needs internet and does not send the request | Generic network error or a queued password change (a credential must never be stored for later) | — | — |
+| EC-C8 | App restarted without internet | Theme and smart-feature history are restored | Depending on volatile memory | — | DataStore |
+
+The light sensor theme, smart difficulty and smart available time are computed on the device and work fully offline.
+
+### Connectivity diagram (BQ1 telemetry)
+
+```mermaid
+flowchart TD
+    A[Resume or module failure] --> B[Save event in SQLite queue]
+    B --> C[Schedule WorkManager upload<br/>constraint: network connected]
+    C --> D{Network available?}
+    D -->|No| E[Event stays queued<br/>also survives restart and crash]
+    E --> D
+    D -->|Yes| F[Upload batch to analytics_events]
+    F --> G{Upload OK?}
+    G -->|Yes| H[Delete uploaded rows]
+    G -->|No| I[Retry with exponential backoff]
+    I --> D
+```
+
+**Implementation:** `Bq1Telemetry.kt`, `TelemetryStore.kt`, `TelemetryUploadWorker.kt`, `CachedRecommendationRepository.kt`, `DeviceStatusMonitor.kt`, `ReverseGeocodingService.kt`, `UserSettingsStore.kt`.
+
+---
+
 ## Multi-threading/Concurrency Strategy
 
 ### 1. Sebastián Maldonado — Kotlin Coroutines for Network and Storage Operations
@@ -589,6 +699,24 @@ Network and disk operations can take an unpredictable amount of time. Moving the
 The ViewModel coordinates the requests and updates the UI when the repository returns a result.
 
 **Implementation:** `AppViewModel.kt` and `SidequestsRepository.kt`.
+
+---
+
+### 2. Carlos Poveda — WorkManager for Deferrable Uploads + Coroutines
+
+### Implementation
+
+- **WorkManager** (`TelemetryUploadWorker`, a `CoroutineWorker`) uploads the BQ1 queue in the background with a `NetworkType.CONNECTED` constraint, exponential backoff and unique work (`APPEND_OR_REPLACE`). It runs even if the user leaves the app and survives restarts.
+- **`Dispatchers.IO`** for SQLite reads/writes and the upload loop; a dedicated `CoroutineScope(SupervisorJob() + Dispatchers.IO)` in `Bq1Telemetry`, so a failing insert never cancels the others.
+- **`Mutex`** in `CachedRecommendationRepository` (Smart Picks) and in the Nominatim client, so concurrent coroutines do not corrupt the LRU map and requests respect the 1 request/second policy.
+- **DataStore** performs its file I/O on its own background dispatcher; the ViewModel only collects `Flow`s.
+- **Lifecycle-aware collection** (`repeatOnLifecycle(STARTED)`) for the connectivity, battery and light sensor monitors: they only run while the screen is visible.
+
+### Why this strategy?
+
+Telemetry is *deferrable but guaranteed* work: it does not need to happen now, but it must eventually happen even if the app is closed. That is exactly WorkManager's purpose, while short UI-bound work stays in coroutines tied to the ViewModel.
+
+**Implementation:** `TelemetryUploadWorker.kt`, `Bq1Telemetry.kt`, `CachedRecommendationRepository.kt`, `MainActivity.kt`.
 
 ---
 
@@ -621,6 +749,36 @@ The catalogue file does not store authentication tokens, user credentials, priva
 Malformed local JSON is handled without crashing the catalogue reader.
 
 **Implementation:** `LocalQuestCatalogueStore.kt` and `SidequestsRepository.kt`.
+
+---
+
+### 2. Carlos Poveda — SQLite Queue + DataStore Preferences
+
+### Strategy 1: SQLite queue for BQ1 telemetry
+
+`TelemetryStore` (`SQLiteOpenHelper`, table `pending_events`) keeps the telemetry events until they are uploaded.
+
+- **Why a database:** events are appended one by one from several threads, read in ordered batches of 50 and deleted by id after the upload — row-level operations that a single JSON file would have to rewrite completely.
+- **Why SQLite directly and not Room:** Room needs the KSP annotation processor, and with the project's AGP 9 (built-in Kotlin) that means changing the root build configuration. The queue has a single table, so `SQLiteOpenHelper` gives the same guarantees without that risk.
+- **Bounded:** at most 500 rows, so a phone that stays offline for days does not grow the database without limit.
+- **Crash-safe:** the crash handler writes synchronously before the process dies.
+- No credentials or personal data are stored: module, exception class, a short message, app version and timestamps.
+
+### Strategy 2: DataStore (Preferences) for settings and history
+
+`DataStoreSettingsStore` keeps:
+
+| Data | Scope |
+|---|---|
+| Dark mode and automatic theme (light sensor) | Device |
+| Smart available time history | Per user id |
+| Smart difficulty history (BQ13) and last dismissed suggestion | Per user id |
+
+- **Why DataStore:** small key-value data, asynchronous and transactional, the recommended replacement for SharedPreferences.
+- **Per user:** two accounts on the same phone never mix their histories.
+- **Reliability:** read errors fall back to defaults; a compact codec skips corrupted entries instead of crashing; saving starts only after each restore, so defaults never overwrite saved data.
+
+**Implementation:** `TelemetryStore.kt`, `UserSettingsStore.kt`, `AppViewModel.kt`.
 
 ---
 
@@ -657,3 +815,39 @@ A successful remote refresh replaces the cached information with the latest down
 Cached quests can become outdated while the device is offline. The user must refresh the catalogue when internet access is available to retrieve newer information.
 
 **Implementation:** `SidequestsRepository.kt` and `LocalQuestCatalogueStore.kt`.
+
+---
+
+### 2. Carlos Poveda — Smart Picks LRU Cache with TTL
+
+**Strategy:** Cache-first within a TTL, LRU eviction, stale-if-error.
+
+`CachedRecommendationRepository` is a decorator in front of the Smart Picks RPC (`recommend_quests`); the ViewModel uses it through the same `RecommendationRepository` interface.
+
+### What is cached
+
+The answer of the RPC for a request — the recommended quest ids and scores — keyed by everything that changes it: available time, social level, interests, location mode, excluded quests and limit. Quest details are not duplicated; they come from the saved catalogue.
+
+### Read strategy
+
+1. Same request within **10 minutes** → served from memory (*cached*), no network call.
+2. Otherwise → call the RPC and store the answer.
+3. If the call fails → return the last answer for the same request, even if older than 10 minutes (*saved (offline)*).
+
+### Eviction and invalidation
+
+- **LRU, 16 entries** (`LinkedHashMap` in access order + `removeEldestEntry`): keeps the combinations the user repeats.
+- **TTL 10 minutes:** recommendations change with time and with what the user already did.
+- In memory only: answers expire in minutes, so persisting them would show outdated picks after a restart.
+
+### Benefits
+
+- Switching between time filters and back is instant and saves data and battery.
+- Smart Picks keep working offline with the last known answer.
+
+### Limitations
+
+The cache is lost when the process ends; the first request after a restart always goes to the network (or falls back to the local recommendation logic offline).
+
+**Implementation:** `CachedRecommendationRepository.kt` (tests: `CachedRecommendationRepositoryTest`). Also: the Nominatim client keeps an LRU cache of 32 addresses keyed by coordinates rounded to ~100 m.
+
