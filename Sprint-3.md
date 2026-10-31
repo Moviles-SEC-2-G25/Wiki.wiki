@@ -944,6 +944,32 @@ Telemetry is *deferrable but guaranteed* work: it does not need to happen now, b
 
 ---
 
+### 3. Lex Betancourt — Serialized Local Updates and Background Photo Synchronization
+
+The application combines lifecycle-scoped coroutines, I/O dispatching and synchronization to keep photo and onboarding operations consistent without blocking the Compose UI.
+
+### Implementation
+
+- `viewModelScope.launch` coordinates asynchronous onboarding and photo-state operations.
+- `withContext(Dispatchers.IO)` handles private-file and upload operations. The local dispatcher is injectable for deterministic tests.
+- `LexLocalStore` synchronizes read-modify-write operations so callers do not overwrite each other's outbox updates.
+- Separate mutexes serialize onboarding changes and photo-progress updates in `AppViewModel`.
+- A per-owner mutex in `PhotoProofSyncEngine` serializes photo drains, including when a manual retry replaces an existing worker.
+- WorkManager maintains a unique work chain per owner, constrained by network availability.
+- `StateFlow` exposes state changes to Compose, including pending counts and upload status.
+
+### Why this strategy?
+
+File access and remote requests have unpredictable duration. I/O dispatching keeps this work away from the UI thread, while synchronization protects state when capture callbacks, account restoration and background workers overlap.
+
+Serializing photo delivery also reduces duplicate retry operations. Retry safety uses a stable proof identifier and checks existing remote state rather than assuming that every failed acknowledgement means the upload failed.
+
+Automated ViewModel tests clear their ViewModels and await scope cancellation before restoring the main dispatcher, preventing unfinished work from leaking into later tests.
+
+**Implementation:** `AppViewModel.kt`, `LexLocalStore.kt`, `LexSyncWorker.kt` and `PhotoProofSyncEngine.kt`.
+
+---
+
 ## Local Storage Strategy
 
 ### 1. Sebastián Maldonado — Persistent Quest Catalogue
@@ -1003,6 +1029,41 @@ Malformed local JSON is handled without crashing the catalogue reader.
 - **Reliability:** read errors fall back to defaults; a compact codec skips corrupted entries instead of crashing; saving starts only after each restore, so defaults never overwrite saved data.
 
 **Implementation:** `TelemetryStore.kt`, `UserSettingsStore.kt`, `AppViewModel.kt`.
+
+---
+
+### 3. Lex Betancourt — Persistent Photo Evidence and Onboarding Outbox
+
+### Strategy: Private Files with a Serialized JSON Outbox
+
+The application keeps captured JPEGs in private application files. Their metadata, onboarding journeys and queued events are stored in `noBackupFilesDir/lex_outbox_v1.json`.
+
+The JSON state contains:
+
+- Owner-scoped onboarding journeys, selected preferences and completed steps
+- First-recommendation exposure and acceptance state
+- Pending analytics events with stable IDs, sequence numbers and original timestamps
+- Photo identifiers, local file paths, attempt/step associations, upload status and retry counts
+- Snapshots used to restore open photo-bearing quest attempts
+
+Photo bytes are stored in JPEG files, not embedded in JSON or analytics events. This outbox does not store passwords or authentication tokens.
+
+### Why private files and JSON?
+
+- The state can be serialized as a small snapshot without relational queries.
+- JPEGs remain available independently of the network.
+- Pending work and unfinished setup survive process restarts.
+- The design reuses the existing private photo-file flow without adding a database dependency for this scope.
+
+### Reliability
+
+`LexLocalStore` writes a temporary file, flushes it with `fsync` and atomically replaces the previous JSON file. Journey changes and their generated events are saved in the same state update.
+
+Malformed state is surfaced as a recovery error rather than silently discarded. A missing photo file is marked as missing and requires recapture. A valid local photo is retained after upload failure.
+
+Signing out does not transfer queued evidence to another account. Closed photo-bearing attempts are not restored as active, while their outstanding photos can still be delivered under the owning account.
+
+**Implementation:** `LexLocalStore.kt`, `OnboardingRecorder.kt`, `PhotoProofSyncEngine.kt`, `LexSyncWorker.kt` and `AppViewModel.kt`.
 
 ---
 
