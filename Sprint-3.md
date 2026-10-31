@@ -374,6 +374,129 @@ Offline, the request fails. The dialog shows the error and stays open with both 
 ---
 ## **Multi-threading/Concurrency Strategy**
 ## **Local Storage Strategy**
+### **1. Alejandro Pardo — Device-level Explore filters + account-bound offline data**
+
+#### **Overview**
+
+Sidequests stores two kinds of data on the phone, and each one goes to the storage that matches how long it should live:
+
+- **Key-value storage (SharedPreferences) for Explore's filters.** The "Tengo…" available time, the location scope (all / GPS / anywhere) and the category the user last picked are saved locally, so Explore opens the way the user left it, even after closing the app or without a connection.
+- **Structured storage (Hive box) for the offline data of my eventual connectivity strategies:** the queue of quest writes waiting for a connection, the last recommendation list, and the last weather reading per location.
+
+The filters belong to **the device** (like dark mode) and survive sign-out. The Hive data belongs to **the account** and is wiped on sign-out.
+
+#### **Where it lives in the architecture**
+
+```
+ExploreView → QuestViewModel → QuestRepository → LocalDataSource → SharedPreferences ('explore_filters')
+                                                                 → Hive box 'sidequests_cache'
+                                                                     ('pending_writes', 'saved_recommendations', 'weather_snapshots')
+```
+
+- **`ExploreFilters`** (`lib/models/explore_filters.dart`) is the domain model: `minutes` (default 30), `locationScope` (default `all`) and `category` (default `null` = "Todo"). Its `fromJson` falls back to the defaults for any missing field.
+- **`QuestRepository`** exposes `getExploreFilters()` and `saveExploreFilters()`. Following the Repository pattern, the ViewModel never knows that SharedPreferences is involved.
+- **`LocalDataSource`** stores the three filters together as one JSON string under a single key, `explore_filters`.
+
+#### **How it works**
+
+**Restore on launch.** The saved filters are read **before** Explore's first frame and before the first recommendation request:
+
+```dart
+// app.dart — QuestViewModel is created with the filters the user left
+QuestViewModel(
+  ...,
+  initialFilters: context.read<QuestRepository>().getExploreFilters(),
+)
+```
+
+SharedPreferences loads all its values into memory when `LocalDataSource.init()` runs at startup, so this read is **synchronous**. The screen does not flash the defaults and then jump to the saved values, and the first recommendation request already uses the user's available time.
+
+**Save on change.** Each filter setter saves the full set right after the user changes it:
+
+```dart
+void setMinutes(int minutes) {
+  selectedMinutes = minutes;
+  _saveFilters();          // fire-and-forget: the UI never waits for the disk
+  registerInteraction();
+  notifyListeners();
+}
+```
+
+```mermaid
+flowchart TD
+    A[App starts] --> B[LocalDataSource.init loads SharedPreferences]
+    B --> C[QuestRepository.getExploreFilters]
+    C --> D{Saved filters?}
+    D -- no --> E[Defaults: 30 min, all, Todo]
+    D -- yes --> F[Saved minutes, scope, category]
+    E --> G[QuestViewModel starts with these filters]
+    F --> G
+    G --> H[Catalog loads]
+    H --> I{Saved category still in the catalog?}
+    I -- yes --> J[Explore shows the filtered list]
+    I -- no --> K[Reset category to Todo and save]
+    K --> J
+    J --> L[User changes a filter]
+    L --> M[Save the 3 filters as one JSON value]
+```
+
+**Validation of saved data.** A category saved yesterday can disappear from the catalog today. Keeping it would show an empty list with no selected chip to explain why. After the catalog loads, `_dropMissingCategory()` resets it to "Todo" and saves that. Two cases are skipped on purpose:
+
+- `sponsored`, which is a special filter and not a catalog category;
+- an **empty catalog** (offline with nothing cached), which says nothing about whether the category still exists.
+
+**Analytics stay honest.** Restoring the filters sets the fields directly. It does **not** emit `location_mode_selected` (BQ10) and does **not** count as a BQ4 interaction. Only real user changes produce events, so the analytics never record choices the user did not make in that session.
+
+#### **Lifecycle and scope**
+
+| Data | Storage | Scope | Cleared on sign-out? | Why |
+|---|---|---|---|---|
+| Explore filters (`explore_filters`) | SharedPreferences, JSON | Device | No | It describes how this phone gets used, like dark mode. It is not sensitive. |
+| Pending quest writes (`pending_writes`) | Hive, FIFO list | Account | Yes | Offline accepts and ratings of this account. Sending them as another user would be rejected by RLS. |
+| Last recommendation list (`saved_recommendations`) | Hive, `{batch_id, rows}` | Account | Yes | Recommendations are personal. Offline, "Start now" uses them, keeping the original `batch_id` for BQ4 without logging `recommendation_shown` again. |
+| Last weather per location (`weather_snapshots`) | Hive, map keyed by coordinates rounded to ~1 km | Account | Yes | Stale-if-error fallback for weather, used only if it is less than 6 h old (less than 3 h to count as rain in Explore). |
+
+There is **no TTL** on the filters: they change only when the user changes them. The weather snapshots carry their own `fetchedAt`, and the age limit is checked when they are read.
+
+#### **Why two storages**
+
+- **SharedPreferences for the filters:** three small flat values, read once and synchronously at launch. It is the lightest option for key-value settings. Storing them as **one JSON value** saves the set together and makes the model easy to extend.
+- **Hive for the offline data:** lists and maps of structured records that the repositories read and write as a whole. Most importantly, `LocalDataSource.clear()` wipes the Hive box on sign-out. Putting the filters there would erase them at every sign-out, and putting the account data in SharedPreferences would leak it to the next account.
+
+#### **What is deliberately NOT stored**
+
+| Data | Decision | Reason |
+|---|---|---|
+| "¿Cómo te sientes hoy?" (session social level, BQ5) | Session only | Mood changes from one moment to the next; yesterday's answer should not drive today's recommendations. |
+| Quests skipped with "Ahora no" | Session only | BQ5 excludes them only in the current session by design (`p_excluded_quest_ids`). |
+| Rating draft in the completed-quest view | Not stored | It is written in seconds. Once submitted, it goes to the server or to the pending-writes queue. |
+| Biometric unlock flag | Not mine (SharedPreferences) | Existing flag, cleared on sign-out so the next account does not inherit the lock. |
+
+#### **Trade-offs**
+
+- Another account signing in on the same phone sees the previous account's filters. This was accepted: the filters are not personal data, and keeping them matches how dark mode already behaves.
+- Filters are saved without awaiting the disk write. If the app is killed in the same instant the user changes a filter, that last change can be lost. The cost is one filter tap, in exchange for a UI that never waits for storage.
+
+#### **Implementation**
+
+`lib/models/explore_filters.dart`, `lib/data/local/local_data_source.dart` (`getExploreFilters`, `saveExploreFilters`, `getPendingWrites`, `getSavedRecommendations`, `getWeatherSnapshot`, `clear`), `lib/repository/quest_repository.dart`, `lib/viewmodel/quests/quest_view_model.dart` (`_saveFilters`, `_dropMissingCategory`), `lib/app.dart`.
+
+**Tests** (`test/viewmodel/explore_filters_persistence_test.dart`):
+- first launch with nothing saved uses the defaults;
+- the three filters survive a restart and still filter the catalog;
+- going back to "Todo" is saved too;
+- signing out does not erase them;
+- a category that left the catalog goes back to "Todo", also after a restart;
+- an empty catalog does not discard the saved category;
+- "¿Cómo te sientes hoy?" stays session-only.
+
+#### **How to see it**
+
+1. In Explore, choose 60 min, "Donde sea" and a category.
+2. Close the app completely (remove it from recent apps) and open it again: Explore opens with the same three filters.
+3. Repeat step 2 in airplane mode: the filters are restored the same way, because they never depend on the network.
+4. Sign out and sign in: the filters are still there, but "¿Cómo te sientes hoy?" is back to its default.
+
 ## **Cache Strategy**
 ### **Caching Strategy: Network-First with Cache Fallback and Write-Through**
 
