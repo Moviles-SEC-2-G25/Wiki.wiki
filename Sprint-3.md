@@ -118,6 +118,55 @@ The Backend and Analytics repos already supported BQ5, so only the Flutter app c
 
 **Files changed:** `quest_view_model.dart`, `quest_repository.dart`, `explore_view.dart`, `edit_preferences_view.dart`, plus tests.
 
+### 3. Julián Contreras
+
+### BQ10 — Location-Independent Mode Usage
+
+**Type:** Type 3 — Feature Analysis
+
+**Question:** What proportion of sessions uses the location-independent filter instead of location-based Side-Quests, and how do time of day and weather conditions affect that proportion?
+
+**Rationale:** "Donde sea" (location-independent) and "Cerca" (location-based) are two ways of using the same catalogue. Knowing how often each one is chosen, and whether rain or the time of day changes that choice, tells the team whether to keep investing in location-independent quests, how many to add to the catalogue, and when to promote them. That is a decision about an existing feature, so it is Type 3.
+
+### How it works
+
+- The answer comes from the shared query `BQ10_LOCATION_INDEPENDENT_USAGE_SQL` in Sidequests-Analytics. It reads `public.analytics_events`, so it doesn't matter whether an event came from Kotlin or Flutter: both apps send the same contract.
+- The app emits one event each time the user picks a location filter in Explore:
+
+| User picks | Event | `location_mode` |
+|---|---|---|
+| Donde sea | `location_independent_mode_selected` | `anywhere` |
+| Cerca | `location_based_mode_selected` | `gps` |
+| Todas | `location_mode_selected` (not part of BQ10) | `all` |
+
+- Each BQ10 event carries this metadata:
+
+| Field | Values | Source |
+|---|---|---|
+| `time_of_day` | `morning` (6–12 h), `afternoon` (12–18 h), `evening` (18–22 h), `night` (22–6 h) | The phone's clock |
+| `weather_condition` | `clear`, `cloudy`, `rain`, `snow`, `storm`, `unknown` | The last context snapshot (Open-Meteo WMO code) |
+
+- How the query counts:
+  - Only the last 30 days, and only events with a session.
+  - Each **session** is counted once. A session is location-independent if it picked "Donde sea" at least once.
+  - The proportion is given overall, and broken down by time of day × weather.
+- The `bq10` job of the analytics pipeline runs the query and stores the result in `analytics.bq_results`, which the dashboard reads.
+
+### What was implemented (Flutter, branch `feature/bq10-flutter`)
+
+The query and the pipeline job already existed in Sidequests-Analytics, and the Kotlin app already sent these events. Flutter only sent a generic `location_mode_selected` event, which the query ignores, so Flutter sessions were invisible to BQ10. Only the Flutter app changed:
+
+- **Events:** `QuestViewModel.setLocationScope()` now emits `location_independent_mode_selected` or `location_based_mode_selected`, with the same names, columns and metadata keys as Kotlin. "Todas" keeps the old event.
+- **Same vocabulary as Kotlin:** the values were checked against the events Kotlin had already stored in Supabase. Different spellings would split the same situation into two groups.
+  - Weather uses the same WMO code table as Kotlin's `WeatherService`. A storm counts as `storm`, not `rain`.
+  - Time of day uses the same hour ranges.
+- **One definition of time of day:** the hour ranges moved to `lib/core/bq10_context.dart`, and `ContextManager` now uses them too. The app and the BQ can't drift apart.
+- **No extra GPS request:** the weather comes from the last context snapshot (`currentContext`), so tapping a chip doesn't trigger a new location or weather call. Without a snapshot, weather is `unknown`, which the query already handles.
+- **Offline:** if the event can't be sent, it goes to the analytics queue (ES1) with its original time and is sent on reconnection (ES2).
+- **Tests:** `test/core/bq10_context_test.dart` covers the hour boundaries and the weather mapping. `test/analytics/bq10_location_mode_test.dart` covers the event and metadata for each chip.
+
+**Files changed:** `analytics_event_type.dart`, `bq10_context.dart` (new), `context_manager.dart`, `quest_view_model.dart`, plus tests.
+
 ## **Eventual Connectivity Strategies**
 ### **1. Lucas Mejia**
 
