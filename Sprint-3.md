@@ -844,6 +844,66 @@ The light sensor theme, smart difficulty and smart available time are computed o
 
 ---
 
+### 3. Lex Betancourt — Photo Proofs and Onboarding Events
+
+### Strategy: Local-First Capture with a Persistent Outbox and Background Retry
+
+A valid photo is kept locally and associated with its owner, quest attempt and step before remote delivery. A photo-required step can continue with local evidence while its upload remains pending.
+
+Onboarding state and its analytics events are also saved locally. A WorkManager task delivers queued work when a network connection and the corresponding authenticated account are available. Failed operations remain pending and are retried with exponential backoff.
+
+### Functionalities covered
+
+- Camera photo proof and local step evidence
+- Recovery of pending photo uploads after reopening the app
+- Automatic upload after connectivity returns
+- Manual Retry upload
+- Durable onboarding state and delayed delivery of BQ3 events
+
+### Connectivity scenarios
+
+| ID | Event | System response | Antipattern avoided | Recovery | Storage |
+|---|---|---|---|---|---|
+| EC-L1 | A photo is captured without internet | Keeps valid local evidence, shows a pending upload and permits step completion | Requiring a successful remote upload to use an existing local capture | Persistent outbox and deferred upload | Private JPEG and JSON metadata |
+| EC-L2 | The app reopens while the photo upload is pending | Restores the proof association, pending state and open photo-bearing attempt | Depending only on volatile memory | Restore the persisted snapshot | Private JPEG and JSON |
+| EC-L3 | Upload or proof registration fails | Preserves the photo and pending state; does not report successful upload | Losing evidence or reporting false success | Retry with the same proof identifier and Storage path | Local outbox and private remote object when present |
+| EC-L4 | Connectivity returns | WorkManager can resume queued work; the UI updates after upload and registration are confirmed | Requiring a new capture or app restart | Network-constrained work with exponential backoff | Outbox, Supabase Storage and proof records |
+| EC-L5 | BQ3 events cannot be delivered | Retains events with their original timestamps and stable IDs | Losing analytics or treating delivery time as interaction time | Deferred delivery and Analytics deduplication | Private JSON event queue |
+| EC-L6 | The user signs out or changes accounts | Retains the previous owner's queued work without displaying or uploading it under another account | Mixing private evidence between users | Resume delivery when the owning account is available again | Owner-scoped records in private storage |
+
+### Connectivity diagram
+
+```mermaid
+flowchart TD
+    A[Camera captures a valid JPEG] --> B[Persist local proof and outbox entry]
+    B --> C[Show local capture and pending upload]
+    C --> D[Allow completion of the photo-required step]
+    C --> E{Network available?}
+    E -->|No| F[Keep evidence on the device]
+    F --> E
+    E -->|Yes| G[WorkManager validates the owning account]
+    G --> H[Upload or verify the private object]
+    H --> I[Register or verify the proof record]
+    I --> J{Both operations confirmed?}
+    J -->|No| K[Keep pending and retry with backoff]
+    K --> E
+    J -->|Yes| L[Mark uploaded and update the UI]
+```
+
+### Validation and limitations
+
+On a physical Android phone, a photo was captured offline, recovered after closing and reopening the app, and uploaded automatically after connectivity returned without pressing Retry. An independent Supabase check confirmed one proof record and its private Storage object.
+
+Account separation, cancellation and retry edge cases also have automated coverage; they were not all repeated manually on the phone.
+
+The quest attempt must first be accepted online. Offline reopening requires a valid cached session. This contribution does not implement a general offline queue for every quest-lifecycle operation.
+
+WorkManager schedules execution according to Android's constraints; reconnection does not guarantee immediate execution. A force-stop can defer background work until the app is reopened.
+
+**Implementation:** `LexSyncWorker.kt`, `PhotoProofSyncEngine.kt`, `PhotoProofRepository.kt`, `LexLocalStore.kt`, `AppViewModel.kt` and `SidequestsApp.kt`.
+
+---
+
 ## Multi-threading/Concurrency Strategy
 
 ### 1. Sebastián Maldonado — Kotlin Coroutines for Network and Storage Operations
