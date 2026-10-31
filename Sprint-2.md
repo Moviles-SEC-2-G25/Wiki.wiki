@@ -318,5 +318,26 @@ The class diagram focuses on architecturally significant relationships rather th
   - Facade and Context Separation: "ContextManager" acts as the main entry point for obtaining contextual information. It coordinates "LocationProvider", "WeatherProvider" and "TimeProvider", keeping the recommendation flow independent from the details of each context source.
   - MVVM and Repository Separation: The context-aware functionality follows the existing application architecture, with the UI responsible for presentation, "AppViewModel" coordinating application state and repositories handling data access. The context functionality is exposed through "ContextManager" instead of being handled directly by the UI.
   - Context Provider Abstraction: The use of "LocationProvider", "WeatherProvider" and "TimeProvider" separates the individual context sources from the feature that consumes them. This supports the information-hiding tactic and allows the underlying implementations to change without modifying the recommendation flow.
+
+### **Carlos Poveda (Sprint 2 catch-up, delivered in Sprint 3)**
+
+Carlos joined the Kotlin subgroup after Sprint 2. As required for Sprint 3, he implemented one feature of each Sprint 2 type, each with its eventual-connectivity behaviour. Issues #25–#30, pull request [#54](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/54).
+
+* **Functionality:**
+
+  * **A — Sensor Feature: Ambient Light Sensor:** `AmbientLightMonitor` reads `Sensor.TYPE_LIGHT` and switches the theme automatically (Profile → *Auto (light sensor)*). Hysteresis (dark below 15 lux, light above 40 lux) plus a 2-second hold avoid flicker; because light sensors only report changes, a pending change is re-evaluated after the hold time. The listener is registered only while the Activity is started. Works offline.
+
+  * **B — Business Question: BQ13 — Adaptive Quest Optimization (Type 5, includes the Type 2 user-facing part):** `SmartDifficultyAdvisor` suggests an easier level after 2 abandons in a row at the preferred level (or easier) because of *Ran out of time* / *Too difficult for today*, and a harder level after 3 completions in a row at the preferred level (or harder). Abandons for weather, distance, cost or closed places are ignored. Explorer shows a *Smart difficulty* card (*Switch* / *Keep*), Profile a live counter, and `smart_difficulty_suggested/accepted/dismissed` events (metadata `bq = BQ13`) measure acceptance and completion with and without adaptation. Computed on the device, works offline.
+
+  * **C — Context-Aware Feature: Connectivity and Battery:** `DeviceStatusMonitor` observes validated internet (`ConnectivityManager.NetworkCallback`) and battery (`ACTION_BATTERY_CHANGED`). Offline → *You're offline* banner with Retry on every screen; when the connection returns, catalogue, Smart Picks, context and address are refreshed automatically. Battery ≤ 20 % and not charging → *Battery saver*: GPS + weather are reused for up to 15 minutes unless the user forces a refresh.
+
+  * **D — Smart Feature: Smart Available Time:** `SmartTimeAdvisor` learns which *I have…* option the user picks in each part of the day and preselects it when Explorer opens (*⚡ Smart pick: you usually have 45 min in the evening*). Needs at least 2 choices in that part of the day; applied once per part of the day per session so it never overrides a choice the user just made. Works offline.
+
+  * **E — Authentication: Change Password:** Profile shows the signed-in email and a *Change password* dialog (Supabase `auth.updateUser`) with masked fields, minimum length and confirmation. Offline, the dialog explains that internet is required and does not send the request (a credential is never queued for later).
+
+  * **F — External Service: OpenStreetMap Nominatim:** `NominatimAddressProvider` turns the GPS coordinates into a readable address (*📍 Near: street, neighbourhood*) in Explorer and Profile. It follows the Nominatim usage policy (identifying User-Agent, at most 1 request per second with a `Mutex`) and keeps an LRU cache of 32 addresses keyed by coordinates rounded to ~100 m. Offline, the last known address is kept and the lookup is retried on reconnection.
+
+* **Tests:** `SmartDifficultyAdvisorTest`, `SmartTimeAdvisorTest`, `SmartDifficultyFlowTest`; every feature validated on a Samsung Galaxy S21 FE.
+
 ## Ethics video
 https://drive.google.com/file/d/1O8Jd-bydSFchPu0H_FQzYlBHGl3X030I/view?usp=sharing
