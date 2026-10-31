@@ -1,4 +1,6 @@
-# **Sprint 3 Feature List**
+#
+
+ **Sprint 3 Feature List**
 
 All the features delivered in Sprint 3, including the Sprint 2 features that remain in the app. The detailed design of each Sprint 3 item (BQs, eventual connectivity, local storage, multi-threading and caching) is in each member's section below.
 
@@ -730,19 +732,7 @@ The light sensor theme, smart difficulty and smart available time are computed o
 
 ### Connectivity diagram (BQ1 telemetry)
 
-```mermaid
-flowchart TD
-    A[Resume or module failure] --> B[Save event in SQLite queue]
-    B --> C[Schedule WorkManager upload<br/>constraint: network connected]
-    C --> D{Network available?}
-    D -->|No| E[Event stays queued<br/>also survives restart and crash]
-    E --> D
-    D -->|Yes| F[Upload batch to analytics_events]
-    F --> G{Upload OK?}
-    G -->|Yes| H[Delete uploaded rows]
-    G -->|No| I[Retry with exponential backoff]
-    I --> D
-```
+![BQ1 telemetry: SQLite queue and WorkManager upload](https://github.com/user-attachments/assets/df3931c3-47ed-42a1-b810-85b01bee5aa7)
 
 **Implementation:** `Bq1Telemetry.kt`, `TelemetryStore.kt`, `TelemetryUploadWorker.kt`, `CachedRecommendationRepository.kt`, `DeviceStatusMonitor.kt`, `ReverseGeocodingService.kt`, `UserSettingsStore.kt`.
 
