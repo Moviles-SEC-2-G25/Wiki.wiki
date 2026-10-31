@@ -651,6 +651,25 @@ Events:
 - The SQL was executed on PostgreSQL 16 with synthetic events: two failures in the same resume count once, an offline failure is excluded from the rate, a failure outside a long resume is ignored and events older than 30 days are ignored.
 - On a Samsung Galaxy S21 FE: the simulated resume is uploaded; in airplane mode failures stay queued (pending counter > 0) and are uploaded when the network returns (counter back to 0); a simulated crash is uploaded on the next start.
 
+### Results
+
+The BQ1 query was executed on the shared Supabase database (October 30, 2026). All events come from the validation sessions on a Samsung Galaxy S21 FE, so they are **test data**: the `ui` crashes and `geocoding` failures were triggered with the debug-only card, while the `catalog` and `recommendations` failures are real errors recorded by the app.
+
+**App version 0.2.0** (4 resumes after >10 min with a Nearby quest):
+
+| Rank | Module | Failures after resume | Fatal | Online | Offline (excluded) | Resumes with a real failure | Failure rate |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | ui | 2 | 2 | 1 | 1 | 1 | 25.00% |
+| 2 | geocoding | 8 | 0 | 2 | 6 | 1 | 25.00% |
+
+In total the app recorded 25 resume events and 63 module failures (all versions, including a first build without the `online` and `app_version` fields).
+
+**What the data already shows:**
+
+- The `online` flag works as intended: 6 of the 8 geocoding failures happened without internet and were excluded from the rate, so they do not look like bugs.
+- The telemetry also captured **real** failures: `recommendations` (16 `HttpRequestException` after long resumes, recorded while testing in airplane mode with the first build) and one `catalog` failure **with internet**: `permission denied for table quests (42501)`, a backend permission issue that the team can now investigate.
+- With real users, the same query ranks the modules by failure rate per app version; the result is stored as `BQ1` in `analytics.bq_results` by `--job bq1`.
+
 **Pull requests:** Kotlin [#55](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/55) · Analytics [#11](https://github.com/Moviles-SEC-2-G25/Sidequests-Analytics/pull/11) (BQ1 query, closes Analytics #9).
 
 ---
