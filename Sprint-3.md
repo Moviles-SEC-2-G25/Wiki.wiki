@@ -953,6 +953,152 @@ Verification photos are taken at the mission's location, often with poor coverag
 ---
 
 ## **Multi-threading/Concurrency Strategy**
+### Multi-threading Strategy: Concurrent I/O on the Event Loop + CPU Work on a Background Isolate
+
+**Implemented by:** Julián Contreras
+
+#### Overview
+
+Dart runs each isolate on a single thread with an event loop. That gives two different kinds of work two different answers:
+
+- **I/O-bound work** (Supabase requests, GPS, connectivity, weather) doesn't need another thread. While a request is waiting, the event loop keeps the UI running. What it needs is **concurrency**: independent requests should be started together, not one after the other.
+- **CPU-bound work** blocks the event loop while it runs, so the UI can't paint a frame. It needs **real multi-threading**: a separate isolate, which is a thread with its own memory.
+
+The strategy applies each technique only where it pays off:
+
+| Technique | Kind | Where |
+|---|---|---|
+| `Future.wait` | Concurrency (I/O) | `QuestViewModel.load()` |
+| Parallel connectivity check + single-flight | Concurrency (I/O) | `ContextManager.snapshot()` |
+| Time limit on the GPS fix | Safety for the shared reading | `LocationService.getCurrentPosition()` |
+| `compute()` (background isolate) | Multi-threading (CPU) | `StatsViewModel.load()` |
+
+#### Where it lives in the architecture
+View → ViewModel ──(Future.wait: two repository reads at once)──→ Repository
+│
+└─(compute)──→ background isolate: summarizeStats (pure function)
+
+AnalyticsTracker / QuestViewModel → ContextManager.snapshot()
+├─ connectivity (in parallel)
+└─ battery → GPS → weather (in order)
+
+
+Views never deal with threads. Concurrency stays in the ViewModels and in `ContextManager`, so MVVM is unchanged.
+
+#### How it works
+
+**1. Catalog and attempts loaded at the same time (`QuestViewModel.load()`)**
+
+Explore needs the quest catalog and the user's attempts. The two requests don't depend on each other, but they used to run one after the other, so the screen waited for the sum of both.
+
+```dart
+await Future.wait([
+  _questRepository.getCatalog().then((quests) {
+    catalog = quests;
+    _dropMissingCategory();
+  }),
+  _questRepository.getUserQuests(_userId).then((attempts) {
+    userQuests = attempts;
+  }),
+]);
+```
+
+- Explore now waits for the **slower** request, not for both.
+- Each result is stored as soon as it arrives, so if one request fails the other's data is not lost. The first error is rethrown once both have finished, so the existing `AppException` handling didn't change.
+- Both reads keep the cache fallback, so this works offline too.
+
+**2. One shared device reading (`ContextManager.snapshot()`)**
+
+Each context snapshot reads the battery, the GPS, the weather and the connectivity. Two improvements:
+
+```mermaid
+flowchart LR
+    S[snapshot] --> R{Reading in flight?}
+    R -- yes --> J[Join it]
+    R -- no --> N[Start a new reading]
+    N --> C[Connectivity]
+    N --> B[Battery] --> G[GPS] --> W[Weather]
+    C --> D[Device reading]
+    W --> D
+    J --> D
+    D --> A[AppContext per caller]
+```
+
+- **Connectivity in parallel.** It depends on nothing else, so it runs alongside the battery → GPS → weather chain. That chain stays in order on purpose: the battery level decides the GPS accuracy, and the weather needs the position.
+- **Single-flight.** When a recommendation list loads, the app takes one snapshot and then tracks one `recommendation_shown` event per quest, all at the same moment. Each event used to ask the GPS for its own fix. Now every caller that arrives while a reading is in progress **joins that reading**:
+
+```dart
+final reading = await (_readingInFlight ??= _readDevice().whenComplete(
+  () => _readingInFlight = null,
+));
+```
+
+- This is **not a cache**. Once the reading finishes, the next call reads the device again. Each caller still gets its own `AppContext`, because values like `availableMinutes` differ per caller.
+
+**3. Time limit on the GPS fix (`LocationService`)**
+
+Since many callers now share one reading, a GPS that never answers would block all of them. The fix has a **10-second limit** (`fixTimeLimit`). Past it, the position is `null` and features degrade the same way they already did without a location. The permission dialog is not limited, because that wait is up to the user.
+
+**4. "Mis estadísticas" computed on a background isolate (`StatsViewModel`)**
+
+The Stats screen aggregates the user's whole history: attempts, completed quests, completion rate and level per category (sorted), and total steps walked. That is CPU work, and the history only grows.
+
+```mermaid
+flowchart TD
+    A[StatsViewModel.load] --> B[I/O on the main isolate: catalog + attempts + step totals]
+    B --> C[compute: copy StatsInput to a background isolate]
+    C --> D[summarizeStats runs there]
+    D --> E[StatsSummary copied back]
+    E --> F[notifyListeners: the view paints]
+```
+
+```dart
+Future<StatsSummary> _summarizeInBackground(StatsInput input) =>
+    compute(summarizeStats, input);
+```
+
+- `summarizeStats` is a **pure top-level function**. It can't be a ViewModel method, because the ViewModel holds a repository, and a repository can't be sent to another isolate.
+- `StatsInput` holds **plain data only** (quests, attempts, step totals), already read on the main isolate, because Hive and the repositories aren't available inside the background isolate.
+- The runner is injected into `StatsViewModel`. Production uses `compute`. Widget tests run `summarizeStats` inline, because a real isolate never finishes inside `testWidgets`' fake clock.
+- The I/O before it is also concurrent: the catalog request starts before the attempts are awaited.
+
+#### Where the strategy is applied, and why
+
+| Place | Technique | Why here |
+|---|---|---|
+| `QuestViewModel.load()` | `Future.wait` | It runs at app start and on every reconnection (ES2). Two independent requests made in sequence were pure waiting time. |
+| `ContextManager.snapshot()` | Parallel connectivity + single-flight | Every recommendation list fired several GPS requests at once. One reading is faster, and it uses less battery. |
+| `LocationService.getCurrentPosition()` | 10 s time limit | A shared reading must never hang every caller. |
+| `StatsViewModel.load()` | `compute()` isolate | The only real CPU work in the app that grows with the user's history. It never competes with the frame that opens the screen. |
+
+#### Where it was NOT applied, and why
+
+| Work | Decision | Reason |
+|---|---|---|
+| Network requests (Supabase, Open-Meteo, Nominatim) | No isolate | They are I/O. Dart doesn't block while waiting, so another thread would only add the cost of copying data. |
+| Battery → GPS → weather chain | Kept sequential | Each step needs the previous one. |
+| Decoding Supabase responses | No isolate | The payloads are small (tens of rows). Copying them to an isolate and back would cost more than decoding them. |
+| Photo compression | Not needed | `image_picker` resizes and compresses natively, outside Dart. |
+| Sensors (pedometer, compass, shake) | Not needed | They arrive as platform streams, and the work per event is tiny. |
+| Hive reads | Not needed | Hive keeps the open box in memory, so reads are fast. |
+| Work while the app is closed | Not used | Pending writes, photos and analytics are sent at app start and on reconnection (ES2), so no background scheduler is needed. |
+
+#### Trade-offs
+
+- **Spawning an isolate has a cost of a few milliseconds.** With a short history, the gain is small. It is justified because the history only grows, and the work is kept off the UI thread from the start.
+- **Data is copied** into and out of the isolate. This is why `StatsInput` contains only what `summarizeStats` needs.
+- **`Future.wait` only helps when requests are independent.** It was not applied to code where one result feeds the next.
+
+#### Tests
+
+`test/viewmodel/quest_view_model_load_test.dart` (both requests start together; one failing doesn't lose the other), `test/context_manager_test.dart` (single-flight and parallel connectivity), `test/location_service_test.dart` (GPS time limit) and `test/viewmodel/stats_view_model_test.dart` (the isolate gives the same result as running inline).
+
+#### How to see it
+
+1. Run the app in profile mode on a real device and open Flutter DevTools.
+2. Open "Mis estadísticas": the **Performance** view shows the `summarizeStats` work on a separate isolate, not on the UI thread.
+3. Open Explore while watching the **Network** view: the catalog and attempts requests start at the same time.
+
 ## **Local Storage Strategy**
 ### **1. Alejandro Pardo — Device-level Explore filters + account-bound offline data**
 
