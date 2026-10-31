@@ -25,6 +25,7 @@ All the features delivered in Sprint 3, including the Sprint 2 features that rem
 | Alejandro Pardo | Biometric unlock | Authentication | 2 |
 | Alejandro Pardo | Weather at the quest location (Open-Meteo) | External service | 2 |
 | Alejandro Pardo | BQ8 recommendation diversity | Type 3 BQ | 2 |
+| Alejandro Pardo | Eventual connectivity strategies ES6–ES11 | Eventual connectivity | 3 |
 | Alejandro Pardo | Local storage strategy | Local storage | 3 |
 | Julián Contreras | Mission pedometer | Sensor | 2 |
 | Julián Contreras | "¿Cómo te sientes hoy?" (answers BQ5) | Type 2 BQ | 2 |
@@ -370,6 +371,330 @@ Bearing and distance are computed on the device. Offline, the compass behaves ex
 - the session could expire before a delayed change runs.
 
 Offline, the request fails. The dialog shows the error and stays open with both fields filled, so the user can try again once online. Nothing is changed or stored.
+
+### **2. Alejandro Pardo**
+
+| Feature | Needs the network? | Scenario | Strategy |
+|---|---|---|---|
+| a) Shake for a surprise quest | No to pick and open; yes to accept | ES6 | Cache only: prefer missions whose steps are saved on the phone |
+| b) Instant Plan – "Start now" (BQ4) | Yes, for recommendations and to accept | ES7 | Cache-then-network for recommendations + queue & sync for the acceptance |
+| c) Context-aware Explore (rain / night) | Partly: weather yes, time of day no | ES8 | Network falling back to the last known weather (max. 3 h) |
+| d) You Might Like + rating | No to recommend; yes to save the rating | ES9 | Local-first recommendation + queue & sync for the rating |
+| e) Biometric unlock | No | ES10 | Local-only, with a safe way out while offline |
+| f) Weather at the quest location (Open-Meteo) | Yes, for the first reading | ES11 | Network falling back to a persisted reading (max. 6 h) |
+
+All the network calls in these strategies go through `NetworkGuard` (`lib/data/remote/network_guard.dart`):
+- **When the phone reports no network,** the call is skipped and the app goes straight to the phone's data.
+- **Otherwise,** each request has a 5 s timeout.
+
+Without it, the Supabase client retries reads and tries to refresh the session first. Offline, a screen could then wait almost a minute before falling back to saved data.
+
+### Scenarios
+
+| ID | Scenario |
+|---|---|
+| ES6 | The user shakes the phone in Explore without a connection |
+| ES7 | The user wants to start a recommended mission with "Empezar ya" while offline |
+| ES8 | Explore opens without a connection while it is raining or at night |
+| ES9 | The user finishes a mission and rates it while offline |
+| ES10 | The user opens the app without a connection and biometric unlock is on |
+| ES11 | The user opens a mission's detail without a connection |
+
+---
+
+### ES6 — Shake for a surprise quest offline (feature a)
+
+#### Why it was necessary
+
+The shake picks a random mission from Explore's list and opens its detail. Offline, the list comes from the saved catalog (Cache Strategy), but the chosen mission's steps might never have been downloaded. The user would open a mission they could not follow. With no saved catalog at all, shaking did nothing and gave no explanation.
+
+#### Strategy: cache only, preferring missions that can be followed offline
+
+- When the phone is offline (or the catalog came from the phone), the candidates are the missions in Explore's current filters that **have their steps saved on the phone**.
+- If none has saved steps, any mission from the saved catalog can still be picked; its detail shows the existing "no saved data" message.
+- If no catalog was ever saved, a message explains why nothing happens.
+- The `shake_surprise` event is tracked as usual; the analytics queue (ES1) sends it later.
+
+#### How the app behaves
+
+| Situation | Before | Now |
+|---|---|---|
+| Offline, saved catalog and steps | Random mission, maybe with no steps | Random mission among those with saved steps |
+| Offline, catalog saved but no steps | Random mission | Random mission; its detail explains that there is no saved data |
+| Offline, nothing ever saved | Nothing happened | *"Sin conexión y sin misiones guardadas: conéctate una vez para usar la misión sorpresa"* |
+| Online | Random mission from the filtered list | Same (unchanged) |
+| Device with no accelerometer | Uncaught error | The feature turns itself off silently |
+
+#### After reconnection
+
+Nothing to sync: the next shake picks from the refreshed catalog.
+
+#### Trade-offs
+
+- Offline, the random choice is narrower: only missions the user (or a recommendation prefetch, ES7) already loaded.
+- The mission can be **opened** offline but not **accepted** from its detail: that action stays as described in ES5. "Empezar ya" (ES7) is the offline way to start a mission.
+
+#### Implementation
+
+`lib/viewmodel/quests/quest_view_model.dart` (`shakeCandidates`, `shakeHasNoSavedCatalog`), `lib/view/home_shell.dart` (`_onShake`), `lib/data/services/shake_detector.dart` (disables itself on sensor errors), `lib/repository/quest_repository.dart` (`hasCachedSteps`, `catalogFromCache`).
+
+The detector only listens while Explore is the visible tab, no other screen is on top and the app is in the foreground. When the sensor is not needed, the subscription is cancelled.
+
+#### How to see it
+
+1. Online, open two or three missions so their steps are saved.
+2. Turn on airplane mode and shake in Explore: one of those missions opens.
+3. On a fresh install with no data ever loaded, shake offline: the message appears.
+
+### ES7 — "Empezar ya" offline (feature b, BQ4)
+
+#### Why it was necessary
+
+"Empezar ya" exists to start a mission with the fewest steps (BQ4). It had two offline problems:
+
+- **No button.** Recommendations come from the `recommend_quests` RPC, so offline Explore had no recommendation cards and the button never appeared.
+- **No start.** If the connection dropped right as the user tapped it, the acceptance failed (ES5). That happens exactly when someone is outside, ready to go.
+
+#### Strategy
+
+**1. Cache-then-network for the recommendations**
+
+- Every non-empty list from the RPC is saved on the phone (Hive) together with its `batch_id`. An empty answer, such as a very narrow filter, never replaces a usable saved list.
+- When the list arrives, the steps of its missions are **prefetched**, so they can be followed offline.
+- Offline, Explore shows the saved list with the label **"Recomendaciones guardadas"**. Missions the user has since skipped, started or completed are filtered out.
+- A saved list does **not** log `recommendation_shown` again: it was logged when it was shown online, and logging it again would inflate BQ8. BQ4 keeps the list's original `batch_id`.
+
+**2. Queue & sync for the acceptance**
+
+- The attempt's id (UUID) is generated on the phone, so the same row can be sent more than once without creating duplicates.
+- If the acceptance fails for lack of connection **and the mission's steps are saved**:
+  - the attempt is saved locally as `accepted`, with `accepted_at` set to the moment of the tap;
+  - it is added to a persistent queue of pending writes;
+  - the mission opens normally.
+- If the steps are not saved, it fails like ES5: there would be nothing to follow.
+- Tapping again on a mission that is already active writes nothing and just opens it.
+- The BQ4 event (`start_path`, `seconds_to_start`, `interactions_to_start`) is tracked at the moment of the start; the analytics queue (ES1) keeps that time.
+
+#### How the app behaves
+
+| Situation | Before | Now |
+|---|---|---|
+| Explore offline | No recommendation cards | Saved list with "Recomendaciones guardadas" |
+| "Empezar ya" offline, steps saved | Error, mission not started | Mission starts; *"Misión iniciada sin conexión: se sincronizará al reconectar"* |
+| "Empezar ya" offline, steps not saved | Error | Same offline error as ES5 (nothing to follow) |
+| Tapping the same card again | — | Opens the active mission; nothing new is written |
+| Online | Normal start | Same (unchanged) |
+
+#### After reconnection
+
+The queue is sent **in order** (oldest first) when the app starts online and when ES2 detects that the connection came back. Before the user's missions are reloaded, any pending writes are sent first.
+
+| Server response | What happens |
+|---|---|
+| Accepted | The entry leaves the queue |
+| No answer, session expired or server down | Sending stops; the rest waits for the next sync |
+| Rejected (for example, RLS) | The local mission is removed, along with any rating queued for it, and the queue moves on |
+
+The acceptance is sent as **insert-if-absent**: if the first attempt did reach the server and only the answer was lost, no second attempt is created. Only one sync runs at a time.
+
+#### Trade-offs
+
+- `accepted_at` uses the phone's clock.
+- If the server rejects a queued acceptance, the mission disappears from the phone without a dedicated message.
+- The saved recommendations may not fit the current context (time, weather). They are a fallback, replaced by a fresh list as soon as the connection returns.
+- The queue is deleted at sign-out, so pending writes of one account never go out under another.
+
+#### Implementation
+
+`lib/repository/quest_repository.dart` (`getRecommendations`, `_savedRecommendations`, `_prefetchSteps`, `acceptQuestOrQueue`, `syncPendingWrites`), `lib/models/pending_write.dart`, `lib/data/local/local_data_source.dart` (`saved_recommendations`, `pending_writes`), `lib/viewmodel/quests/quest_view_model.dart` (`startInstantPlan`), `lib/view/quests/explore_view.dart`, `lib/view/home_shell.dart`.
+
+No backend change: `user_quests.id` accepts a client-generated UUID, and the lifecycle trigger does not touch `accepted_at`.
+
+#### How to see it
+
+1. Online, open Explore and wait a few seconds so the recommendations and their steps are saved.
+2. Turn on airplane mode and reopen the app: the cards show "Recomendaciones guardadas".
+3. Tap "Empezar ya": the mission starts and the snackbar appears.
+4. Turn the connection back on: after the green banner, the attempt appears in `user_quests` with the `accepted_at` of the tap.
+
+### ES8 — Context-aware Explore offline (feature c)
+
+#### Why it was necessary
+
+Explore moves "anywhere" missions to the top when it is raining or at night. Rain comes from the weather service, so offline the weather was unknown. The app treated it as "no rain", and the adaptation disappeared exactly when the user could not check the weather themselves.
+
+#### Strategy: network falling back to the last known weather
+
+- **Night** uses the phone's clock, so it works offline and without GPS.
+- For **rain**, the weather service returns the last reading saved on the phone when the request fails (ES11).
+- For Explore, a saved reading counts as rain only if it is **less than 3 h old**. Older readings count as "no rain", because rain does not last that long reliably.
+- When the adaptation is based on a saved reading, the banner says so: *"Según el último clima conocido (hace X min): te mostramos primero misiones bajo techo."*
+
+#### How the app behaves
+
+| Situation | Before | Now |
+|---|---|---|
+| Offline, at night | Adapted | Adapted (unchanged): *"Es de noche…"* |
+| Offline, rain saved < 3 h ago | No adaptation | Reordered, with the "último clima conocido" banner |
+| Offline, rain saved 3–6 h ago | No adaptation | No adaptation (too old to count) |
+| Offline, no saved reading | No adaptation | No adaptation |
+| Online and raining | *"Está lloviendo…"* | Same (unchanged) |
+
+The adaptation reorders the list; it never hides missions.
+
+#### After reconnection
+
+ES2's refresh brings a new context, and a real reading replaces the saved one. If Explore was showing a saved recommendation list, it is replaced by a fresh one.
+
+#### Trade-offs
+
+- Up to 3 h, Explore may adapt to rain that has already stopped. The banner says how old the data is, so the user can judge.
+- `weather_code` in analytics events keeps the saved value (up to 6 h old) without flagging it as old.
+
+#### Implementation
+
+`lib/data/context/context_manager.dart` (`rainFallbackMaxAge`), `lib/models/app_context.dart` (`weatherIsStale`, `weatherAge`), `lib/viewmodel/quests/quest_view_model.dart` (`isAdaptingToContext`), `lib/view/quests/explore_view.dart` (`_ContextAdaptationBanner`).
+
+#### How to see it
+
+1. In the emulator, set a location where it is raining and open Explore online: *"Está lloviendo…"*.
+2. Turn on airplane mode and pull to refresh: the banner changes to *"Según el último clima conocido (hace X min)…"* and the order stays the same.
+3. Set the phone clock to 23:00 offline: the night banner appears.
+
+### ES9 — Rating a mission offline (feature d)
+
+#### Why it was necessary
+
+"Te podría gustar" is computed on the phone from the saved catalog and the user's missions, so it already worked offline. Saving the rating, though, is a server write. Offline it failed (ES5), and the rating the user had just given was lost: the exact feedback this feature uses to adapt.
+
+#### Strategy: local-first recommendation + queue & sync for the rating
+
+- The recommendations keep being computed locally, so they never need the network. A low rating (2 or less) still steers them away from the same category.
+- If the attempt already reached the server, the app tries to save the rating online first.
+- If that fails for lack of connection, or if the attempt's own acceptance is still queued (ES7):
+  - the rating and tags are saved on the cached attempt;
+  - the rating is added to the same pending-writes queue, **behind** the acceptance, so the server always receives the attempt before its rating.
+- The rating is applied to the cached row, not to the copy the screen holds. That copy is from before completion, and caching it would bring the finished mission back as active.
+
+#### How the app behaves
+
+| Situation | Before | Now |
+|---|---|---|
+| Rate offline | Error; rating lost | *"Calificación guardada en el teléfono: se enviará al reconectar"*; the screen does not stay loading |
+| "Te podría gustar" offline | Worked | Works (unchanged) |
+| Mission started offline (ES7) and rated before syncing | — | Rating queued after the acceptance |
+| The rating can't be saved even on the phone | — | Offline message with "Reintentar" (nothing is lost silently) |
+
+#### After reconnection
+
+Sent with ES7's queue, in order. If the server rejects a rating, it leaves the queue, and the next online read replaces the cached rating with the server's.
+
+#### Trade-offs
+
+- If the acceptance it depends on is rejected, the rating is discarded with it: there is no attempt to rate.
+- While offline, the "Te podría gustar" list is computed from the saved catalog, which may not include missions added since the last sync.
+
+#### Implementation
+
+`lib/core/similar_quest_recommender.dart`, `lib/repository/quest_repository.dart` (`rateQuestOrQueue`, `_queueRating`), `lib/viewmodel/quests/quest_view_model.dart` (`submitRating`), `lib/view/quests/quest_completed_view.dart`.
+
+#### How to see it
+
+1. Complete a mission online, turn on airplane mode in the rating screen, and save a rating: the snackbar appears and the screen closes normally.
+2. Turn the connection back on: `user_quests.rating` and `feedback_tags` are filled.
+
+### ES10 — Biometric unlock offline (feature e)
+
+#### Why it was necessary
+
+The lock itself works on the phone: the fingerprint check, the setting and the decision to show the lock screen are all local. Two edge cases were not safe offline:
+
+- **"Usar contraseña" signs the user out.** Offline, there is no way to sign back in, so the user ended up stuck at the login screen.
+- **A sign-out not started by the user** (for example, an invalid session) has to wipe the local data, but **a failed session refresh while offline** must not be treated as a sign-out.
+
+#### Strategy: local-only, with a safe way out while offline
+
+- No network call is involved in locking or unlocking. The switch in Profile can be turned on and off offline.
+- A saved session is restored offline. The session client keeps it and refreshes it once back online, so the user is not sent to the login screen.
+- Offline, "Usar contraseña" first asks: *"Sin conexión no podrás iniciar sesión con tu contraseña hasta reconectar. ¿Salir de todos modos?"* Online, it behaves as before.
+- A forced sign-out clears the cache and pending queues only when the phone is online. Offline it is not a verdict on the account.
+
+#### How the app behaves
+
+| Situation | Before | Now |
+|---|---|---|
+| Open the app offline, unlock on | Lock screen, fingerprint works | Same (unchanged) |
+| "Usar contraseña" offline | Signed out immediately, stuck at login | Confirmation dialog first |
+| "Usar contraseña" online | Sign out → login | Same (unchanged) |
+| Session refresh fails offline | — | Session kept; nothing cleared |
+| Forced sign-out online | Local data kept | Cache, queues and the unlock flag are cleared |
+
+#### After reconnection
+
+Nothing to sync. The session client refreshes the session on its own.
+
+#### Trade-offs
+
+If the user confirms the dialog offline, they can't use the app until they are back online. The dialog makes this explicit instead of preventing it.
+
+#### Implementation
+
+`lib/data/services/biometric_service.dart`, `lib/viewmodel/auth/auth_view_model.dart` (`isOffline`, `_isForcedSignOut`, `_clearAfterForcedSignOut`), `lib/view/auth/biometric_lock_view.dart` (`_usePassword`), `lib/view/auth/auth_gate.dart`.
+
+#### How to see it
+
+1. Turn on biometric unlock in Profile and close the app completely.
+2. Turn on airplane mode and open the app: the lock screen appears and the fingerprint unlocks it.
+3. Close and reopen it, then tap "Usar contraseña": the confirmation dialog appears.
+
+### ES11 — Weather at the quest location offline (feature f)
+
+#### Why it was necessary
+
+The weather card used an in-memory cache only. After restarting the app offline, there was no reading, and the card simply disappeared without saying why. A reading from an hour ago is still useful to someone deciding whether to go out.
+
+#### Strategy: network falling back to a persisted reading
+
+Reading order inside `WeatherService` (the Adapter over Open-Meteo):
+
+1. **In-memory reading less than 15 min old.** Returned without any request (TTL).
+2. **Network,** with a 5 s timeout. A successful reading is also **saved on the phone (Hive)**, keyed by the coordinates rounded to about 1 km.
+3. **If the request fails:** the last in-memory reading, or the one saved on the phone, as long as it is **less than 6 h old**. Older readings are discarded.
+
+`fetch()` never throws, and a reading that comes from the fallback is marked as stale.
+
+#### How the app behaves
+
+| Situation | Before | Now |
+|---|---|---|
+| Offline, reading saved < 6 h ago (even after a restart) | Card hidden | Card shown with *"Último dato: hace X min · sin conexión"* |
+| Reading older than 3 h | — | Rain probability hidden: it was a forecast for the next 3 h |
+| Offline, no saved reading | Card hidden | *"Clima no disponible sin conexión"* |
+| Online | Fresh reading | Same (unchanged), also saved for later |
+
+#### After reconnection
+
+No background sync: the next time a mission's detail is opened, the network is tried first and the saved reading is replaced.
+
+#### Trade-offs
+
+- Weather changes quickly, so a saved reading is labelled with its age and expires at 6 h.
+- Readings are saved only for locations the user actually looked at; nothing is pre-fetched.
+- Saved readings are cleared at sign-out with the rest of the local data.
+
+#### Implementation
+
+`lib/data/services/weather_service.dart` (`fallbackMaxAge`, `_persist`), `lib/models/weather_snapshot.dart` (`isStale`, `asStale`), `lib/data/local/local_data_source.dart` (`weather_snapshots`), `lib/view/quests/quest_detail_view.dart` (`_WeatherCard`).
+
+#### How to see it
+
+1. Online, open a mission's detail: the weather card appears.
+2. Close the app completely, turn on airplane mode, open it and go to the same mission: *"Último dato: hace X min · sin conexión"*.
+3. Open a mission at a location never looked at: *"Clima no disponible sin conexión"*.
+
+#### Tests
+
+`test/shake_surprise_offline_test.dart`, `test/instant_plan_offline_test.dart`, `test/quest_rating_offline_test.dart`, `test/viewmodel/quest_view_model_context_test.dart`, `test/viewmodel/auth_biometric_offline_test.dart`, `test/weather_service_test.dart`, `test/view/weather_card_test.dart`.
 
 ---
 ## **Multi-threading/Concurrency Strategy**
