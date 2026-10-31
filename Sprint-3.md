@@ -25,6 +25,7 @@ All the features delivered in Sprint 3, including the Sprint 2 features that rem
 | Alejandro Pardo | Biometric unlock | Authentication | 2 |
 | Alejandro Pardo | Weather at the quest location (Open-Meteo) | External service | 2 |
 | Alejandro Pardo | BQ8 recommendation diversity | Type 3 BQ | 2 |
+| Alejandro Pardo | BQ6 abandonment reasons in Flutter (shared contract with Kotlin) + alternatives after abandoning | Type 2 BQ | 3 |
 | Alejandro Pardo | Eventual connectivity strategies ES6–ES11 | Eventual connectivity | 3 |
 | Alejandro Pardo | Local storage strategy | Local storage | 3 |
 | Julián Contreras | Mission pedometer | Sensor | 2 |
