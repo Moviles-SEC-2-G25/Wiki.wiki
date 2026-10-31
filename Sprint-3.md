@@ -674,7 +674,7 @@ In total the app recorded 25 resume events and 63 module failures (all versions,
 
 ---
 
-2. Lex Betancourt
+### 3. Lex Betancourt
 
 ### BQ3 — Onboarding Drop-off
 
@@ -752,7 +752,7 @@ These results describe an association and do not establish that completing setup
 
 ### BQ3 — Results Visualizations
 
-<img width="2560" height="1066" alt="image" src="https://github.com/user-attachments/assets/73975a6d-16eb-4195-88f6-35c1cfa1053e" />
+<img width="1560" height="700" alt="image" src="https://github.com/user-attachments/assets/73975a6d-16eb-4195-88f6-35c1cfa1053e" />
 
 
 The dashboard retrieves the stored BQ3 result and shows where setup stops and how first-recommendation acceptance differs between step completers and non-completers. The observation window and sample sizes are displayed with the result.
