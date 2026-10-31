@@ -118,6 +118,83 @@ The Backend and Analytics repos already supported BQ5, so only the Flutter app c
 
 **Files changed:** `quest_view_model.dart`, `quest_repository.dart`, `explore_view.dart`, `edit_preferences_view.dart`, plus tests.
 
+### **2. Alejandro Pardo**
+
+### **BQ6 — Quest Abandonment Reasons (cross-platform)**
+
+**Type:** Type 2 — Direct User Experience Improvement
+
+**Question:** What are the most frequent reasons users select when abandoning an active Side-Quest, and how do these reasons vary according to the quest's estimated duration, cost and distance?
+
+**Rationale:** Knowing *why* a quest is abandoned, and for which kind of quest, tells the team what to change so users finish more of them: shorter quests if time runs out, cheaper ones if cost is the problem, closer or "anywhere" ones if distance is. The same answer drives a feature the user sees right away: after abandoning, the app suggests alternatives that avoid the reason they just gave. Both improve the user's experience directly, so it is Type 2.
+
+BQ6 already existed in the Kotlin app (Lex). This Sprint 3 work brings it to Flutter and makes the shared query compare both apps correctly.
+
+### How it works
+
+- When the user leaves a quest with **"Empezar otra misión"**, they pick a reason. The attempt is saved as `abandoned` in `user_quests.abandon_reason`, and a `quest_abandoned` event is logged with the BQ6 evidence.
+- **Both apps use the same reason codes**, defined by Kotlin's `AbandonmentReason`:
+
+| Code | Meaning |
+|---|---|
+| `ran_out_of_time` | Ran out of time |
+| `too_far` | Too far away |
+| `too_expensive` | More expensive than expected |
+| `place_unavailable` | Place closed or unavailable |
+| `too_difficult` | Too difficult for today |
+| `weather_or_mood_changed` | Weather or mood changed |
+| `other` | Something else / no reason chosen |
+
+- The `quest_abandoned` event follows the shared contract (`docs/EVENT_SCHEMA.md` in Sidequests-Analytics):
+
+| Field | Content |
+|---|---|
+| `schema_version`, `platform` | Contract version; `flutter` (Kotlin is identified by `schema_version`) |
+| `reason`, `reason_code`, `reason_label` | The reason chosen |
+| `quest_duration_minutes`, `estimated_cost` | The quest's duration and cost |
+| `quest_distance_meters`, `quest_distance_band`, `quest_distance_label`, `quest_distance_source` | Distance to the quest and its band |
+| `current_step_index`, `completed_step_count`, `total_step_count`, `progress_percent` | How far the user got |
+| `had_photo_proof`, `uploaded_photo_proof_count` | Photo evidence before leaving |
+| `attempt_id` | The `user_quests` row of this attempt |
+
+- **Distance bands** use Kotlin's thresholds in both apps: `location_independent` ("anywhere" quests), `under_500_m`, `500_m_to_1_5_km`, `over_1_5_km`, and `unknown` when there is no location.
+- **The two apps measure distance differently**, and the query keeps them apart with `distance_source`:
+  - **Kotlin** uses the quest's catalogue distance (`catalogue`).
+  - **Flutter** uses the real GPS distance from the user to the quest at the moment of abandoning (`gps`).
+- In Sidequests-Analytics, the `bq6` job runs `BQ6_ABANDONMENT_BASE_SQL` and stores the result in `analytics.bq_results`. The result counts abandonments per reason × duration × cost × distance band × platform.
+
+### How the query counts
+
+| Step | Rule |
+|---|---|
+| Source | Attempts with `status = 'abandoned'` in `user_quests`, joined with `quests` for duration and cost |
+| Reason normalization | Old Flutter codes are mapped to Kotlin's: `place_closed` → `place_unavailable`, `too_hard` → `too_difficult`, `bad_weather` → `weather_or_mood_changed`, `lost_interest` and `not_specified` → `other`. A null reason stays as `Unspecified`, because it is unknown data, not a user who chose "other". |
+| Matching the event | By `attempt_id` first. Old events without it fall back to the closest event in time, but an event that names another attempt is never used. |
+| Distance | `quest_distance_band` when present. Older events, which only had `distance_meters`, go to separate `legacy_gps_*` buckets so they never mix with the new bands. |
+| Platform | `platform` from the event; if absent, `kotlin` when the event has `schema_version`, `flutter` for old Flutter events. |
+
+### What was implemented
+
+**Sidequests-Analytics (branch `feature/bq6-cross-platform`)**
+
+- Rewrote `BQ6_ABANDONMENT_BASE_SQL`: reason normalization, matching by `attempt_id`, distance bands with a legacy fallback, and new `platform` and `distance_source` columns.
+- Documented the BQ6 contract and the alternatives events in `docs/EVENT_SCHEMA.md`, and updated `BUSINESS_QUESTIONS.md` and `IMPLEMENTATION_STATUS.md`.
+- `docs/BQ6_ALTERNATIVES_VALIDATION.sql`: a copy of Kotlin's validation query with the user id as a parameter and a `platform` column. Kotlin's original is untouched.
+- **Tests:** `tests/test_bq6_postgres.py` **runs the real query** against a temporary PostgreSQL with events from both platforms. It checks that reasons and bands from Kotlin and Flutter are grouped together, and that the query catches deliberately broken versions of itself. Without PostgreSQL on the machine the test is skipped, but it is required in CI. 88 of 88 tests pass.
+
+**Flutter (branch `feature/bq6-flutter`)**
+
+- **Same reasons as Kotlin:** a new `AbandonmentReason` model with Kotlin's seven codes, with Spanish labels and emojis. A reason not chosen is saved as `other`.
+- **Full BQ6 evidence:** `quest_abandoned` now sends the whole shared contract instead of only `reason`, `step` and `completed_steps`, plus `available_minutes`, `social_level` and `location_mode`.
+- **Pause is not abandonment:** "Guardar y volver después" now only goes back, as in Kotlin. Before, every pause counted as an abandonment and inflated BQ6. Only "Empezar otra misión" abandons.
+- **An abandoned attempt is closed:** it no longer appears in "Continúa donde lo dejaste" or in the Misión tab, as in Kotlin.
+- **Alternatives after abandoning:** a port of Kotlin's `QuestAlternativeRecommender` to pure Dart. It suggests up to 3 quests that avoid the reason given (shorter if time ran out, cheaper if cost, "anywhere" or closer if distance, easier if difficulty), using the current time of day and weather. Each suggestion explains why it was chosen. Tapping one opens its detail and never accepts it automatically. `quest_alternative_shown` and `quest_alternative_selected` are logged with the same fields as Kotlin.
+- **Offline:** if the abandonment can't be sent, it is queued with its real `abandoned_at` in the pending-writes queue (ES7), behind any pending acceptance of the same attempt. The alternatives are computed from the saved catalog, so the screen works without a connection.
+- **Navigation:** after abandoning, the app returns to Explore with the bottom bar, instead of leaving a screen without navigation.
+- **Tests:** reason codes, event metadata, the alternatives recommender (one case per reason) and offline abandonment.
+
+**Files changed:** `abandonment_reason.dart` (new), `bq6_evidence.dart` (new), `quest_alternative_recommender.dart` (new), `quest_alternatives_view.dart` (new), `abandon_mission_view.dart`, `quest_view_model.dart`, `quest_repository.dart`, `pending_write.dart`, plus tests.
+
 ### 3. Julián Contreras
 
 ### BQ10 — Location-Independent Mode Usage
