@@ -194,7 +194,7 @@ BQ6 already existed in the Kotlin app (Lex). This Sprint 3 work brings it to Flu
 - **Navigation:** after abandoning, the app returns to Explore with the bottom bar, instead of leaving a screen without navigation.
 - **Tests:** reason codes, event metadata, the alternatives recommender (one case per reason) and offline abandonment.
 
-**Files changed:** `abandonment_reason.dart` (new), `bq6_evidence.dart` (new), `quest_alternative_recommender.dart` (new), `quest_alternatives_view.dart` (new), `abandon_mission_view.dart`, `quest_view_model.dart`, `quest_repository.dart`, `pending_write.dart`, plus tests.
+**Files changed:** new `abandonment_reason.dart`, `bq6_evidence.dart`, `quest_alternative_recommender.dart` and `quest_alternatives_view.dart`; modified `analytics_event_type.dart`, `analytics_tracker.dart`, `pending_write.dart`, `quest_repository.dart`, `quest_view_model.dart`, `home_shell.dart`, `abandon_mission_view.dart`, `mission_tab_view.dart` and `quest_detail_view.dart`. New tests: `test/analytics/bq6_abandonment_test.dart`, `test/core/quest_alternative_recommender_test.dart`, `test/repository/abandon_queue_test.dart`, `test/view/abandon_mission_flow_test.dart`. All 624 tests pass.
 
 ### 3. Julián Contreras
 
@@ -601,6 +601,7 @@ The detector only listens while Explore is the visible tab, no other screen is o
 - If the steps are not saved, it fails like ES5: there would be nothing to follow.
 - Tapping again on a mission that is already active writes nothing and just opens it.
 - The BQ4 event (`start_path`, `seconds_to_start`, `interactions_to_start`) is tracked at the moment of the start; the analytics queue (ES1) keeps that time.
+- Since BQ6 (Sprint 3), the same queue also holds **abandonments** (`abandon_quest`), with the real `abandoned_at`, behind any pending acceptance of the same attempt. See BQ6.
 
 #### How the app behaves
 
