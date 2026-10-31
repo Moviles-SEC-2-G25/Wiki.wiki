@@ -1133,3 +1133,233 @@ The cache is lost when the process ends; the first request after a restart alway
 
 **Implementation:** `CachedRecommendationRepository.kt` (tests: `CachedRecommendationRepositoryTest`). Also: the Nominatim client keeps an LRU cache of 32 addresses keyed by coordinates rounded to ~100 m.
 
+___
+# Julian Ramirez Contributions
+
+---
+
+## Business Questions
+
+### 4. Julian
+
+### BQ7 — Group vs. Individual Quest Performance
+
+**Type:** Type 3 — Feature Analysis
+
+**Question:** How does the performance of group quests compare with individual quests in terms of adoption, acceptance, completion and abandonment?
+
+### How it works
+
+BQ7 analyzes user activity associated with group and individual quests over the last 30 days.
+
+- `public.quests` provides the quest classification through the `is_group` field.
+- `public.user_quests` provides user quest activity and attempt status.
+- `compute_bq7()` processes the data and calculates the comparison metrics.
+- The Analytics pipeline executes the BQ7 job.
+- The resulting metrics are stored in `analytics.bq_results`.
+
+### Metrics
+
+The analysis compares:
+
+| Metric | Description |
+|---|---|
+| Adoption | User activity associated with group and individual quests. |
+| Acceptance | Quest attempts accepted by users. |
+| Completion | Accepted attempts that reached completion. |
+| Abandonment | Accepted attempts that were abandoned. |
+
+The analysis uses a 30-day observation period to compare both quest classifications.
+
+### Implementation
+
+The implementation was added to the shared Sidequests-Analytics repository.
+
+- Added the BQ7 SQL query in `queries.py`.
+- Implemented `compute_bq7()` to process the comparison.
+- Integrated the BQ7 job into `pipeline.py`.
+- Added tests and documentation for the new analysis.
+- Stored the calculated results in `analytics.bq_results`.
+
+### Data limitation
+
+The current database schema identifies whether a quest is classified as a group quest through `is_group`. However, it does not store actual group membership or the participants who joined each group quest.
+
+Therefore, BQ7 compares quest classifications and recorded user activity. It cannot independently establish whether users actually participated together in a group.
+
+---
+
+## Multi-threading/Concurrency Strategy
+
+### 1. Julian Ramirez — Concurrent Context Retrieval 
+
+### Strategy: Parallel Execution with Kotlin Coroutines
+
+The context retrieval process was improved to execute independent operations concurrently.
+
+Previously, retrieving user context could involve waiting for independent information such as the device location and current time. These operations do not depend on each other, so they can run in parallel.
+
+Weather retrieval, however, depends on obtaining a valid location first.
+
+### Implementation
+
+- `async` is used to start independent operations concurrently.
+- `coroutineScope` coordinates the concurrent tasks and preserves structured concurrency.
+- Location and current time are retrieved in parallel.
+- Weather retrieval starts only after a valid location is available.
+- `withContext(Dispatchers.IO)` is maintained for I/O operations.
+- Cancellation and exceptions are propagated through the coroutine scope.
+
+### Functional scenarios
+
+| ID | Scenario | Expected behavior |
+|---|---|---|
+| CTX-1 | Location and time are requested. | Both operations execute concurrently. |
+| CTX-2 | Location is successfully retrieved. | Weather retrieval starts using the obtained coordinates. |
+| CTX-3 | Location is unavailable. | Weather retrieval is skipped. |
+| CTX-4 | A concurrent operation fails or is cancelled. | The error or cancellation is propagated correctly. |
+
+### Concurrency diagram
+
+<img width="287" height="321" alt="image" src="https://github.com/user-attachments/assets/709d26fa-e568-433f-befb-c92389171bc0" />
+
+### Why this strategy?
+
+Location and time retrieval are independent operations. Running them concurrently reduces the time required to obtain the complete context.
+
+Weather retrieval remains dependent on location, avoiding unnecessary requests when no valid coordinates are available.
+
+Structured concurrency also ensures that the operations remain within the lifecycle of the parent coroutine.
+
+**Implementation:** `ContextManager.kt` and `ContextManagerTest.kt`.
+
+---
+
+## Local Storage Strategy
+
+### 1. Julian Ramirez — Active Quest Local Progress Persistence 
+
+### Strategy: Local Progress Snapshots Using the Existing LexLocalStore
+
+The application persists active quest progress locally so users can recover an unfinished quest after leaving the active quest screen or recreating the ViewModel.
+
+The implementation reuses the existing `LexLocalStore` rather than introducing a separate storage mechanism.
+
+### What is stored
+
+Each active quest progress snapshot contains:
+
+| Field | Description |
+|---|---|
+| `userId` | Owner of the quest attempt. |
+| `questId` | Identifier of the quest. |
+| `attemptId` | Identifier of the specific attempt. |
+| `currentStep` | Current quest step. |
+| `completedSteps` | Steps already completed. |
+| `closed` | Indicates whether the attempt is closed. |
+
+### Persistence strategy
+
+Progress is saved throughout the active quest lifecycle:
+
+1. When the user accepts a quest, an initial snapshot is created.
+2. When the user changes or completes a step, the snapshot is updated.
+3. When the user saves and leaves the quest, progress is persisted.
+4. When the user abandons or closes the quest, the snapshot is updated accordingly.
+5. When the authenticated account is attached again, eligible unfinished progress is restored.
+
+### Functional scenarios
+
+| ID | Scenario | Expected behavior |
+|---|---|---|
+| PRG-1 | The user accepts a quest. | An initial progress snapshot is saved. |
+| PRG-2 | The user completes a step. | The current step and completed steps are updated. |
+| PRG-3 | The user leaves an active quest. | The latest progress is persisted locally. |
+| PRG-4 | The ViewModel is recreated. | The unfinished quest can be restored. |
+| PRG-5 | A different account signs in. | Only progress belonging to the authenticated user is restored. |
+
+### Restoration diagram
+
+<img width="202" height="321" alt="image" src="https://github.com/user-attachments/assets/3dc01402-f612-40f0-bcea-c2f3cdcbb54d" />
+
+### Why reuse the existing storage?
+
+- Avoids creating a second local storage mechanism for quest progress.
+- Keeps active quest information associated with the existing local data structure.
+- Allows progress to survive ViewModel recreation.
+- Preserves account isolation by associating snapshots with the authenticated user.
+
+**Implementation:** `AppViewModel.kt`, `LexLocalStore` and `Sprint3LocalFlowTest.kt`.
+
+---
+
+## Cache Strategy
+
+### 1. Julian — Open-Meteo Weather Cache
+
+**Strategy:** In-memory LRU cache with TTL and stale-if-error fallback.
+
+The Open-Meteo weather provider uses a local in-memory cache to reduce repeated network requests for the same geographic location.
+
+The cache stores recently retrieved weather information and returns it directly while the entry remains valid.
+
+### What is cached
+
+Weather information is stored by geographic location.
+
+- Coordinates are rounded to two decimal places when generating cache keys.
+- The cache supports up to three different locations.
+- Each entry has a 10-minute time-to-live (TTL).
+
+### Read strategy
+
+1. The provider receives a weather request for a location.
+2. It generates the cache key using the rounded coordinates.
+3. If a valid entry exists, the cached weather is returned without making a network request.
+4. If the entry is missing or expired, the provider requests updated information from Open-Meteo.
+5. If the request succeeds, the cache is updated.
+6. If the request fails and a previous value exists, that value is returned as stale data.
+7. If no previous value exists, the provider returns `null`.
+
+### Cache invalidation and eviction
+
+- **TTL: 10 minutes.** Entries are refreshed after expiration.
+- **LRU: 3 locations.** When the cache exceeds its capacity, the least recently used entry is evicted.
+- **Successful refresh only.** An existing entry is replaced only after a successful network response.
+- **Mutex synchronization.** Cache reads and refresh operations are coordinated to prevent duplicated concurrent requests.
+
+### Functional scenarios
+
+| ID | Scenario | Expected behavior |
+|---|---|---|
+| WTH-1 | A valid cached entry exists. | Weather is returned without a network request. |
+| WTH-2 | A cached entry has expired. | The provider attempts to refresh the information. |
+| WTH-3 | A different location is requested. | A separate cache entry is used. |
+| WTH-4 | A refresh fails but an older value exists. | The previous value is returned and marked as stale. |
+| WTH-5 | A request fails without a previous value. | The provider returns `null`. |
+| WTH-6 | More than three locations are stored. | The least recently used entry is removed. |
+
+### Cache diagram
+
+<img width="362" height="237" alt="image" src="https://github.com/user-attachments/assets/87890c04-8217-4980-a3fa-96128113d402" />
+
+### Why this strategy?
+
+Weather information changes over time, so permanent storage would risk presenting outdated conditions.
+
+An in-memory cache with a short TTL reduces unnecessary requests while keeping the information reasonably fresh.
+
+The stale-if-error fallback also allows the application to retain the last successfully retrieved weather information when the network is unavailable.
+
+**Implementation:** `WeatherService.kt`, `ContextModels.kt` and `OpenMeteoWeatherProviderTest.kt`.
+
+---
+
+## Testing Summary
+
+| Feature | Main testing scenarios |
+|---|---|
+| Concurrent Context Retrieval | Parallel execution, unavailable location, error propagation and cancellation. |
+| Active Quest Local Progress Persistence | Snapshot storage, progress restoration, unfinished quests and account isolation. |
+| Open-Meteo Weather Cache | Cache hits, TTL expiration, location separation, stale fallback and LRU eviction. |
+| BQ7 | Query computation, metric processing and Analytics pipeline integration. |
