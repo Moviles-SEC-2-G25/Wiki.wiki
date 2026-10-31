@@ -674,6 +674,93 @@ In total the app recorded 25 resume events and 63 module failures (all versions,
 
 ---
 
+2. Lex Betancourt
+
+### BQ3 — Onboarding Drop-off
+
+**Type:** Type 2
+
+**Question:** At which step of the initial preference setup do users most frequently abandon the process, and how does completing each step affect the acceptance rate of their first recommended Side-Quest?
+
+### How it works
+
+BQ3 combines the initial preference-setup journey with the user's response to the first recommended Side-Quest.
+
+- `public.analytics_events` stores versioned Kotlin onboarding and first-recommendation events.
+- `OnboardingRecorder` records step views, completions, explicit skips, setup completion and the first recommendation shown and accepted.
+- `BQ3_ONBOARDING_DROPOFF_SQL` retrieves Kotlin v2 events.
+- `summarize_bq3` deduplicates deliveries and calculates the funnel and acceptance comparisons.
+- The Python pipeline stores the result in `analytics.bq_results`.
+- The shared Streamlit dashboard displays drop-off counts, acceptance rates and their denominators.
+
+The four setup steps are:
+
+1. Interests
+2. Difficulty
+3. Typical time
+4. Budget and social preferences
+
+**Drop-off rate (%) = (Explicit skips + Inferred inactivity exits) / (Step completions + Explicit skips + Inferred inactivity exits) × 100**
+
+Recent unfinished journeys remain pending. Under the normal configuration, inactivity is inferred after 24 hours without setup interaction; reopening an unfinished journey refreshes that activity timestamp.
+
+For each step, acceptance is compared between users who completed it and users who did not:
+
+**First-recommendation acceptance rate (%) = Users accepting their first shown quest within the observation window / Users shown a first quest whose full observation window has elapsed × 100**
+
+The denominator is calculated separately for each comparison group. Users without an exposure are excluded; a group without eligible exposures has no rate rather than a rate of 0%.
+
+The analysis selects each user's earliest instrumented journey, with starts in the last 30 days. Its normal observation window is 24 hours.
+
+### Kotlin implementation
+
+The application persists the onboarding journey, its completed steps and selected preferences, allowing an unfinished setup to resume after restarting the app.
+
+The first recommendation is recorded when its Smart Picks card is actually displayed after loading. Refreshing the list does not replace that first exposure.
+
+The onboarding acceptance event links the same user, journey, exposure and quest to a new attempt. Catalogue interactions, a different recommended quest and resumed attempts do not count as acceptance of that first onboarding recommendation.
+
+This event records the user's acceptance action. In the live validation, a separate SQL check also confirmed the corresponding owned quest attempt in Supabase.
+
+Each event has a stable `event_id`, an `onboarding_id`, an increasing sequence number and its original timestamp. Events are saved locally before delivery, and the Analytics calculation deduplicates repeated deliveries.
+
+**Implementation:** `OnboardingRecorder.kt`, `LexLocalStore.kt`, `LexSyncWorker.kt`, `AppViewModel.kt`, `ScreensDiscover.kt`, `bq3.py`, `queries.py`, `pipeline.py` and `dashboard.py`.
+
+### Results
+
+The calculation was executed against the shared Supabase database, stored in `analytics.bq_results` and displayed in the local Streamlit dashboard.
+
+The controlled demonstration used an explicitly configured **five-minute observation window** and included three instrumented journeys.
+
+| Step | Reached | Completed | Explicit skips | Drop-off rate |
+|---|---:|---:|---:|---:|
+| Interests | 3 | 1 | 2 | 66.67% |
+| Difficulty | 1 | 1 | 0 | 0.00% |
+| Typical time | 1 | 1 | 0 | 0.00% |
+| Budget and social preferences | 1 | 1 | 0 | 0.00% |
+
+| Setup group | Eligible first exposures | First quests accepted within five minutes | Acceptance rate |
+|---|---:|---:|---:|
+| Completed all four steps | 1 | 1 | 100.00% |
+| Skipped before completing any step | 2 | 0 | 0.00% |
+
+*Snapshot computed on October 29, 2026, at 22:35:15 UTC. These are demonstration data, not a population-level estimate.*
+
+Interests had the highest observed drop-off. The same completing user belongs to all four step-completion groups, so the four 100% acceptance bars represent **one accepted quest, not four**. There were no partially completed setups in this snapshot, so it cannot isolate the contribution of individual steps.
+
+These results describe an association and do not establish that completing setup causes higher acceptance. The normal 24-hour configuration is implemented; a separately validated 24-hour snapshot remains pending.
+
+### BQ3 — Results Visualizations
+
+<img width="2560" height="1066" alt="image" src="https://github.com/user-attachments/assets/73975a6d-16eb-4195-88f6-35c1cfa1053e" />
+
+
+The dashboard retrieves the stored BQ3 result and shows where setup stops and how first-recommendation acceptance differs between step completers and non-completers. The observation window and sample sizes are displayed with the result.
+
+**Published implementation:** [Kotlin PR #51](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/51) and [Analytics PR #13](https://github.com/Moviles-SEC-2-G25/Sidequests-Analytics/pull/13).
+
+---
+
 ## Eventual Connectivity Strategies
 
 ### 1. Sebastián Maldonado — Offline Quest Catalogue
