@@ -752,8 +752,7 @@ These results describe an association and do not establish that completing setup
 
 ### BQ3 — Results Visualizations
 
-<img width="1560" height="700" alt="image" src="https://github.com/user-attachments/assets/73975a6d-16eb-4195-88f6-35c1cfa1053e" />
-
+<img width="1560" height="500" alt="image" src="https://github.com/user-attachments/assets/9ba055d9-217a-462d-a3f4-ae3c43ee9eda" />
 
 The dashboard retrieves the stored BQ3 result and shows where setup stops and how first-recommendation acceptance differs between step completers and non-completers. The observation window and sample sizes are displayed with the result.
 
