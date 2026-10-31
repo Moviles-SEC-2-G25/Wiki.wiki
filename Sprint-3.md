@@ -696,7 +696,213 @@ No background sync: the next time a mission's detail is opened, the network is t
 
 `test/shake_surprise_offline_test.dart`, `test/instant_plan_offline_test.dart`, `test/quest_rating_offline_test.dart`, `test/viewmodel/quest_view_model_context_test.dart`, `test/viewmodel/auth_biometric_offline_test.dart`, `test/weather_service_test.dart`, `test/view/weather_card_test.dart`.
 
+## 3. Julián Contreras
+
+| Feature | Needs the network? | Scenario | Strategy |
+|---|---|---|---|
+| a) Mission pedometer | No | ES12 | Offline-first: counted and saved on the phone |
+| b) "¿Cómo te sientes hoy?" (BQ5 chips) | Yes, for the ranking | ES13 | Keep the choice, show the saved list, apply it on reconnect |
+| c) Automatic location check-in | Only to save the step | ES14 | Check-in verified on the phone, step completed on reconnect |
+| d) "Probabilidad de que la termines" | Only to refresh the data | ES15 | Computed from cached data, marked as saved data |
+| e) Login with email code | Yes, server-only | ES16 | Fail fast and clearly, re-enable on reconnect, deliberately not queued |
+| f) Photo proof (Supabase Storage) | Yes, to upload | ES17 | Store-and-forward with retry |
+
+### Scenarios
+
+| ID | Scenario |
+|---|---|
+| ES12 | The user walks during a mission without a connection, or the app is closed and reopened offline |
+| ES13 | The user picks a social level chip in Explore while offline |
+| ES14 | The user reaches a mission's location without a connection |
+| ES15 | Explore is opened offline and the quest labels must still be computed |
+| ES16 | The user tries to request or verify a login code while offline |
+| ES17 | The user takes a verification photo without a connection |
+
 ---
+
+### ES12 — Pedometer during a mission offline (feature a)
+
+**Why it was necessary**
+The step counter is a phone sensor, so counting never needs the network. Two things could still lose data: the app being closed mid-mission, and finishing a mission that can't be saved because there is no connection (ES5).
+
+**Strategy: offline-first, everything on the phone**
+- The OS step counter keeps counting without internet. The active step session (attempt, baseline, steps so far) is saved in Hive on every change.
+- If the app is closed or restarted offline, the session is restored, including the steps walked while it was closed.
+- If completing a step fails offline, counting continues. The final total is saved only once the mission really finishes, and it survives another restart.
+- No request is ever made, so there is nothing to queue or sync.
+
+**How the app behaves**
+
+| Situation | What happens |
+|---|---|
+| Walking offline | Steps keep counting in the Mission tab |
+| App restarted offline | Same session restored, steps walked while closed included |
+| A step fails to save offline (ES5) | The count does not stop |
+| Mission finishes | Total saved on the phone and shown in "Mis estadísticas" |
+
+**Implementation**
+`lib/data/services/step_counter_service.dart`, `lib/repository/quest_repository.dart` (`saveActiveStepSession`, `saveStepTotal`), `lib/data/local/local_data_source.dart`. Tests: `test/offline_device_features_test.dart`, group "(a) podómetro".
+
+**How to see it**
+1. Start a mission and turn on airplane mode. Walk: the counter goes up.
+2. Close the app, walk a little, and reopen it offline: the count continues from where it was, plus the new steps.
+
+---
+
+### ES13 — Social level chip offline (feature b, BQ5)
+
+**Why it was necessary**
+The chips "Solo yo / Con alguien / En grupo" change the social level sent to the `recommend_quests` RPC, which runs on the server. Offline the ranking can't be requested, and the list on screen was ranked for a different level, with nothing telling the user so.
+
+**Strategy: keep the choice, show the saved list, apply it on reconnect**
+- The chosen level is kept for the session, even offline.
+- Explore keeps showing the last list the server answered, marked "Recomendaciones guardadas".
+- A short note explains the situation: *"Sin conexión: estas son tus últimas recomendaciones. Aplicaremos '<chip>' al reconectar."*
+- When the connection comes back, the reconnection refresh (ES2) reloads the list because it came from the device, using the chosen level. The note disappears once the new list arrives.
+
+**How the app behaves**
+
+| Situation | What happens |
+|---|---|
+| Chip tapped offline | Chip stays selected; saved list shown with the note |
+| Chip tapped online | Normal: new top 3 for that level |
+| Connection comes back | List reloaded with the chosen level; note removed |
+
+**Implementation**
+`lib/view/quests/explore_view.dart` (`_SocialMoodFilter` and the note), `lib/viewmodel/quests/quest_view_model.dart`. Tests: `test/social_level_offline_test.dart`.
+
+**How to see it**
+1. Open Explore online, then turn on airplane mode.
+2. Tap "En grupo": the chip stays selected and the note appears.
+3. Turn the connection back on: after the green banner, the list reloads for "En grupo".
+
+---
+
+### ES14 — Arriving at a mission without a connection (feature c)
+
+**Why it was necessary**
+Arrival is detected on the phone, since GPS works offline (ES3). Saving the completed step, however, is a server write (ES5). Before, the app retried on every GPS update and failed each time. If the user walked away before the connection came back, the arrival was lost.
+
+**Strategy: verified on the phone, completed on reconnect**
+- When the location is verified but completing the step fails for lack of a connection, the app saves a small record on the phone (Hive): attempt, step index and time. It only proves the user was there.
+- The step shows *" Llegaste. Se guardará cuando vuelvas a tener conexión."*, even if the user walks away.
+- GPS updates stop retrying, because another fix can't help until there is a connection.
+- On `load()`, which runs at app start and on every reconnection (ES2), the step is completed if it is still the current step of an active mission. Otherwise the record is dropped.
+- This is **not** a queued write, in line with ES5: the completion itself still happens online, only later.
+
+**How the app behaves**
+
+| Situation | What happens |
+|---|---|
+| Arrives offline | Step marked "Llegaste…", saved on the phone |
+| Walks away before reconnecting | The arrival is kept |
+| Connection comes back, step still current | Step completed automatically |
+| User already moved past that step | Record dropped |
+| Server rejects the completion | Not saved: retrying wouldn't change the answer |
+| Step is `photo_and_location` | Arrival kept until the photo is also registered (ES17) |
+| Sign-out | Record cleared with the rest of local data |
+
+**Trade-offs**
+- Only one saved check-in exists at a time: the current step of the current mission.
+- The server stamps the completion time when it is saved, not when the user arrived. The arrival time is kept only on the phone.
+
+**Implementation**
+`lib/models/verified_check_in.dart`, `lib/data/local/local_data_source.dart` (`verified_check_in`), `lib/repository/quest_repository.dart`, `lib/viewmodel/quests/quest_view_model.dart`, `lib/view/quests/mission_tab_view.dart`. Tests: `test/viewmodel/quest_view_model_check_in_test.dart`.
+
+**How to see it**
+1. Start a mission whose step needs a location and turn off Wi-Fi and mobile data, keeping location on.
+2. Walk to within 50 m: the step shows "Llegaste. Se guardará…".
+3. Turn the connection back on: the step completes by itself.
+
+---
+
+### ES15 — Completion labels offline (feature d)
+
+**Why it was necessary**
+The labels "Alta / Media / Baja / Nueva para ti" are computed from the user's attempts per category. Offline, the catalog and attempts come from the cache, and the labels could be out of date without the user knowing.
+
+**Strategy: compute from cached data and say so**
+- The labels are still computed on the phone from the cached catalog and attempts, including missions accepted offline that are waiting to sync.
+- When either source came from the cache, Explore shows *"Según tus datos guardados"* next to the labels.
+- After reconnecting, `load()` fetches fresh data, the labels are recomputed and the note disappears.
+
+**How the app behaves**
+
+| Situation | What happens |
+|---|---|
+| Online | Labels from fresh data, no note |
+| Offline with cached data | Labels shown with "Según tus datos guardados" |
+| Connection comes back | Labels recomputed, note removed |
+
+**Implementation**
+`lib/repository/quest_repository.dart` (flag for attempts read from the cache), `lib/viewmodel/quests/quest_view_model.dart`, `lib/view/quests/explore_view.dart`. Tests: `test/completion_labels_offline_test.dart`.
+
+**How to see it**
+Open Explore online, turn on airplane mode, and reopen the app: the labels are still there with "Según tus datos guardados".
+
+---
+
+### ES16 — Login code offline (feature e)
+
+**Why it was necessary**
+Sending and verifying the 6-digit code are Supabase Auth calls. Offline, they failed with a generic error, and a failed send could still start the 60 s resend cooldown.
+
+**Strategy: fail fast and clearly, re-enable on reconnect, deliberately not queued**
+- Before sending or verifying, the app checks the connection. Offline, Supabase is not called:
+  - Send: *"Sin conexión. Conéctate para recibir tu código."* The resend cooldown is not used up.
+  - Verify: *"Sin conexión. Conéctate para verificar tu código."* The code is not tried, so it isn't spent.
+- The email and code the user typed are kept.
+- While the screen is open it listens for the connection. When it comes back, the buttons turn back on and the message disappears. **Nothing is sent by itself.**
+- Not queued, for the same reasons as Lucas's change password: codes expire, a delayed login would surprise the user, and credentials are never kept for later.
+
+**How the app behaves**
+
+| Situation | What happens |
+|---|---|
+| "Enviar código" offline | Message shown, no request, cooldown untouched |
+| "Verificar" offline | Message shown, code kept and not tried |
+| Connection comes back | Buttons enabled again; the user taps to continue |
+| Wrong or expired code online | Normal error, unchanged |
+
+**Implementation**
+`lib/viewmodel/auth/auth_view_model.dart`, `lib/view/auth/otp_login_view.dart`. Tests: `test/viewmodel/auth_view_model_otp_test.dart`.
+
+**How to see it**
+1. On the login screen, tap "Entrar con código" and turn on airplane mode.
+2. Type your email and tap send: the offline message appears and nothing is sent.
+3. Turn the connection back on: the button is enabled again.
+
+---
+
+### ES17 — Verification photo without a connection (feature f)
+
+**Why it was necessary**
+Verification photos are taken at the mission's location, often with poor coverage. Losing one would force the user to go back.
+
+**Strategy: store-and-forward with retry (Retry tactic from Sprint 2)**
+- The photo is first saved on the phone as a pending proof: a real file, plus its data in Hive. Only then is it uploaded to the private `quest-proofs` bucket and registered in `quest_photo_proofs`.
+- Offline, it stays pending and the step stays blocked, because a photo step requires the registered proof.
+- The pending photo survives restarting the app.
+- "Reintentar subida" lets the user retry. The reconnection refresh (ES2) also uploads it automatically, once, with the same bytes and path.
+- If the server rejects it (RLS or invalid data), the photo is discarded. If the upload worked but the registration failed, the uploaded file is deleted so no orphan files are left.
+
+**How the app behaves**
+
+| Situation | What happens |
+|---|---|
+| Photo taken offline | Saved as pending; "Reintentar subida" shown; step blocked |
+| App restarted offline | Same photo still pending |
+| Connection comes back | Uploaded and registered automatically; step can be completed |
+| Server rejects it | Discarded, with a message |
+
+**Implementation**
+`lib/repository/quest_repository.dart` (`savePendingPhotoProof`, `uploadPendingPhotoProof`), `lib/data/local/local_data_source.dart`, `lib/viewmodel/quests/quest_view_model.dart` (`retryPendingPhotoUploads`), `lib/view/home_shell.dart`. Tests: `test/offline_device_features_test.dart`, group "(f) foto".
+
+**How to see it**
+1. On a step that needs a photo, turn on airplane mode and take the photo: it shows as pending.
+2. Turn the connection back on: it uploads by itself and the step can be completed.
+---
+
 ## **Multi-threading/Concurrency Strategy**
 ## **Local Storage Strategy**
 ### **1. Alejandro Pardo — Device-level Explore filters + account-bound offline data**
@@ -1636,6 +1842,8 @@ The current database schema identifies whether a quest is classified as a group 
 Therefore, BQ7 compares quest classifications and recorded user activity. It cannot independently establish whether users actually participated together in a group.
 
 ---
+
+
 
 ## Multi-threading/Concurrency Strategy
 
