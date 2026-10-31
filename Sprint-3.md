@@ -1,3 +1,71 @@
+# **Sprint 3 Feature List**
+
+All the features delivered in Sprint 3, including the Sprint 2 features that remain in the app. The detailed design of each Sprint 3 item (BQs, eventual connectivity, local storage, multi-threading and caching) is in each member's section below.
+
+## **Flutter Team**
+
+| Owner | Feature | Type | Sprint |
+|---|---|---|---|
+| Lucas Mejía | Compass pointing toward the mission | Sensor | 2 |
+| Lucas Mejía | BQ6 abandonment analytics | Type 2 BQ | 2 |
+| Lucas Mejía | Phone-context banner (offline / low battery) | Context-aware | 2 |
+| Lucas Mejía | Smart geolocation for mission check-ins | Smart feature | 2 |
+| Lucas Mejía | Change password from Profile | Authentication | 2 |
+| Lucas Mejía | Mission address with OpenStreetMap Nominatim | External service | 2 |
+| Lucas Mejía | BQ3 onboarding drop-off | BQ (analytics) | 2 |
+| Lucas Mejía | BQ5 personalized quest recommendation | BQ | 3 |
+| Lucas Mejía | Eventual connectivity strategies ES1–ES5 | Eventual connectivity | 3 |
+| Lucas Mejía | Network-first quest cache with write-through | Caching | 3 |
+| Alejandro Pardo | Shake for a Surprise Quest | Sensor | 2 |
+| Alejandro Pardo | Instant Plan – "Start now" (BQ4) | Type 2 BQ | 2 |
+| Alejandro Pardo | Context-aware Explore (rain / night) | Context-aware | 2 |
+| Alejandro Pardo | You Might Like | Smart feature | 2 |
+| Alejandro Pardo | Biometric unlock | Authentication | 2 |
+| Alejandro Pardo | Weather at the quest location (Open-Meteo) | External service | 2 |
+| Alejandro Pardo | BQ8 recommendation diversity | Type 3 BQ | 2 |
+| Alejandro Pardo | Local storage strategy | Local storage | 3 |
+| Julián Contreras | Mission pedometer | Sensor | 2 |
+| Julián Contreras | "¿Cómo te sientes hoy?" (answers BQ5) | Type 2 BQ | 2 |
+| Julián Contreras | Automatic location check-in | Context-aware | 2 |
+| Julián Contreras | Probability of finishing a quest | Smart feature | 2 |
+| Julián Contreras | Login with email code | Authentication | 2 |
+| Julián Contreras | Photo proof to Supabase Storage | External service | 2 |
+
+## **Kotlin Team**
+
+| Owner | Feature | Type | Sprint |
+|---|---|---|---|
+| Sebastián Maldonado | BQ5 Smart Picks | Type 2 BQ / Smart feature | 2 |
+| Sebastián Maldonado | Context evidence in recommendations | Context-aware | 2 |
+| Sebastián Maldonado | Photo-proof completion policy | Sensor (camera) | 2 |
+| Sebastián Maldonado | BQ9 quest category performance (with durable events through the WorkManager outbox) | Type 3 BQ | 3 |
+| Sebastián Maldonado | Offline quest catalogue (private JSON) with retry | Eventual connectivity / Local storage / Caching | 3 |
+| Sebastián Maldonado | Offline quest acceptance and saved Explore preferences | Eventual connectivity / Local storage | 3 |
+| Sebastián Maldonado | Sponsor business type in quests | Feature | 3 |
+| Lex | Camera photo proof | Sensor | 2 |
+| Lex | BQ6 quest abandonment reasons | Type 2 BQ | 2 |
+| Lex | Photo-proof upload to Supabase Storage | External service | 2 |
+| Lex | Contextual quest alternatives after abandonment | Feature | 3 |
+| Lex | BQ3 onboarding analytics in Kotlin | BQ | 3 |
+| Lex | Persistent photo-upload queue (WorkManager) | Eventual connectivity / Multi-threading / Local storage | 3 |
+| Julian | GPS device location | Sensor | 2 |
+| Julian | BQ10 location-independent mode usage | Type 2 BQ | 2 |
+| Julian | Open-Meteo weather context | External service | 2 |
+| Julian | Context-aware recommendations (location, time, weather) | Context-aware | 2 |
+| Julian | Supabase Auth (sign up, sign in, sign out) | Authentication | 2 |
+| Carlos Poveda | Ambient light sensor automatic theme | Sensor | 2 (catch-up) |
+| Carlos Poveda | BQ13 smart difficulty | BQ (Type 5, Type 2 part) | 2 (catch-up) |
+| Carlos Poveda | Offline banner and battery saver | Context-aware | 2 (catch-up) |
+| Carlos Poveda | Smart available time | Smart feature | 2 (catch-up) |
+| Carlos Poveda | Change password from Profile | Authentication | 2 (catch-up) |
+| Carlos Poveda | Address with OpenStreetMap Nominatim | External service | 2 (catch-up) |
+| Carlos Poveda | BQ1 module failures after a long resume | Type 1 BQ | 3 |
+| Carlos Poveda | SQLite telemetry queue + WorkManager upload | Eventual connectivity / Local storage / Multi-threading | 3 |
+| Carlos Poveda | Smart Picks LRU cache with TTL | Caching | 3 |
+| Carlos Poveda | DataStore for theme and smart-feature history | Local storage | 3 |
+
+---
+
 # **Flutter Team**
 ## **Business Questions**
 ### **1. Lucas Mejia**
