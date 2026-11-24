@@ -109,7 +109,7 @@
 | EC23 | 3 | Detect and explain, never queue credentials | Change password: offline the dialog explains that internet is required and does not send the request. | A credential must never be stored to be sent later. |
 | EC24 | 3 | Local-first capture with a persistent outbox and background retry | Camera photo proofs: the photo is kept locally with its owner, attempt and step; the step can continue with local evidence; WorkManager uploads it when the network and the owning account are available. Pending work is never uploaded under another account. | Requiring a successful upload to use an existing capture would block users with poor coverage, and evidence must never be lost or mixed between users. |
 | EC25 | 3 | Deferred delivery of onboarding events | Onboarding state and events are saved locally with stable IDs and original timestamps and delivered later; Analytics deduplicates them. | Avoids losing onboarding data or treating delivery time as interaction time. |
-| EC26 | 4 |  |  |  |
+| EC26 | 4 | Filter and Search for personal quest history while offline | It was used for the new feature of lisiting de personal user's quest history. Uses the hive functionalities to work offline and is implemented in the 'message_history' entity | Uses local storage to alert the user when the app is offline and signal which quests are not updated yet. It is useful to notify app state and show how legitimate the current filters are |
 | EC27 | 4 |  |  |  |
 | EC28 | 4 |  |  |  |
 | EC29 | 4 |  |  |  |
