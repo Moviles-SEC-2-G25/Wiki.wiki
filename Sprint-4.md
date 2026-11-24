@@ -149,7 +149,7 @@
 | MT08 | 3 | Lifecycle-aware collection | Connectivity, battery and light sensor monitors are collected with `repeatOnLifecycle(STARTED)`. | They only run while the screen is visible, saving battery. |
 | MT09 | 3 | Serialized local updates + background photo synchronization | Mutexes serialize onboarding changes and photo-progress updates; the local store synchronizes read-modify-write operations; a per-owner mutex serializes photo drains; WorkManager keeps one unique work chain per owner, constrained by network. | Capture callbacks, account restoration and background workers can overlap; synchronization keeps state consistent and avoids duplicate uploads. |
 | MT10 | 3 | Parallel execution with structured concurrency | Context retrieval: location and current time run in parallel with `async` inside `coroutineScope`; weather starts only after a valid location; I/O on `Dispatchers.IO`. | Location and time are independent, so running them together reduces the time to get the full context; structured concurrency propagates cancellation and errors. |
-| MT11 | 4 |  |  |  |
+| MT11 | 4 | Calculate the filters and searches on a separate thread for the Personal Quest History functionality | Implements an isolate and uses the `compute()` function to make the calculations along the personal quests without blocking the main interface of the message history view | It allows the main thread to keep showing the filters and personal quests without being blocked my changes in the search |
 | MT12 | 4 |  |  |  |
 | MT13 | 4 |  |  |  |
 | MT14 | 4 |  |  |  |
