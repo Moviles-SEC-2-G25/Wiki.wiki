@@ -56,7 +56,7 @@
 | F49 | 3 | Concurrent context retrieval (Multi-threading) | `async` inside `coroutineScope` fetches location and time in parallel. Weather starts only after a valid location. `Dispatchers.IO` for I/O. Structured concurrency propagates cancellation and errors. |
 | F50 | 3 | Active quest local progress persistence (Local storage) | Snapshots (userId, questId, attemptId, currentStep, completedSteps, closed) are saved in `LexLocalStore` on accept, step change, save, and abandon or close. They are restored when the account is attached again. |
 | F51 | 3 | Open-Meteo weather cache (Caching) | In-memory LRU for 3 locations, keyed by coordinates rounded to 2 decimals. 10-min TTL, stale-if-error fallback, returns `null` if nothing is cached. |
-| F52 | 4 |  |  |
+| F52 | 4 | Recover Personal Quest History. Shows the quests that the user has abandoned, completed or is currently doing. Allows filtering and search. Implements Multithreading | Uses a view-viewmodel entity and creates the view to show the list of personal quests in the profile section. Implements and isolate and compute function to enable multi-threading. It is designed with an eventual connectivity strategy that uses explicit alerts and local-storage behavior when the connection is lost.  |
 | F53 | 4 |  |  |
 | F54 | 4 |  |  |
 | F55 | 4 |  |  |
