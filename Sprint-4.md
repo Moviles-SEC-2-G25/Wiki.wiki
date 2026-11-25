@@ -130,7 +130,7 @@
 | LS10 | 3 | DataStore (Preferences) | Dark mode and automatic theme (per device); smart available time and smart difficulty history (per user id). | Small key-value data, asynchronous and transactional; per-user keys keep two accounts on the same phone from mixing their histories. |
 | LS11 | 3 | Private files + serialized JSON outbox | Captured JPEGs in private files; their metadata, onboarding journeys, pending events and photo upload state in `noBackupFilesDir/lex_outbox_v1.json`, scoped by owner. | Photo bytes stay out of JSON and analytics; the outbox survives restarts and keeps each account's evidence separate. No passwords or tokens are stored. |
 | LS12 | 3 | Local progress snapshots in the existing local store | Active quest progress (userId, questId, attemptId, currentStep, completedSteps, closed) saved on accept, step change, save and abandon; restored when the account is attached again. | Lets the user recover an unfinished quest after leaving the screen or recreating the ViewModel, reusing storage that already existed instead of adding a new one. |
-| LS13 | 4 |  |  |  |
+| LS13 | 4 | Local persistance of last synchronization in user trials | It was applied for the feature of personal quest history, using the Hive capabilities | As connectivity or the remote backend can fail, the local storage saves the time and date of the last copy fetched from the database. This is useful as the user can know how old or updates his/her information is |
 | LS14 | 4 |  |  |  |
 | LS15 | 4 |  |  |  |
 | LS16 | 4 |  |  |  |
@@ -166,7 +166,7 @@
 | CA06 | 3 | Network-first with persistent snapshot | Quest catalogue saved as a private JSON snapshot after each successful download and replaced on the next one; manual refresh. | Keeps previously downloaded quests available offline and after restarts. |
 | CA07 | 3 | Cache-first within a TTL, LRU eviction, stale-if-error | Smart Picks: a Decorator over the recommendation RPC caches the answer (quest ids and scores) keyed by all the request parameters; 16 entries, 10-min TTL, in memory only. | Repeated identical requests are served without a network call, while picks still expire quickly because they change with time and with what the user did. Not persisted, so a restart never shows outdated picks. |
 | CA08 | 3 | In-memory LRU with TTL and stale-if-error | Open-Meteo weather context: up to 3 locations, coordinates rounded to 2 decimals, 10-min TTL; the last value is returned if the request fails. | Reduces repeated requests for the same location while keeping weather reasonably fresh. |
-| CA09 | 4 |  |  |  |
+| CA09 | 4 | In memory LRU with TTL in personal quests history | It was applied in the module of personal quests, specifically for the filters and searches applied | Instead of calling the backend every time a filter is applied or a new search is done in the personal quest history view, cache saves recently used filters to fetch information efficiently  |
 | CA10 | 4 |  |  |  |
 | CA11 | 4 |  |  |  |
 | CA12 | 4 |  |  |  |
