@@ -451,6 +451,591 @@ A single `RepaintBoundary` in the right place halved the UI-thread cost of every
 - **One extra compositing layer.** `RepaintBoundary` is not free: it pays off here because the arrow changes ~18 times per second while the rest of the screen stays static. Placing boundaries everywhere would add layers without benefit.
 - **One device.** Absolute numbers depend on my test device (Honor ALT-LX3, Android 14). The relative change in paint work, measured by the probe, is device-independent.
 
+---
+
+## **Sebastián Maldonado**
+
+## **Micro-optimization: Eliminating redundant device and sensor monitor initialization**
+
+| | |
+|---|---|
+| **Component** | MainActivity — connectivity, battery, and ambient light monitoring |
+| **File changed** | `app/src/main/java/com/sidequests/app/MainActivity.kt` |
+| **Technique** | Elimination of redundant object initialization and coroutine collectors |
+| **Profiling tool** | Perfetto v54.0 — Android system tracing through ADB and Perfetto SQL analysis |
+| **Device** | Pixel 7 emulator, Android API 37 |
+| **Build configuration** | Debug builds with identical temporary tracing instrumentation |
+| **Before commit** | `7339af4` |
+| **After commit** | `880d219` |
+| **Headline result** | Monitor initializations: **4 → 2 (−50%)**; collector starts: **6 → 3 (−50%)** |
+| **Observed CPU time reduction** | **18.67%** in the pilot comparison and **3.17%** in the subsequent comparison |
+
+---
+
+### 1. Problem identification
+
+During the review of the Kotlin application, I identified a duplicated initialization block in `MainActivity.kt`.
+
+The application uses two monitors:
+
+- `DeviceStatusMonitor`, responsible for monitoring device connectivity and battery status.
+- `AmbientLightMonitor`, responsible for monitoring ambient light conditions and supporting automatic theme behavior.
+
+The original implementation initialized both monitors twice. It also created two equivalent lifecycle-aware coroutine collection blocks.
+
+Each block contained three collectors:
+
+1. Device status updates.
+2. Ambient light intensity updates.
+3. Dark environment updates.
+
+Consequently, the application created four monitor instances and scheduled six collector starts instead of the two monitor instances and three collector starts required for its intended behavior.
+
+The duplicated block also reassigned the monitor properties. Therefore, the first initialized instances were replaced by the second pair before the Activity finished its initialization.
+
+The duplicated collection logic remained unnecessary and could cause redundant processing of device and environmental information.
+
+#### Original execution structure
+
+```mermaid
+flowchart TB
+    A["MainActivity.onCreate()"] --> B["First initialization block"]
+    A --> C["Duplicated initialization block"]
+
+    B --> D["DeviceStatusMonitor"]
+    B --> E["AmbientLightMonitor"]
+
+    C --> F["DeviceStatusMonitor"]
+    C --> G["AmbientLightMonitor"]
+
+    B --> H["Status, Lux and Dark collectors"]
+    C --> I["Status, Lux and Dark collectors"]
+
+    D --> J["4 monitor initializations"]
+    E --> J
+    F --> J
+    G --> J
+
+    H --> K["6 collector starts"]
+    I --> K
+```
+
+---
+
+### 2. Optimization strategy
+
+#### Technique: Elimination of redundant initialization
+
+The selected optimization consists of removing the duplicated initialization and collection block while retaining a single implementation of each required monitor and collector.
+
+The optimized Activity initializes one `DeviceStatusMonitor` and one `AmbientLightMonitor`.
+
+It also maintains a single lifecycle-aware coroutine block that collects the three required information streams.
+
+#### Why I selected this strategy
+
+- It directly eliminates unnecessary object creation.
+- It removes redundant coroutine collection logic.
+- It preserves the existing monitoring architecture.
+- It does not require additional libraries or external dependencies.
+- It does not introduce new functionality or change the intended user interface.
+- Its effect can be evaluated through execution counts and CPU scheduling measurements.
+
+The optimization specifically targets redundant initialization and collection work instead of attempting to optimize unrelated parts of the application.
+
+#### Optimized execution structure
+
+```mermaid
+flowchart TB
+    A["MainActivity.onCreate()"] --> B["Single initialization block"]
+
+    B --> C["DeviceStatusMonitor"]
+    B --> D["AmbientLightMonitor"]
+
+    B --> E["Lifecycle-aware coroutine scope"]
+
+    E --> F["Status collector"]
+    E --> G["Lux collector"]
+    E --> H["Dark collector"]
+
+    C --> I["AppViewModel"]
+    D --> I
+    F --> I
+    G --> I
+    H --> I
+```
+
+---
+
+### 3. Implementation
+
+The optimization was implemented directly in `MainActivity.kt`.
+
+#### Before
+
+The following fragment shows the duplicated initialization and collection blocks in commit `7339af4`.
+
+```kotlin
+deviceStatusMonitor = DeviceStatusMonitor(applicationContext)
+ambientLightMonitor = AmbientLightMonitor(applicationContext)
+appViewModel.setLightSensorAvailable(ambientLightMonitor.isAvailable)
+
+// Forward connectivity/battery and ambient light changes only while the screen is visible.
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch { deviceStatusMonitor.status.collect { appViewModel.onDeviceStatusChanged(it) } }
+        launch { ambientLightMonitor.lux.collect { lux -> if (lux != null) appViewModel.onAmbientLux(lux) } }
+        launch {
+            ambientLightMonitor.isDark.collect { isDark ->
+                if (isDark != null) appViewModel.onAmbientLightChanged(isDark)
+            }
+        }
+    }
+}
+
+deviceStatusMonitor = DeviceStatusMonitor(applicationContext)
+ambientLightMonitor = AmbientLightMonitor(applicationContext)
+appViewModel.setLightSensorAvailable(ambientLightMonitor.isAvailable)
+
+// Forward connectivity/battery and ambient light changes only while the screen is visible.
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch { deviceStatusMonitor.status.collect { appViewModel.onDeviceStatusChanged(it) } }
+        launch { ambientLightMonitor.lux.collect { lux -> if (lux != null) appViewModel.onAmbientLux(lux) } }
+        launch {
+            ambientLightMonitor.isDark.collect { isDark ->
+                if (isDark != null) appViewModel.onAmbientLightChanged(isDark)
+            }
+        }
+    }
+}
+```
+
+#### After
+
+The duplicated block was removed in commit `880d219`, leaving only the required initialization and collection logic.
+
+```kotlin
+deviceStatusMonitor = DeviceStatusMonitor(applicationContext)
+ambientLightMonitor = AmbientLightMonitor(applicationContext)
+appViewModel.setLightSensorAvailable(ambientLightMonitor.isAvailable)
+
+// Forward connectivity/battery and ambient light changes only while the screen is visible.
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch { deviceStatusMonitor.status.collect { appViewModel.onDeviceStatusChanged(it) } }
+        launch { ambientLightMonitor.lux.collect { lux -> if (lux != null) appViewModel.onAmbientLux(lux) } }
+        launch {
+            ambientLightMonitor.isDark.collect { isDark ->
+                if (isDark != null) appViewModel.onAmbientLightChanged(isDark)
+            }
+        }
+    }
+}
+```
+
+The existing Activity lifecycle behavior was preserved.
+
+```kotlin
+override fun onStart() {
+    super.onStart()
+    deviceStatusMonitor.start()
+    ambientLightMonitor.start()
+}
+
+override fun onStop() {
+    ambientLightMonitor.stop()
+    deviceStatusMonitor.stop()
+    super.onStop()
+}
+```
+
+The optimization removed 17 redundant lines from the original implementation.
+
+#### Implementation references
+
+- [Before — MainActivity.kt](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/blob/7339af4/app/src/main/java/com/sidequests/app/MainActivity.kt)
+- [After — MainActivity.kt](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/blob/880d219/app/src/main/java/com/sidequests/app/MainActivity.kt)
+- [Pull Request #77](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/77)
+- [Optimization commit](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/commit/880d219)
+
+The change passed the automated CI checks and was integrated into the Kotlin main branch.
+
+---
+
+### 4. Profiling methodology
+
+#### Profiling tool
+
+I initially attempted to use Android Studio Profiler with Java/Kotlin Method Recording.
+
+However, the computer experienced memory limitations and Android Studio was unable to process the generated method traces.
+
+For this reason, I selected Perfetto, which allowed me to capture targeted Android system traces through ADB without keeping Android Studio open.
+
+Perfetto also provides SQL-based analysis of trace events and CPU scheduling information.
+
+#### Experimental configuration
+
+Two independent Git worktrees were prepared:
+
+| Version | Commit |
+|---|---|
+| Before | `7339af4` |
+| After | `880d219` |
+
+Both versions were compiled with equivalent Debug build settings and identical temporary tracing instrumentation.
+
+The experimental builds used the package identifier `com.sidequests.app.profiling` to avoid replacing the regular application or modifying its existing user data.
+
+The profiling instrumentation was used only for measurement and was not integrated into the production source code.
+
+#### Custom tracing markers
+
+Android's `Trace.beginSection()` and `Trace.endSection()` APIs were used to identify the relevant initialization operations and collector starts.
+
+```kotlin
+private inline fun <T> sqTrace(
+    name: String,
+    block: () -> T
+): T {
+    android.os.Trace.beginSection(name)
+    return try {
+        block()
+    } finally {
+        android.os.Trace.endSection()
+    }
+}
+```
+
+The following markers were used:
+
+| Marker | Purpose |
+|---|---|
+| `SQ.init.device` | Measure DeviceStatusMonitor initialization. |
+| `SQ.init.light` | Measure AmbientLightMonitor initialization. |
+| `SQ.collect.status.start` | Count device status collector starts. |
+| `SQ.collect.lux.start` | Count ambient light intensity collector starts. |
+| `SQ.collect.dark.start` | Count dark environment collector starts. |
+
+For example, the monitor initialization was temporarily instrumented as follows:
+
+```kotlin
+deviceStatusMonitor = sqTrace("SQ.init.device") {
+    DeviceStatusMonitor(applicationContext)
+}
+
+ambientLightMonitor = sqTrace("SQ.init.light") {
+    AmbientLightMonitor(applicationContext)
+}
+```
+
+The collector markers were used to count collector starts. Their durations do not represent the total execution cost of the collectors during the application's lifecycle.
+
+#### Experimental scenario
+
+1. Install the corresponding instrumented APK.
+2. Force-stop the experimental application.
+3. Start the Perfetto system trace.
+4. Launch the application from a cold process state using ADB.
+5. Allow the application to initialize without user interaction.
+6. Retrieve the generated trace.
+7. Analyze the trace using Perfetto SQL.
+8. Repeat the procedure for the other version.
+
+Two correctly identified Before/After comparisons were selected:
+
+- A pilot comparison using a 10-second capture configuration.
+- A subsequent comparison using a 20-second capture configuration.
+
+Each comparison used equivalent capture settings for its Before and After versions.
+
+```mermaid
+flowchart LR
+    A["Before commit"] --> C["Instrumented Debug APK"]
+    B["After commit"] --> D["Instrumented Debug APK"]
+
+    C --> E["Pixel 7 emulator"]
+    D --> E
+
+    E --> F["Perfetto system trace"]
+    F --> G["SQL analysis"]
+    G --> H["Execution counts"]
+    G --> I["Elapsed initialization time"]
+    G --> J["CPU scheduling time"]
+```
+
+#### SQL query: Execution counts and elapsed time
+
+```sql
+SELECT
+    name AS event,
+    COUNT(*) AS executions,
+    ROUND(SUM(dur) / 1000000.0, 3) AS total_ms,
+    ROUND(AVG(dur) / 1000000.0, 3) AS average_ms
+FROM slice
+WHERE name GLOB 'SQ.*'
+    AND dur >= 0
+GROUP BY name
+ORDER BY name;
+```
+
+This query identifies the completed custom trace sections, counts their executions, and measures their elapsed duration.
+
+#### SQL query: Effective CPU scheduling time
+
+Elapsed initialization time may include periods during which the executing thread is not scheduled on a CPU.
+
+To distinguish elapsed time from CPU scheduling time, I intersected the initialization trace sections with the corresponding scheduler intervals.
+
+```sql
+WITH init AS (
+    SELECT
+        s.id,
+        s.name,
+        s.ts,
+        s.dur,
+        tt.utid
+    FROM slice s
+    JOIN thread_track tt ON s.track_id = tt.id
+    WHERE s.name GLOB 'SQ.init.*'
+      AND s.dur > 0
+)
+SELECT
+    i.name AS event,
+    COUNT(DISTINCT i.id) AS executions,
+    ROUND(
+        SUM(
+            MIN(i.ts + i.dur, sc.ts + sc.dur)
+            - MAX(i.ts, sc.ts)
+        ) / 1000000.0,
+        3
+    ) AS cpu_ms
+FROM init i
+JOIN sched_slice sc
+    ON sc.utid = i.utid
+    AND sc.dur > 0
+    AND sc.ts < i.ts + i.dur
+    AND sc.ts + sc.dur > i.ts
+GROUP BY i.name
+ORDER BY i.name;
+```
+
+The resulting metric represents CPU scheduling time within the instrumented initialization sections. It does not represent the total CPU consumption of Sidequests.
+
+#### Trace integrity verification
+
+```sql
+SELECT name, severity, value
+FROM stats
+WHERE severity = 'data_loss'
+AND value != 0;
+```
+
+This query returned zero rows for all four selected traces, meaning that no data loss was reported by this particular integrity check.
+
+An additional batch of recordings was excluded after identifying that recordings labelled as Before had been captured with the After APK still installed.
+
+Only correctly identified Before and After recordings were used in the reported comparisons.
+
+---
+
+### 5. Before and after comparison
+
+#### 5.1 Monitor initialization and coroutine collector starts
+
+**Before optimization**
+
+![Before — Perfetto execution counts](https://raw.githubusercontent.com/Moviles-SEC-2-G25/Wiki/main/assets/micro-optimizations-sebastian/before_event_counts.png)
+
+*Before: each monitor initialization and collector-start marker was executed twice.*
+
+**After optimization**
+
+![After — Perfetto execution counts](https://raw.githubusercontent.com/Moviles-SEC-2-G25/Wiki/main/assets/micro-optimizations-sebastian/after_event_counts.png)
+
+*After: each required initialization and collector-start marker was executed once.*
+
+| Metric | Before | After | Change |
+|---|---:|---:|---:|
+| DeviceStatusMonitor initializations | 2 | 1 | −50% |
+| AmbientLightMonitor initializations | 2 | 1 | −50% |
+| Device status collector starts | 2 | 1 | −50% |
+| Ambient light collector starts | 2 | 1 | −50% |
+| Dark environment collector starts | 2 | 1 | −50% |
+| **Total monitor initializations** | **4** | **2** | **−50%** |
+| **Total collector starts** | **6** | **3** | **−50%** |
+| **Total instrumented executions** | **10** | **5** | **−50%** |
+
+The same execution counts were observed in both selected Before/After comparisons.
+
+#### 5.2 Effective CPU scheduling time
+
+**Before optimization**
+
+![Before — Perfetto CPU scheduling time](https://raw.githubusercontent.com/Moviles-SEC-2-G25/Wiki/main/assets/micro-optimizations-sebastian/before_cpu_time.png)
+
+*Before: the instrumented monitor initializations required 5.494 ms of CPU scheduling time in the subsequent comparison.*
+
+**After optimization**
+
+![After — Perfetto CPU scheduling time](https://raw.githubusercontent.com/Moviles-SEC-2-G25/Wiki/main/assets/micro-optimizations-sebastian/after_cpu_time.png)
+
+*After: the same initialization categories required 5.320 ms of CPU scheduling time.*
+
+#### 5.3 CPU scheduling time results
+
+| Component | Pilot Before | Pilot After | Subsequent Before | Subsequent After |
+|---|---:|---:|---:|---:|
+| DeviceStatusMonitor | 0.920 ms | 1.106 ms | 1.367 ms | 0.911 ms |
+| AmbientLightMonitor | 5.506 ms | 4.120 ms | 4.127 ms | 4.409 ms |
+| **Total CPU scheduling time** | **6.426 ms** | **5.226 ms** | **5.494 ms** | **5.320 ms** |
+
+| Comparison | Before | After | Observed change |
+|---|---:|---:|---:|
+| Pilot | 6.426 ms | 5.226 ms | −18.67% |
+| Subsequent comparison | 5.494 ms | 5.320 ms | −3.17% |
+
+Both comparisons showed lower aggregate CPU scheduling time after the optimization, although the magnitude of the observed reduction varied.
+
+#### 5.4 Elapsed initialization time
+
+| Component | Pilot Before | Pilot After | Subsequent Before | Subsequent After |
+|---|---:|---:|---:|---:|
+| DeviceStatusMonitor | 0.920 ms | 1.106 ms | 1.367 ms | 0.911 ms |
+| AmbientLightMonitor | 10.975 ms | 8.684 ms | 6.008 ms | 11.925 ms |
+| **Total elapsed initialization time** | **11.895 ms** | **9.790 ms** | **7.375 ms** | **12.836 ms** |
+
+| Comparison | Before | After | Observed change |
+|---|---:|---:|---:|
+| Pilot | 11.895 ms | 9.790 ms | −17.70% |
+| Subsequent comparison | 7.375 ms | 12.836 ms | +74.05% |
+
+Unlike the execution counts, elapsed initialization time was not consistently improved.
+
+This variability highlights the importance of distinguishing the elimination of redundant operations from broader performance claims.
+
+#### 5.5 Profiling logs
+
+<details>
+<summary>Perfetto query results — Before, subsequent comparison</summary>
+
+```text
+event                    executions    total_ms
+SQ.collect.dark.start    2             0.032
+SQ.collect.lux.start     2             0.029
+SQ.collect.status.start  2             0.079
+SQ.init.device           2             1.367
+SQ.init.light            2             6.008
+
+CPU scheduling time:
+SQ.init.device           2             1.367 ms
+SQ.init.light            2             4.127 ms
+
+Total initialization CPU scheduling time: 5.494 ms
+Trace integrity query: 0 rows returned
+```
+
+</details>
+
+<details>
+<summary>Perfetto query results — After, subsequent comparison</summary>
+
+```text
+event                    executions    total_ms
+SQ.collect.dark.start    1             0.015
+SQ.collect.lux.start     1             0.012
+SQ.collect.status.start  1             0.079
+SQ.init.device           1             0.911
+SQ.init.light            1            11.925
+
+CPU scheduling time:
+SQ.init.device           1             0.911 ms
+SQ.init.light            1             4.409 ms
+
+Total initialization CPU scheduling time: 5.320 ms
+Trace integrity query: 0 rows returned
+```
+
+</details>
+
+<details>
+<summary>Perfetto query results — Pilot comparison</summary>
+
+```text
+BEFORE
+Monitor initializations: 4
+Collector starts: 6
+
+SQ.init.device CPU time: 0.920 ms
+SQ.init.light CPU time:  5.506 ms
+Total CPU time:          6.426 ms
+
+AFTER
+Monitor initializations: 2
+Collector starts: 3
+
+SQ.init.device CPU time: 1.106 ms
+SQ.init.light CPU time:  4.120 ms
+Total CPU time:          5.226 ms
+
+Observed aggregate CPU time reduction: 18.67%
+```
+
+</details>
+
+---
+
+### 6. Results and analysis
+
+The primary objective of this micro-optimization was achieved.
+
+The profiling evidence confirms that:
+
+- Monitor initializations decreased from four to two.
+- Coroutine collector starts decreased from six to three.
+- The number of instrumented operations decreased from ten to five.
+- The 50% reduction in these operations was reproduced in both Before/After comparisons.
+- Aggregate CPU scheduling time within the initialization sections was lower in both comparisons.
+
+The pilot comparison showed an observed CPU scheduling time reduction of 18.67%, while the subsequent comparison showed a reduction of 3.17%.
+
+The difference between these measurements indicates that the exact temporal benefit is sensitive to experimental conditions.
+
+Elapsed initialization time was lower in the pilot comparison but higher in the subsequent comparison. Therefore, the profiling evidence does not establish a consistent reduction in initialization latency.
+
+The strongest result is the reproducible elimination of redundant work, rather than a general claim that the entire application becomes faster.
+
+Additionally, retaining only the required collection block removes duplicated observation logic during the corresponding Activity lifecycle state. The long-term cost of those collectors was not separately measured.
+
+---
+
+### 7. Conclusion
+
+The optimization successfully eliminates redundant initialization and coroutine collection logic in the Kotlin application.
+
+It reduces the number of monitor initializations and collector starts by 50%, while preserving the existing monitoring architecture and intended lifecycle behavior.
+
+Perfetto system traces provide runtime evidence of the reduced operation counts and show lower aggregate CPU scheduling time for the instrumented initialization sections in both selected comparisons.
+
+The optimization is minimal, requires no new dependencies, and has been integrated into the application's main branch.
+
+#### Limitations
+
+- The profiling experiments were performed on a Pixel 7 emulator rather than a physical Android device.
+- The host computer experienced memory limitations and occasional Android system responsiveness issues.
+- Only two correctly identified Before/After comparisons were analyzed.
+- The pilot and subsequent comparisons used different capture durations.
+- Debug builds and temporary tracing instrumentation may introduce measurement overhead.
+- Elapsed initialization time was inconsistent across comparisons.
+- Global CPU usage, memory consumption, and battery or energy consumption were not directly measured.
+
+Consequently, the reported 50% reduction applies to the measured initialization and collector-start counts. It must not be interpreted as a 50% reduction in total application CPU usage, memory consumption, or energy consumption.
+
+The observed CPU scheduling time reductions are preliminary measurements rather than statistically conclusive performance estimates.
+
+---
+
 ------------------------------------------------------------------
 
 # **Features Implementation**
