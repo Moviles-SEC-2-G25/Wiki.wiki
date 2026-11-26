@@ -68,19 +68,7 @@ I confirmed this with three independent pieces of evidence before changing anyth
 
 ### 2. Optimization strategy
 
-#### Candidates considered
-
-Before choosing, I reviewed the whole app: the five tabs, the ViewModels, repositories, caching and lists. I looked for problems whose impact I could actually **measure**, not just code patterns that look improvable.
-
-| Candidate | Real? | Measurable? | Decision |
-|---|---|---|---|
-| **Compass repaints the whole Quest Detail screen ~18×/s** | Yes (verified) | Yes — the phone lies still on a table, which is a fully reproducible scenario | **Chosen** |
-| Each pedometer reading calls `notifyListeners()` on `QuestViewModel`, rebuilding the 4 tabs that `IndexedStack` keeps mounted | Yes | Hard — needs walking during an active mission, and the event count varies between runs | Runner-up; riskier change inside a 1,700-line ViewModel |
-| Getters recomputed inside `build()` (`filteredCatalog` ×3, `completionLikelihoodByCategory` ×2, linear `questById`) | Pattern only | No — the catalogue has 13 quests, so the savings are microseconds, below frame noise | Discarded |
-| `ListView(children:)` instead of a lazy builder | Pattern only | No — 13 items | Discarded |
-| GPS check-in fixes calling `notifyListeners()` | Yes | No — the seed data has no location-verified steps, so it never runs | Discarded |
-
-#### Chosen technique: repaint isolation
+#### Technique: repaint isolation
 
 A `RepaintBoundary` gives its subtree its own compositing layer. When something inside it asks to repaint, the request stops at the boundary: only that layer is re-recorded, and the parent layer, which holds the rest of the screen, is reused unchanged in the next frame.
 
@@ -97,16 +85,12 @@ flowchart TB
   RB --> P2["Only the arrow re-painted: 6 RenderObjects"]
 ```
 
-**Why I chose this option:**
+#### Why I chose it
 
+- **It fixes a real, continuous cost.** The whole screen was repainted ~18 times per second, even while the user was only looking at it.
 - **It targets the measured cost.** Paint was the dominant phase; rebuilding was already cheap.
 - **It is minimal and safe.** One widget in one file, no new dependencies, no change in behaviour or appearance.
-- **It is objectively measurable.** DevTools reports paint time per frame, and Highlight Repaints shows the repaint area.
-
-**Alternatives I rejected for this change:**
-
-- Throttling compass events, for example ignoring heading changes under 1°, would also reduce frames, but it changes the arrow's behaviour.
-- Rewriting the arrow as a `CustomPainter` is a larger change for the same repaint scope.
+- **It is objectively measurable and reproducible.** DevTools reports paint time per frame, Highlight Repaints shows the repaint area, and the scenario (phone lying still on the same screen) can be repeated identically before and after.
 
 ---
 
