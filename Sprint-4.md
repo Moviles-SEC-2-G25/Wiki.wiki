@@ -2,6 +2,10 @@
 
 # **Micro-optimization strategies**
 
+## **Lucas Mejía**
+
+
+
 # **Features Implementation**
 | ID | Sprint | Short description | Design details |
 |---|---|---|---|
