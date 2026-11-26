@@ -1,5 +1,112 @@
 # **Value Proposition Analysis**
 
+## Original Value Proposition
+
+> For university students who want more variety in their free time but are held back by planning effort, choice overload, limited time, or social friction, Sidequests transforms available moments into small personalized challenges adapted to the user's interests and current context, making trying something new easier than planning it independently.
+
+The original value proposition of Sidequests focused on reducing the friction associated with discovering, selecting, and starting new activities. University students may have available free time but often return to familiar routines because organizing a different experience requires additional effort, planning, and decision-making.
+
+Throughout Sprints 2, 3, and 4, the application evolved from a personalized quest recommendation platform into a broader experience that supports activity discovery, execution, participation, progress tracking, and reflection.
+
+## Relationship Between the Value Proposition and the Implemented Features
+
+| Original user need | Implemented solution | Contribution to the value proposition |
+|---|---|---|
+| Reduce planning effort | Smart Picks and Instant Plan | Provides relevant, ready-to-execute activities without requiring extensive independent planning. |
+| Find relevant activities | Personalized and context-aware recommendations | Considers available time, interests, difficulty, social preferences, location, and contextual information. |
+| Reduce uncertainty before starting an activity | Quest details, estimated duration, cost, difficulty, and location | Helps users make more informed decisions before accepting a quest. |
+| Overcome repetitive routines | Recommendation diversity and contextual alternatives | Provides opportunities to discover activities outside the user's usual categories. |
+| Improve motivation and social participation | Group Challenges | Allows users to create and join shared challenges while tracking their individual progress. |
+| Reflect on previous experiences | Personal Quest History | Allows users to search, filter, and review completed, abandoned, and ongoing quests. |
+| Maintain usability under unstable connectivity | Eventual connectivity, local storage, and caching strategies | Keeps previously downloaded information accessible and refreshes it when connectivity returns. |
+| Support efficient mobile experiences | Multithreading and micro-optimizations | Reduces unnecessary processing and moves appropriate computational work away from the main UI thread. |
+
+## Evolution of the Product
+
+```mermaid
+flowchart LR
+    A["Available free time"] --> B["Personalized recommendations"]
+    B --> C["Select a Side-Quest"]
+    C --> D["Individual or group experience"]
+    D --> E["Track personal progress"]
+    E --> F["Review previous experiences"]
+    F --> G["Identify interests and future opportunities"]
+```
+
+The application now supports more stages of the user's experience. Instead of focusing exclusively on recommending activities, Sidequests also provides tools that help users participate in challenges, track their activities, and revisit their previous experiences.
+
+Personal Quest History strengthens the value proposition by allowing users to understand their own activity history. Group Challenges extends the experience by introducing a collaborative alternative for users who prefer to participate with others.
+
+These features address two additional sources of friction: difficulty maintaining motivation and difficulty organizing shared activities.
+
+## Business Questions and Data-Driven Product Decisions
+
+The Business Questions implemented throughout the project provide mechanisms for evaluating the application's functionality and identifying opportunities for improvement.
+
+| Business Question | Relationship to the value proposition |
+|---|---|
+| BQ2 — Group Challenge Module | Evaluates successful participation and the reliability of challenge creation, registration, and progress updates. |
+| BQ4 — Instant Plans | Evaluates whether ready-to-execute activities reduce the effort required to start a quest. |
+| BQ5 — Personalized Recommendations | Supports the identification of relevant activities according to user preferences and contextual information. |
+| BQ6 — Abandonment Reasons | Helps identify obstacles that prevent users from completing activities. |
+| BQ7 — Group Challenge Adoption | Provides information about the adoption and performance of group versus individual activities. |
+| BQ8 — Recommendation Diversity | Supports the evaluation of whether diverse recommendations are associated with continued engagement. |
+| BQ9 — Quest Category Performance | Identifies categories with lower completion rates and potential opportunities for improvement. |
+| BQ10 — Location-Independent Usage | Helps evaluate the relevance of activities that do not require a specific physical location. |
+| BQ12 — Sponsored Side-Quests | Supports the evaluation of sponsored content and its relationship with user acceptance and completion. |
+| BQ13 — Adaptive Difficulty | Evaluates the relationship between difficulty adaptation and quest acceptance or completion. |
+
+### Sprint 4 Validation Evidence
+
+The Group Challenges module was evaluated through functional tests involving two different user accounts.
+
+| Metric | Observed result |
+|---|---:|
+| Group challenges created | 1 |
+| Participant memberships | 2 |
+| Participants joining an existing challenge | 1 |
+| Successful challenge creation operations | 1 |
+| Successful registration operations | 1 |
+| Successful progress update operations | 5 |
+| Total successful operations | 7 |
+| Recorded operation failures | 0 |
+
+These results demonstrate that the implemented module can support shared challenges, independent participant progress, and the collection of operational telemetry.
+
+However, the results correspond to functional validation and should not be interpreted as evidence of widespread adoption or long-term user engagement.
+
+Personal Quest History was also validated by retrieving 27 quest attempts from a test account and checking search, filtering, offline access, persistent storage, and automatic refresh after reconnection.
+
+These tests provide evidence that the implemented functionalities operate under the evaluated scenarios. Additional user studies would be required to establish their impact on students' routines and motivation.
+
+## Revenue Model: Sponsored Side-Quests
+
+The proposed revenue model remains Sponsored Side-Quests.
+
+Local businesses, cultural institutions, university organizations, and event organizers could sponsor relevant activities that appear within the existing Side-Quest format.
+
+Sponsored activities should remain clearly identified and should respect the user's interests, available time, budget, location, and preferences.
+
+BQ12 supports this revenue model by comparing the acceptance and completion rates of sponsored and non-sponsored quests, including segmentation by business category and declared user interests.
+
+This information could help the team evaluate the relevance of sponsored activities and identify whether commercial content negatively affects the user experience.
+
+The revenue model is consistent with the original value proposition because users can continue accessing the core discovery experience without being required to pay for each activity.
+
+Nevertheless, commercial viability has not yet been demonstrated. Further validation would require actual sponsorship agreements, sufficient user activity, and evidence of business willingness to pay.
+
+## Final Assessment
+
+The final implementation remains aligned with the original value proposition of reducing the effort required to discover and start meaningful activities.
+
+Sprint 4 extends that proposition by introducing personal activity history, collaborative challenges, and additional data-driven mechanisms for evaluating the application.
+
+Technical strategies such as eventual connectivity, local storage, caching, multithreading, and micro-optimizations support the reliability and accessibility of the experience.
+
+The implemented functionalities and collected validation data demonstrate progress toward the proposed solution. However, long-term behavioral impact, sustained user retention, and commercial viability remain hypotheses that require further evaluation.
+
+The value proposition therefore remains focused on making it easier for university students to transform available free time into relevant, manageable, and meaningful experiences.
+
 # **Micro-optimization strategies**
 
 ## **Lucas Mejía**
