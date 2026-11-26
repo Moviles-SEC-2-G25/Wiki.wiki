@@ -4,7 +4,7 @@
 
 ## **Lucas Mejía**
 
-### **Micro-optimization: Isolating the compass repaint on Quest Detail**
+## **Micro-optimization: Isolating the compass repaint on Quest Detail**
 
 | | |
 |---|---|
@@ -21,7 +21,7 @@
 
 The Quest Detail screen shows a compass that points from the user's position to the quest's coordinates. It appears for every GPS quest (11 of the 13 quests in the catalogue have coordinates) once the user has shared their location.
 
-The arrow is driven by the `flutter_compass` plugin. On Android the plugin samples the rotation sensors every 30 ms, throttles its output to one event every 32 ms, and **emits every update without a change threshold**. The stream therefore keeps producing headings even when the phone is lying still. On the test device this produced about **18 frames per second while the user was doing nothing on the screen**.
+The arrow is driven by the `flutter_compass` plugin. When I read its Android source, I found that it samples the rotation sensors every 30 ms, throttles its output to one event every 32 ms, and **emits every update without a change threshold**. The stream therefore keeps producing headings even when the phone is lying still. On my test device this produced about **18 frames per second while I was doing nothing on the screen**.
 
 Each event goes through a `StreamBuilder` that rotates the icon with `Transform.rotate`:
 
@@ -47,11 +47,11 @@ return StreamBuilder<CompassEvent>(
 );
 ```
 
-The widget **rebuild** is already narrow: only the `StreamBuilder`'s row rebuilds, which is 4 widgets. The problem is the **repaint**. A new angle calls `markNeedsPaint()` on the `RenderTransform`, and Flutter propagates that request up the render tree until it reaches the nearest *repaint boundary*. In `QuestDetailView` that boundary is the viewport of the `SingleChildScrollView` that holds the whole screen. So, to rotate one 48 dp icon, Flutter re-recorded the paint commands of the **entire screen content** (title, description, address, stat cards, weather card, steps and buttons) on every compass event.
+The widget **rebuild** is already narrow: only the `StreamBuilder`'s row rebuilds, which is 4 widgets. The problem I found is the **repaint**. A new angle calls `markNeedsPaint()` on the `RenderTransform`, and Flutter propagates that request up the render tree until it reaches the nearest *repaint boundary*. In `QuestDetailView` that boundary is the viewport of the `SingleChildScrollView` that holds the whole screen. So, to rotate one 48 dp icon, Flutter re-recorded the paint commands of the **entire screen content** (title, description, address, stat cards, weather card, steps and buttons) on every compass event.
 
-We confirmed this with three independent pieces of evidence before changing anything:
+I confirmed this with three independent pieces of evidence before changing anything:
 
-1. **Highlight Repaints (DevTools, debug mode).** Flutter draws a coloured border around every layer that repaints, and changes the colour each time it repaints. In two consecutive screenshots, the border around the whole screen content has changed colour, so the whole screen is repainting.
+1. **Highlight Repaints (DevTools, debug mode).** Flutter draws a coloured border around every layer that repaints, and changes the colour each time it repaints. In two consecutive screenshots I took, the border around the whole screen content has changed colour, so the whole screen is repainting.
 
 <table>
   <tr>
@@ -60,9 +60,9 @@ We confirmed this with three independent pieces of evidence before changing anyt
   </tr>
 </table>
 
-2. **Performance view (DevTools, profile mode).** The paint phase took **2.40 ms of the 3.81 ms** that the UI thread spent per frame (63 %), while the build phase took only 0.30 ms (8 %). See section 5 for the full numbers.
+2. **Performance view (DevTools, profile mode).** The paint phase took **2.40 ms of the 3.81 ms** that the UI thread spent per frame (63 %), while the build phase took only 0.30 ms (8 %). Section 5 has the full numbers.
 
-3. **Render-pipeline probe (widget test).** We mounted the real `QuestDetailView` and fed it 100 compass events. Per event, **4 widgets were rebuilt but 168 of the 221 RenderObjects on the screen were repainted**.
+3. **Render-pipeline probe (widget test).** I mounted the real `QuestDetailView` and fed it 100 compass events. Per event, **4 widgets were rebuilt but 168 of the 221 RenderObjects on the screen were repainted**.
 
 ---
 
@@ -70,7 +70,7 @@ We confirmed this with three independent pieces of evidence before changing anyt
 
 #### Candidates considered
 
-Before choosing, we reviewed the whole app: the five tabs, the ViewModels, repositories, caching and lists. We looked for problems whose impact could actually be **measured**, not just code patterns that look improvable.
+Before choosing, I reviewed the whole app: the five tabs, the ViewModels, repositories, caching and lists. I looked for problems whose impact I could actually **measure**, not just code patterns that look improvable.
 
 | Candidate | Real? | Measurable? | Decision |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Before choosing, we reviewed the whole app: the five tabs, the ViewModels, repos
 
 A `RepaintBoundary` gives its subtree its own compositing layer. When something inside it asks to repaint, the request stops at the boundary: only that layer is re-recorded, and the parent layer, which holds the rest of the screen, is reused unchanged in the next frame.
 
-The boundary must go **directly above** `Transform.rotate`, because the rotating `RenderTransform` is the node that calls `markNeedsPaint()`.
+I placed the boundary **directly above** `Transform.rotate`, because the rotating `RenderTransform` is the node that calls `markNeedsPaint()`.
 
 <!-- 📊 DIAGRAM: GitHub renders Mermaid blocks. If your wiki doesn't, delete this block. -->
 ```mermaid
@@ -97,13 +97,13 @@ flowchart TB
   RB --> P2["Only the arrow re-painted: 6 RenderObjects"]
 ```
 
-**Why this option:**
+**Why I chose this option:**
 
-- **Targets the measured cost.** Paint was the dominant phase; rebuilding was already cheap.
-- **Minimal and safe.** One widget in one file, no new dependencies, no change in behaviour or appearance.
-- **Objectively measurable.** Paint time is reported per frame by DevTools, and the repaint area is visible with Highlight Repaints.
+- **It targets the measured cost.** Paint was the dominant phase; rebuilding was already cheap.
+- **It is minimal and safe.** One widget in one file, no new dependencies, no change in behaviour or appearance.
+- **It is objectively measurable.** DevTools reports paint time per frame, and Highlight Repaints shows the repaint area.
 
-**Alternatives rejected for this change:**
+**Alternatives I rejected for this change:**
 
 - Throttling compass events, for example ignoring heading changes under 1°, would also reduce frames, but it changes the arrow's behaviour.
 - Rewriting the arrow as a `CustomPainter` is a larger change for the same repaint scope.
@@ -112,7 +112,7 @@ flowchart TB
 
 ### 3. Implementation
 
-The whole change is wrapping the rotating arrow in a `RepaintBoundary`:
+My whole change is wrapping the rotating arrow in a `RepaintBoundary`:
 
 ```dart
 // lib/view/widgets/quest_compass.dart — AFTER
@@ -136,7 +136,7 @@ return Row(
 
 <!-- 📷 OPTIONAL IMAGE: a screenshot of the GitHub diff of quest_compass.dart (after you commit) can go here. -->
 
-**Verification:**
+**How I verified it:**
 
 - `flutter analyze` reports no new issues.
 - All 904 existing tests pass.
@@ -148,30 +148,30 @@ return Row(
 
 #### Tools
 
-- **Flutter DevTools, Performance view, profile mode** (`flutter run --profile`). This is the main timing measurement. Profile mode is AOT-compiled like release builds but keeps the timeline, so the numbers represent real performance. Debug mode is not used for timing.
-- **Flutter DevTools, Highlight Repaints, debug mode** (`flutter run`, Flutter Inspector). This is the visual evidence of the repaint area.
+- **Flutter DevTools, Performance view, profile mode** (`flutter run --profile`). I used it for the main timing measurement. Profile mode is AOT-compiled like release builds but keeps the timeline, so the numbers represent real performance. I did not use debug mode for timing.
+- **Flutter DevTools, Highlight Repaints, debug mode** (`flutter run`, Flutter Inspector). I used it for the visual evidence of the repaint area.
 - **Analysis of the DevTools export.**
   - The exported JSON contains the per-frame UI and raster times (`flutterFrames`) and the full Perfetto timeline (`traceBinary`).
-  - A small Node.js script decodes the timeline and matches every frame to the framework phases that ran inside it: `BUILD`, `LAYOUT`, `PAINT` and `COMPOSITING`.
-  - It then computes average, p50, p90 and p99 for each phase.
+  - I wrote a small Node.js script that decodes the timeline and matches every frame to the framework phases that ran inside it: `BUILD`, `LAYOUT`, `PAINT` and `COMPOSITING`.
+  - The script then computes average, p50, p90 and p99 for each phase.
 - **Render-pipeline probe** (complementary, deterministic).
-  - A `flutter_test` widget test mounts the real `QuestDetailView` with a GPS quest and a known user position.
+  - I wrote a `flutter_test` widget test that mounts the real `QuestDetailView` with a GPS quest and a known user position.
   - It injects 100 headings through the plugin's real `EventChannel` (mocked) and counts work using Flutter's own debug hooks: `debugOnRebuildDirtyWidget` for rebuilds and `debugOnProfilePaint` for painted RenderObjects.
   - It counts work, not time, so it is independent of the device.
 
 #### Scenario (identical before and after)
 
-1. Same phone, same build configuration. The only difference between the two runs is the change described above.
-2. Sign in, enable location ("Activar ubicación" in the *Cerca* tab), and open **"Explore the Botanical Garden"**.
-3. Scroll until the compass ("Sigue la flecha") is visible.
-4. Put the phone **flat and still on a table**, then wait about 5 s.
-5. In DevTools → Performance, with *Enhance Tracing* off: **Clear all** → record for **~20 s** → pause → **Export**.
-6. For the visual evidence, repeat in debug mode with **Highlight Repaints** on and take two screenshots on the phone about 1 s apart.
+1. I used the same phone and the same build configuration. The only difference between the two runs is the change described above.
+2. I signed in, enabled location ("Activar ubicación" in the *Cerca* tab), and opened **"Explore the Botanical Garden"**.
+3. I scrolled until the compass ("Sigue la flecha") was visible.
+4. I put the phone **flat and still on a table** and waited about 5 s.
+5. In DevTools → Performance, with *Enhance Tracing* off, I pressed **Clear all**, recorded for **~20 s**, paused and pressed **Export**.
+6. For the visual evidence, I repeated the scenario in debug mode with **Highlight Repaints** on and took two screenshots on the phone about 1 s apart.
 
 #### Notes on the data
 
 - The frame rate is set by the compass stream, not by the app: 17.7 fps before and 18.2 fps after, so both runs had the same workload.
-- The timeline embedded in each export did not cover the first ~2 s of the recording. Phase statistics therefore use the 321 (before) and 285 (after) frames that the trace covers. Frame-level UI and raster statistics use all recorded frames.
+- The timeline embedded in each export did not cover the first ~2 s of the recording, so I computed the phase statistics over the 321 (before) and 285 (after) frames that the trace covers. Frame-level UI and raster statistics use all recorded frames.
 
 ---
 
@@ -306,7 +306,7 @@ Top painted RenderObject types per event:
 </details>
 
 <details>
-<summary>Code supporting the measurement — how the probe counts work</summary>
+<summary>Code supporting the measurement — how my probe counts work</summary>
 
 ```dart
 // Flutter's own debug hooks: called for every widget rebuilt and every
@@ -324,7 +324,7 @@ for (var i = 1; i <= 100; i++) {
 
 **Raw evidence:**
 
-- [`before_profile.zip`](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/micro-optimizations-lucas/before_profile.zip) and [`after_profile.zip`](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/micro-optimizations-lucas/after_profile.zip): the DevTools exports, zipped. Unzip them and open them in DevTools → Performance → Import.
+- [`before_profile.zip`](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/micro-optimizations-lucas/before_profile.zip) and [`after_profile.zip`](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/micro-optimizations-lucas/after_profile.zip): my DevTools exports, zipped. Unzip them and open them in DevTools → Performance → Import.
 - [`analyze_devtools.js`](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/micro-optimizations-lucas/analyze_devtools.js): the export analysis script (`node analyze_devtools.js <export.json>`).
 - [`compass_probe_test.dart`](https://github.com/Moviles-SEC-2-G25/Wiki/blob/main/assets/micro-optimizations-lucas/compass_probe_test.dart): the probe (`flutter test <path>` from the app's root).
 
@@ -332,19 +332,19 @@ for (var i = 1; i <= 100; i++) {
 
 ### 6. Results and analysis
 
-- **The optimization did what it was designed to do.**
+- **The optimization did what I designed it to do.**
   - The paint phase dropped from **2.40 ms to 0.34 ms per frame (−85.9 %)**.
   - The number of RenderObjects repainted per compass update dropped from **168 to 6 (−96.4 %)**.
   - Highlight Repaints shows the repaint area shrinking from the whole screen to the arrow.
-- **The saving is attributable to the change.**
+- **The saving is attributable to my change.**
   - Total UI-thread time per frame fell by **2.12 ms** on average (3.81 → 1.69 ms, −55.6 %), and **2.06 ms of it, about 97 %, came from the paint phase alone**, the phase the change targets.
   - Build, layout and compositing stayed essentially the same. The small differences are within run-to-run noise: layout's average moves because of a few occasional relayout frames, while its median is identical.
   - The improvement holds at every percentile: p50 −57 %, p90 −49 %, p99 −48 %. It is a consistent shift, not the effect of a few outliers.
 - **Practical meaning.**
   - While the compass is on screen, the UI thread was busy about **67 ms of every second** before (356 frames × 3.81 ms over 20.1 s) and about **31 ms** after (346 × 1.69 ms over 19.0 s).
   - That frees roughly **36 ms per second (−54 %)** of main-isolate time for gestures, scrolling, animations and other app work, and means less CPU work for the same visual result.
-- **Raster time did not change** (average +1.1 %, median −2.6 %). This is expected: with Impeller, the GPU thread draws the full layer tree every frame, and there is no raster cache for the unchanged part of the screen to take advantage of. The optimization reduces CPU work on the UI thread, not GPU work.
-- **Slow frames.** Each run had exactly one frame over 16.7 ms (21.6 ms before, 78.2 ms after, both in raster). Both happened in the first ~2 s after pressing *Clear all* and fall outside the timeline included in the exports, so their cause cannot be attributed. They are reported for transparency but are not used in the conclusions; we rely on averages and percentiles instead of max values.
+- **Raster time did not change** (average +1.1 %, median −2.6 %). I expected this: with Impeller, the GPU thread draws the full layer tree every frame, and there is no raster cache for the unchanged part of the screen to take advantage of. The optimization reduces CPU work on the UI thread, not GPU work.
+- **Slow frames.** Each run had exactly one frame over 16.7 ms (21.6 ms before, 78.2 ms after, both in raster). Both happened in the first ~2 s after I pressed *Clear all* and fall outside the timeline included in the exports, so I cannot attribute their cause. I report them for transparency but don't use them in my conclusions; I rely on averages and percentiles instead of max values.
 
 ---
 
@@ -354,11 +354,11 @@ A single `RepaintBoundary` in the right place halved the UI-thread cost of every
 
 **Limitations:**
 
-- **Efficiency, not visible smoothness.** Frames were already well within the 16.7 ms budget before the change (UI p99 of 7.1 ms), so the user does not see a difference. The value is lower CPU usage and more headroom on the UI thread. Energy use was not measured directly.
+- **Efficiency, not visible smoothness.** Frames were already well within the 16.7 ms budget before the change (UI p99 of 7.1 ms), so the user does not see a difference. The value is lower CPU usage and more headroom on the UI thread. I did not measure energy use directly.
 - **Scope.** It only applies while the compass is on screen: GPS quests, with location shared.
-- **Raster cost is unchanged** under Impeller, and **the number of frames is unchanged** (~18 fps, set by the sensor stream). A complementary next step would be to ignore heading changes smaller than ~1°, which would remove most frames when the phone is still. It was left out because it changes the arrow's behaviour.
+- **Raster cost is unchanged** under Impeller, and **the number of frames is unchanged** (~18 fps, set by the sensor stream). A complementary next step would be to ignore heading changes smaller than ~1°, which would remove most frames when the phone is still. I left it out because it changes the arrow's behaviour.
 - **One extra compositing layer.** `RepaintBoundary` is not free: it pays off here because the arrow changes ~18 times per second while the rest of the screen stays static. Placing boundaries everywhere would add layers without benefit.
-- **One device.** Absolute numbers depend on the device (Honor ALT-LX3, Android 14). The relative change in paint work, measured by the probe, is device-independent.
+- **One device.** Absolute numbers depend on my test device (Honor ALT-LX3, Android 14). The relative change in paint work, measured by the probe, is device-independent.
 
 ------------------------------------------------------------------
 
