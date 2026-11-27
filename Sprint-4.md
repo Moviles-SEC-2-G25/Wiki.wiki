@@ -81,6 +81,12 @@ Personal Quest History was also validated by retrieving 27 quest attempts from a
 
 On physical Android hardware, Attempt Evidence reopened a previously uploaded photo from its local copy in airplane mode, including after the app process was restarted. The photo stayed visible when connectivity returned, and the offline notice cleared. BQ11's PostgreSQL aggregation and dashboard were validated with synthetic data. Field measurements from a Bogotá weekend are pending.
 
+Social comfort personalization (BQ14, Kotlin) was validated on a Samsung Galaxy S21 FE (SM-G990E, Android 15) with a real account. The view loaded the account's history (solo quests: 5 finished, 2 left). Choosing **Low** with **Adapt my Smart Picks** on made Explore show "Adapted to your social comfort (Low)", and the server returned only solo quests. After the app was force-stopped and reopened, the level was still Low. In airplane mode, the view showed the offline notice and "Showing your saved history", changing to **Medium** applied immediately, and 2 analytics events were shown as waiting for internet. About 6 seconds after reconnecting, the history refreshed, the offline notices disappeared and the pending events dropped to 0 (`TelemetryUploadWorker` finished with `SUCCESS`).
+
+| Online | Airplane mode |
+|---|---|
+| <img src="images/carlos-s4/social-comfort-online.png" width="260"> | <img src="images/carlos-s4/social-comfort-offline.png" width="260"> |
+
 These tests provide evidence that the implemented functionalities operate under the evaluated scenarios. Additional user studies would be required to establish their impact on students' routines and motivation.
 
 ## Revenue Model: Sponsored Side-Quests
