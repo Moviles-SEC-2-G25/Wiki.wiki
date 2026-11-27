@@ -83,9 +83,13 @@ On physical Android hardware, Attempt Evidence reopened a previously uploaded ph
 
 Social comfort personalization (BQ14, Kotlin) was validated on a Samsung Galaxy S21 FE (SM-G990E, Android 15) with a real account. The view loaded the account's history (solo quests: 5 finished, 2 left). Choosing **Low** with **Adapt my Smart Picks** on made Explore show "Adapted to your social comfort (Low)", and the server returned only solo quests. After the app was force-stopped and reopened, the level was still Low. In airplane mode, the view showed the offline notice and "Showing your saved history", changing to **Medium** applied immediately, and 2 analytics events were shown as waiting for internet. About 6 seconds after reconnecting, the history refreshed, the offline notices disappeared and the pending events dropped to 0 (`TelemetryUploadWorker` finished with `SUCCESS`).
 
-| Online | Airplane mode |
-|---|---|
-| <img src="images/carlos-s4/social-comfort-online.png" width="260"> | <img src="images/carlos-s4/social-comfort-offline.png" width="260"> |
+| Entry from Profile | Low + adaptation on | Smart Picks adapted |
+|---|---|---|
+| <img src="images/carlos-s4/profile-entry.png" width="240"> | <img src="images/carlos-s4/social-comfort-low-adapted.png" width="240"> | <img src="images/carlos-s4/smart-picks-adapted.png" width="240"> |
+
+| Online (real history) | Airplane mode (saved history, 2 events waiting) | After reconnecting (pending events = 0) |
+|---|---|---|
+| <img src="images/carlos-s4/social-comfort-online.png" width="240"> | <img src="images/carlos-s4/social-comfort-offline.png" width="240"> | <img src="images/carlos-s4/social-comfort-reconnected.png" width="240"> |
 
 These tests provide evidence that the implemented functionalities operate under the evaluated scenarios. Additional user studies would be required to establish their impact on students' routines and motivation.
 
@@ -1181,6 +1185,12 @@ rows after run=500 · 200 inserts · total 50.1 ms · avg 250 µs · median 173 
 rows after run=500 · 200 inserts · total 31.8 ms · avg 158 µs · median 131 µs · p95 227 µs · max 888 µs
 rows after run=500 · 200 inserts · total 37.3 ms · avg 186 µs · median 126 µs · p95 225 µs · max 7573 µs
 ```
+
+#### In-app result (Profile → BQ1 debug card → "Run SQLite queue benchmark", same phone)
+
+| Before (`c0dcafb`) | After (`2d8ac04`) |
+|---|---|
+| <img src="images/carlos-s4/benchmark-before.png" width="360"> | <img src="images/carlos-s4/benchmark-after.png" width="360"> |
 
 ### 6. Results and analysis
 
