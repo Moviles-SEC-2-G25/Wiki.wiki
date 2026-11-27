@@ -1461,3 +1461,8 @@ Batching the two statements into one transaction, replacing the sort-based trim 
 | CA10 | 4 | In-memory LRU keyed by a content fingerprint | Kotlin Social comfort (F55): `SocialComfortInsightsCache` keeps up to 8 computed insights, protected by a `Mutex`. The key is a fingerprint of the account, every attempt's id and status, and the exposure of every quest. | Opening the view again, or returning to it after a reconnection with the same history, skips the classification. Because the key changes whenever the history or the catalogue changes, a cache hit can never be stale. |
 | CA11 | 4 | Size-limited decoding and byte-bounded in-memory LRU cache | **Kotlin Attempt Evidence:** `EvidenceThumbnails` keys each cached bitmap by image source and requested dimensions, counts decoded allocation bytes, and caps the cache at 8 MiB. | Reopened previews reuse a decoded bitmap when it is still cached. Size-limited decoding reduces each preview's allocation, and LRU eviction bounds the total thumbnail memory. |
 | CA12 | 4 |  |  |  |
+
+_____
+# ethics video
+https://www.youtube.com/watch?v=oXaCINTfyNE
+____
