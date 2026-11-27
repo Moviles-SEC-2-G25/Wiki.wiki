@@ -1056,8 +1056,6 @@ Both versions opened and closed the same local photo three times on a Xiaomi 231
 
 Per-bitmap allocation fell by **93.87%**. The single optimized decode was **54.04%** faster than the baseline median in this trial. Profiler shows process-wide memory, while the allocation comparison uses the bitmap measurements in Logcat. The cache-hit times measure only the lookup. This single-device test supports a comparison of these specific preview operations.
 
-![Android Studio Profiler before thumbnail optimization](URL_PROFILER_BEFORE)
-
 *Before — full-resolution photo decoding on each open.*
 
 <img width="1302" height="588" alt="evidencias-medicion-base-profiler" src="https://github.com/user-attachments/assets/e62c99ee-c98c-4640-8025-b144529d88f3" />
@@ -1065,6 +1063,8 @@ Per-bitmap allocation fell by **93.87%**. The single optimized decode was **54.0
 *After — size-limited thumbnail decoding and reuse on subsequent opens.*
 
 <img width="1302" height="588" alt="evidencias-medicion-optimizada-profiler" src="https://github.com/user-attachments/assets/60413b54-9169-4634-a9e9-67e3b3468564" />
+
+[Kotlin implementation and verification](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/95)
 
 ------------------------------------------------------------------
 
