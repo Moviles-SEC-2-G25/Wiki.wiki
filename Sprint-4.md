@@ -1069,6 +1069,127 @@ Per-bitmap allocation fell by **93.87%**. The single optimized decode was **54.0
 
 ------------------------------------------------------------------
 
+## Carlos Poveda — SQLite telemetry queue: one transaction per event and index-based trim (Kotlin)
+
+### 1. Problem identification
+
+`TelemetryStore` is the SQLite queue behind BQ1 resume/failure telemetry, crash records and the Sprint 4 BQ14 events. Every event is written there first and uploaded later by `TelemetryUploadWorker`. The queue is capped at 500 rows.
+
+Reviewing `TelemetryStore.insert` showed two inefficiencies:
+
+1. The insert and the trim ran as **two statements in two implicit transactions**, so every event paid for two journal commits.
+2. The trim sorted the **whole table on every insert**, even when there was nothing to delete:
+
+```sql
+DELETE FROM pending_events
+WHERE id NOT IN (SELECT id FROM pending_events ORDER BY id DESC LIMIT 500)
+```
+
+The cost is highest exactly when the phone has been offline for a long time and the queue is close to its 500-row cap.
+
+### 2. Optimization strategy
+
+| Technique | Change |
+|---|---|
+| Batching writes in one transaction | Insert + trim inside `beginTransactionNonExclusive()` → one commit per event instead of two |
+| Index-based range delete | Ids are `AUTOINCREMENT`, so after inserting `newId` every row with `id <= newId - 500` is older than the newest 500. That is a primary-key range lookup instead of a full sort. The rule lives in `TelemetryRetention` and is unit tested. |
+| Write-ahead logging | `setWriteAheadLoggingEnabled(true)`: commits append to the WAL, and the upload worker can read while the app writes |
+
+Behaviour is unchanged: at most the 500 newest events stay queued.
+
+### 3. Implementation
+
+**Before** (`c0dcafb`):
+
+```kotlin
+val id = writableDatabase.insert(TABLE, null, values)
+trimTo(MAX_ROWS)   // DELETE ... WHERE id NOT IN (SELECT ... ORDER BY id DESC LIMIT 500)
+return id
+```
+
+**After** (`2d8ac04`):
+
+```kotlin
+val db = writableDatabase
+db.beginTransactionNonExclusive()
+try {
+    val id = db.insert(TABLE, null, values)
+    TelemetryRetention.deleteUpToId(id, MAX_ROWS)?.let { maxIdToDelete ->
+        db.delete(TABLE, "id <= ?", arrayOf(maxIdToDelete.toString()))
+    }
+    db.setTransactionSuccessful()
+    return id
+} finally {
+    db.endTransaction()
+}
+```
+
+```kotlin
+object TelemetryRetention {
+    fun deleteUpToId(newId: Long, maxRows: Int): Long? {
+        require(maxRows > 0)
+        if (newId <= 0) return null
+        return (newId - maxRows).takeIf { it > 0 }
+    }
+}
+```
+
+[Pull request #100](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/100) · tests: `TelemetryRetentionTest`, `TelemetryStoreBenchmarkTest`.
+
+### 4. Profiling methodology
+
+- **Device:** Samsung Galaxy S21 FE (SM-G990E), Android 15, debug build, connected by USB.
+- **Tool:** `TelemetryStoreBenchmark` (debug builds only) uses its own database file, so the real queue is never touched. It fills the queue to the 500-row cap, so every measured insert has to trim (the worst realistic case), and then times **200 inserts** with `SystemClock.elapsedRealtimeNanos()`. Results go to Logcat (tag `TelemetryBench`) and to the BQ1 debug card in Profile.
+- **Trace sections:** every insert is wrapped in a `TelemetryStore.insert` trace section, visible in Android Studio Profiler → System Trace.
+- **Scenario:** the same phone runs the baseline commit `c0dcafb` (measurement only, original code) and the optimized commit `2d8ac04`, **5 runs each**, back to back.
+
+### 5. Before and after comparison (mean of 5 runs, 200 inserts each)
+
+| Metric | Before (`c0dcafb`) | After (`2d8ac04`) | Change |
+|---|---:|---:|---:|
+| Total time for 200 inserts | 196.9 ms | 43.8 ms | **−77.8%** |
+| Average insert | 984 µs | 218 µs | **−77.8%** |
+| Median insert | 936 µs | 158 µs | **−83.2%** |
+| p95 insert | 1,210 µs | 306 µs | **−74.7%** |
+| Max insert | 4,609 µs | 4,139 µs | −10.2% (noisy) |
+| Rows left in the queue | 500 | 500 | same behaviour |
+
+#### Profiling logs (Logcat, tag `TelemetryBench`)
+
+Before:
+
+```
+rows after run=500 · 200 inserts · total 206.2 ms · avg 1031 µs · median 874 µs · p95 1320 µs · max 11896 µs
+rows after run=500 · 200 inserts · total 196.5 ms · avg 982 µs · median 935 µs · p95 1183 µs · max 6544 µs
+rows after run=500 · 200 inserts · total 183.9 ms · avg 919 µs · median 910 µs · p95 1008 µs · max 1509 µs
+rows after run=500 · 200 inserts · total 199.4 ms · avg 996 µs · median 981 µs · p95 1256 µs · max 1627 µs
+rows after run=500 · 200 inserts · total 198.7 ms · avg 993 µs · median 979 µs · p95 1282 µs · max 1468 µs
+```
+
+After:
+
+```
+rows after run=500 · 200 inserts · total 49.7 ms · avg 248 µs · median 189 µs · p95 346 µs · max 3265 µs
+rows after run=500 · 200 inserts · total 50.1 ms · avg 250 µs · median 169 µs · p95 370 µs · max 4099 µs
+rows after run=500 · 200 inserts · total 50.1 ms · avg 250 µs · median 173 µs · p95 360 µs · max 4872 µs
+rows after run=500 · 200 inserts · total 31.8 ms · avg 158 µs · median 131 µs · p95 227 µs · max 888 µs
+rows after run=500 · 200 inserts · total 37.3 ms · avg 186 µs · median 126 µs · p95 225 µs · max 7573 µs
+```
+
+### 6. Results and analysis
+
+Each event is now about **4.5× cheaper to store** (average 984 → 218 µs). The typical case (median) improves the most because the original trim sorted 500 rows on every call, and the new range delete touches only the primary-key index. The p95 improvement shows that the slow tail is also lower.
+
+The **maximum** barely changes and varies between runs (889 µs to 7.6 ms after the change). Those isolated spikes come from occasional filesystem syncs and WAL checkpoints, which the optimization does not remove, so the max is not used as evidence.
+
+### 7. Conclusion
+
+Batching the two statements into one transaction, replacing the sort-based trim with an index range delete, and enabling WAL reduced the cost of storing a telemetry event by about **78% on a physical phone**, without changing what is stored. The gain matters most when the phone has been offline for a long time, which is exactly when the queue is full and events keep arriving.
+
+**Limitations:** single device, debug build, 5 runs per version. The benchmark measures the storage operation in isolation, not total app CPU or battery use.
+
+---
+
 # **Features Implementation**
 | ID | Sprint | Short description | Design details |
 |---|---|---|---|
