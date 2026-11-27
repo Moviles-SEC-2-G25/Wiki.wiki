@@ -1056,8 +1056,6 @@ The observed CPU scheduling time reductions are preliminary measurements rather 
 
 ## Lex Betancourt — Attempt Evidence thumbnail decoding and caching (Kotlin)
 
----
-
 ### 1. Problem identification
 
 The **Attempt Evidence** screen in Mission History displays a preview of each photo. The baseline decoded the entire JPEG every time the preview was opened. The photo used for profiling was 3000 × 4000 pixels and its decoded bitmap occupied **48,000,000 bytes**, even though the preview displayed it in a smaller area. Reopening it repeated the same decoding and allocation.
@@ -1157,8 +1155,6 @@ Decoding at the preview size lowers the initial allocation, and caching avoids r
 ------------------------------------------------------------------
 
 ## Carlos Poveda — SQLite telemetry queue: one transaction per event and index-based trim (Kotlin)
-
----
 
 ### 1. Problem identification
 
