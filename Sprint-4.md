@@ -79,7 +79,7 @@ However, the results correspond to functional validation and should not be inter
 
 Personal Quest History was also validated by retrieving 27 quest attempts from a test account and checking search, filtering, offline access, persistent storage, and automatic refresh after reconnection.
 
-On physical Android hardware, Attempt Evidence reopened a previously uploaded photo from its local copy in airplane mode, including after the app process was restarted. The photo stayed visible when connectivity returned, and the offline notice cleared. BQ11's PostgreSQL aggregation and dashboard were validated with synthetic data. Field measurements from a Bogotá weekend are pending.
+**Attempt Evidence (F54, Kotlin)** was validated on a physical Android device. A previously uploaded photo reopened from its local copy in airplane mode after the app process was restarted. The photo stayed visible when connectivity returned, and the offline notice cleared.
 
 Social comfort personalization (BQ14, Kotlin) was validated on a Samsung Galaxy S21 FE (SM-G990E, Android 15) with a real account. The view loaded the account's history (solo quests: 5 finished, 2 left). Choosing **Low** with **Adapt my Smart Picks** on made Explore show "Adapted to your social comfort (Low)", and the server returned only solo quests. After the app was force-stopped and reopened, the level was still Low. In airplane mode, the view showed the offline notice and "Showing your saved history", changing to **Medium** applied immediately, and 2 analytics events were shown as waiting for internet. About 6 seconds after reconnecting, the history refreshed, the offline notices disappeared and the pending events dropped to 0 (`TelemetryUploadWorker` finished with `SUCCESS`).
 
@@ -1052,30 +1052,89 @@ The observed CPU scheduling time reductions are preliminary measurements rather 
 
 ## Lex Betancourt — Attempt Evidence thumbnail decoding and caching (Kotlin)
 
-Each preview initially decoded the full-resolution photo. The optimized Kotlin implementation decodes dimensions appropriate for the preview, performs the decode off the main thread, and reuses decoded thumbnails in an in-memory LRU cache capped at 8 MiB. The full-screen viewer still has access to the original evidence.
+### 1. Problem identification
 
-### Measurement setup
+The **Attempt Evidence** screen in Mission History displays a preview of each photo. The baseline decoded the entire JPEG every time the preview was opened. The photo used for profiling was 3000 × 4000 pixels and its decoded bitmap occupied **48,000,000 bytes**, even though the preview displayed it in a smaller area. Reopening it repeated the same decoding and allocation.
 
-Both versions opened and closed the same local photo three times on a Xiaomi 23129RA5FL running Android 13, using the same completed **Explore the Botanical Garden** attempt. Android Studio Profiler recorded Java/Kotlin allocations in Full mode. The `SidequestsEvidence` Logcat entries measured dimensions, per-bitmap allocation, decode duration and cache lookup duration. The baseline was `02426a0` and the optimized build was `0926163`. The comparison preceded the visual redesign.
+### 2. Optimization strategy
 
-| Measurement | Baseline | Optimized |
-|---|---:|---:|
-| Decoded dimensions | 3000 × 4000 | 743 × 990 |
-| Per-bitmap allocation | 48,000,000 bytes | 2,942,280 bytes |
-| Decode time | 138.86 ms median (3 decodes) | 63.82 ms (1 decode) |
-| Preview reopens | 2 further full-size decodes | 2 cache hits (0.126 ms and 0.127 ms for lookup) |
+**Decode at the preview size.** The preview requests a bitmap that fits its display bounds and keeps the original aspect ratio. Decoding fewer pixels lowers the bitmap allocation on the first open. The original JPEG remains available to the full-screen viewer.
 
-Per-bitmap allocation fell by **93.87%**. The single optimized decode was **54.04%** faster than the baseline median in this trial. Profiler shows process-wide memory, while the allocation comparison uses the bitmap measurements in Logcat. The cache-hit times measure only the lookup. This single-device test supports a comparison of these specific preview operations.
+**Reuse previews in a byte-bounded LRU cache.** Reopening the same photo at the same size can reuse its decoded bitmap. The cache holds up to **8 MiB** of decoded thumbnails, charges each entry by its actual allocation, and evicts the least recently used entries as needed. It belongs to the account's Mission History route and is released when that route closes.
 
-*Before — full-resolution photo decoding on each open.*
+### 3. Implementation
 
-<img width="1302" height="588" alt="evidencias-medicion-base-profiler" src="https://github.com/user-attachments/assets/e62c99ee-c98c-4640-8025-b144529d88f3" />
+#### Before
 
-*After — size-limited thumbnail decoding and reuse on subsequent opens.*
+`BaselineEvidencePhoto` in `AttemptEvidenceScreen.kt` decoded the original file on `Dispatchers.IO`. Each open ran the decode again.
 
-<img width="1302" height="588" alt="evidencias-medicion-optimizada-profiler" src="https://github.com/user-attachments/assets/60413b54-9169-4634-a9e9-67e3b3468564" />
+```kotlin
+val bitmap = decodeOriginalEvidence(File(photo.localPath))
+```
 
-[Kotlin implementation and verification](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/95)
+#### After
+
+`EvidenceThumbnails` checks the cache by image source and requested dimensions. On a miss it decodes on `Dispatchers.IO`, then stores the result. Android 9 and later use `ImageDecoder.setTargetSize`. Older versions sample with `BitmapFactory` and scale to the fitted dimensions if needed.
+
+```kotlin
+private val cache = object : LruCache<Key, Bitmap>(8 * 1024 * 1024) {
+    override fun sizeOf(key: Key, value: Bitmap): Int = value.allocationByteCount
+}
+```
+
+```kotlin
+return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+    val (w, h) = fittedSize(info.size.width, info.size.height, width, height)
+    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+    decoder.setTargetSize(w, h)
+}
+```
+
+[Baseline code](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/blob/02426a0633e6131a086e0e98ba46105c4bec82f0/app/src/main/java/com/sidequests/app/ui/AttemptEvidenceScreen.kt) · [Optimized code](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/blob/0926163aeb3f6f876b2bee50c2bc3ebd68bd7d8a/app/src/main/java/com/sidequests/app/ui/EvidenceThumbnails.kt) · [Integrated Kotlin PR](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/95)
+
+### 4. Profiling methodology
+
+- **Device** — Xiaomi 23129RA5FL, Android 13, connected by USB.
+- **Profiler** — Android Studio **Track Memory Consumption (Java/Kotlin Allocations)**, Full mode, for process-wide allocation context.
+- **Instrumentation** — Logcat tag `SidequestsEvidence` records bitmap dimensions, allocated bytes and decode time. On a cache hit it records lookup time.
+- **Scenario** — Open and close the same local photo from **Explore the Botanical Garden** three times per build. The baseline is `02426a0` and the optimized build is `0926163`. Both recordings precede the visual redesign.
+
+### 5. Before and after comparison
+
+| Metric | Before (`02426a0`) | After (`0926163`) | Observed change |
+|---|---:|---:|---|
+| Decoded dimensions | 3000 × 4000 | 743 × 990 | Bitmap fitted to the preview |
+| Allocated bytes per decoded bitmap | 48,000,000 | 2,942,280 | **93.87% less** |
+| Decode time | 138.86 ms median (3 decodes) | 63.82 ms (1 decode) | **54.04% lower in this trial** |
+| Two reopens | 2 further full-size decodes | 2 cache hits | Both reopens reused the thumbnail |
+
+#### Profiler recordings
+
+| Before — full-resolution decoding on each open | After — size-limited decode and cache reuse |
+|---|---|
+| <img src="https://github.com/user-attachments/assets/e62c99ee-c98c-4640-8025-b144529d88f3" width="360" alt="Android Studio Profiler before thumbnail optimization"> | <img src="https://github.com/user-attachments/assets/60413b54-9169-4634-a9e9-67e3b3468564" width="360" alt="Android Studio Profiler after thumbnail optimization"> |
+| [Open original screenshot](https://github.com/user-attachments/assets/e62c99ee-c98c-4640-8025-b144529d88f3) | [Open original screenshot](https://github.com/user-attachments/assets/60413b54-9169-4634-a9e9-67e3b3468564) |
+
+#### Profiling logs (`SidequestsEvidence`)
+
+```text
+mode=baseline width=3000 height=4000 bitmapBytes=48000000 decodeMs=116.108646
+mode=baseline width=3000 height=4000 bitmapBytes=48000000 decodeMs=138.85599
+mode=baseline width=3000 height=4000 bitmapBytes=48000000 decodeMs=165.657031
+mode=optimized cacheHit=false width=743 height=990 bitmapBytes=2942280 decodeMs=63.822292
+mode=optimized cacheHit=true width=743 height=990 bitmapBytes=2942280 lookupMs=0.126355
+mode=optimized cacheHit=true width=743 height=990 bitmapBytes=2942280 lookupMs=0.12651
+```
+
+### 6. Results and analysis
+
+The resized bitmap occupied about one sixteenth of the original bitmap's memory. That benefit applied on the first open. Both subsequent opens reused the cached bitmap, with lookup times of about 0.13 ms each. The cache-hit timings cover the in-memory lookup only. The allocation comparison comes from Logcat because the Profiler charts include the memory of the whole process and the recordings have different lengths.
+
+### 7. Conclusion
+
+Decoding at the preview size lowers the initial allocation, and caching avoids repeating that work when users reopen the same evidence. The change preserves the original stored photo and keeps the cache within a defined memory budget.
+
+**Limitations** — One local photo on one physical device, with one optimized decode. The timing is specific to the measured preview operation. Full-screen rendering, remote downloads and total screen latency were outside the benchmark.
 
 ------------------------------------------------------------------
 
@@ -1262,7 +1321,7 @@ Batching the two statements into one transaction, replacing the sort-based trim 
 | F51 | 3 | Open-Meteo weather cache (Caching) | In-memory LRU for 3 locations, keyed by coordinates rounded to 2 decimals. 10-min TTL, stale-if-error fallback, returns `null` if nothing is cached. |
 | F52 | 4 | Recover Personal Quest History (Lucas Mejía — Flutter, Sebastián Maldonado — Kotlin). Shows the quests that the user has abandoned, completed or is currently doing. Allows filtering, searching and chronological organization. Implements multithreading, eventual connectivity, local storage and caching. | **Flutter:** Uses a View-ViewModel architecture, an isolate with `compute()` for background processing, and Hive for local storage and offline access. **Kotlin:** Uses `MissionHistoryScreen`, `MissionHistoryController` and `MissionHistoryRepository`. Implements search by title, category and location, status filters and monthly grouping. Uses `Dispatchers.Default` for background computation, `Dispatchers.IO` for network and file operations, account-scoped JSON snapshots for persistent storage, network-first caching with local fallback, and automatic refresh after reconnection. The new view is accessible from Profile. |
 | F53 | 4 | Group Challenges (Sebastián Maldonado, Kotlin). Enables users to create shared challenges, join existing challenges, and update their individual progress. Supports BQ2. | Uses `GroupChallengesScreen`, `GroupChallengeLoader`, and authenticated Supabase RPCs to manage challenge creation, participant membership, and personal progress. Shared challenges remain available for seven days, and participants can view aggregate group statistics while maintaining independent personal progress. Independent challenge lists are retrieved concurrently using structured coroutines and `Dispatchers.IO`. Previously loaded challenges remain visible offline, server-dependent modifications are disabled during disconnection, and lists refresh when connectivity returns. Stable request identifiers support idempotent retries. The redesigned interface includes progress indicators, participant counts, next-step information, and filtering of quest templates already represented in the user's active memberships. |
-| F54 | 4 | Attempt Evidence (Lex Betancourt — Kotlin). From Profile → Mission History, users can revisit photo evidence for a completed or abandoned quest attempt. | The gallery groups photos by quest step and opens them in a full-screen viewer. It shows available local JPEGs immediately, merges them with authenticated Supabase metadata for the same account and attempt, and refreshes after reconnection. Kotlin coroutines keep local observation, remote refresh and image decoding responsive, and a bounded LRU cache reuses thumbnails. [Kotlin implementation](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/95) |
+| F54 | 4 | Attempt Evidence (Lex Betancourt — Kotlin). From **Profile → Mission History → View evidence**, users can revisit photos for a completed or abandoned quest attempt. | The gallery groups photos by quest step and shows each photo's available upload information. **View photo** opens the full-screen viewer. Private local JPEGs can still be opened offline, and photos stored only in Supabase require a connection. The gallery merges local evidence with authenticated Supabase metadata scoped to the account and attempt and refreshes on reconnect. Coroutines handle local observation, remote refresh and background decoding, and a bounded LRU cache reuses thumbnails. [Kotlin implementation](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/95) |
 | F55 | 4 | Social comfort personalization (Carlos Poveda — Kotlin). New **Social comfort** view (Profile → Social comfort, or the label on the Smart Picks card) where the user chooses Low (solo only), Medium (no groups) or High (anything), turns **Adapt my Smart Picks** on or off, and sees what their own history says about solo, social and group quests. Supports BQ14. | `SocialComfortAdvisor` gives every quest a social exposure (0 solo, 1 social, 2 group). With adaptation active, quests above the level are sent as `p_excluded_quest_ids` to `recommend_quests` and to the local fallback, and a final client filter removes them without reordering, so the BQ8 server order is kept. The default of the switch comes from a stable 50/50 arm (FNV-1a hash of the user id); the user's choice always wins. Settings are stored per account in DataStore, history insights are computed on `Dispatchers.Default` and cached in an LRU, and BQ14 events go through the SQLite + WorkManager queue. [Core PR](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/101) · [View PR](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/102) |
 
 # **Business Questions Implementation**
@@ -1280,7 +1339,7 @@ Batching the two statements into one transaction, replacing the sort-based trim 
 | BQ10 | 2, 3 | Type 3 – Feature Analysis | Julian Ramírez (Sprint 2), Julián Contreras (Sprint 3) | What proportion of sessions use the location-independent filter instead of location-based quests, and how time of day and weather affect it. | Tells the team whether to keep investing in location-independent quests, how many to add to the catalogue, and when to promote them. | Events `location_independent_mode_selected` / `location_based_mode_selected` with `location_mode`, `time_of_day` and `weather_condition`. Every client uses the same WMO weather table and hour ranges. `BQ10_LOCATION_INDEPENDENT_USAGE_SQL` counts each session once over the last 30 days, overall and by time of day × weather. |
 | BQ13 | 2 (catch-up, delivered in 3) | Type 5 – Combined | Carlos Poveda | For users who often skip or abandon quests, how automatically adapting difficulty affects acceptance and completion rates. | Tests whether adjusting quests to the user's own history increases how many recommendations are accepted and finished. | `SmartDifficultyAdvisor` suggests an easier level after 2 abandons in a row for time or difficulty, and a harder one after 3 completions in a row. Explorer shows a "Switch / Keep" card. `smart_difficulty_suggested/accepted/dismissed` events (`bq = BQ13`) compare acceptance and completion with and without adaptation. Computed on the device. |
 | BQ2 | 4 | Type 1 – App Telemetry | Sebastián Maldonado | How many participants successfully join a Group Challenge, and how often does the Group Challenge module fail to create, register, or update participant progress during an active challenge? | Group challenges support the social and collaborative aspects of the Sidequests value proposition. However, unreliable challenge creation, participant registration, or progress updates could prevent users from participating and negatively affect their experience. This BQ allows the team to identify which operations require technical improvements and evaluate the reliability of the module using actual operational data. | An authenticated Supabase backend manages shared challenges, participant memberships, independent progress, and operation outcomes. The Kotlin application invokes the `group_challenge_list` and `group_challenge_act` RPCs using stable request identifiers for safe retries. Analytics SQL aggregates unique server-received operations, successful and failed requests, participant memberships, and failure rates over the last 30 days. Unconfirmed client requests are reported separately from confirmed server failures. A Streamlit dashboard provides live read-only visualization of the results. |
-| BQ11 | 4 | Type 4 – Benefits from Data | Lex Betancourt | Which commercial blocks in Bogotá have users spending more than 20 minutes completing physical Side-Quests on weekends? | Identifies pilot areas that could be evaluated for sponsored checkpoint quests, using observed activity among participating Sidequests users. | Kotlin offers per-attempt opt-in for individual GPS quests. The app maps foreground location fixes to one of two pilot blocks in Usaquén and Paloquemao on the device during a Bogotá weekend. It sends a block summary through the progress queue after the backend confirms completion. The Analytics job checks the attempt, requires strictly more than 20 observed minutes in the block and the same Bogotá weekend, and deduplicates by attempt and block. It reports qualifying attempts, distinct participants and average observed minutes over the last 30 days, suppressing blocks with fewer than five qualifying participants. Results are available in Streamlit, and running the Analytics job stores an aggregate in `analytics.bq_results`. |
+| BQ11 | 4 | Type 4 – Benefits from Data | Lex Betancourt | Which commercial blocks in Bogotá have users spending more than 20 minutes completing physical Side-Quests on weekends? | Identifies pilot areas for potential sponsored checkpoint quests using observed Sidequests activity among opted-in users. | **Kotlin:** After per-attempt opt-in for an individual GPS quest, the app maps foreground location fixes to one of two pilot blocks in Usaquén and Paloquemao. After confirmed completion, `bq11_commercial_block_completed` sends the block summary with observed time, attempt ID and Bogotá weekend. Raw coordinates stay on the device during calculation. **Analytics:** The last-30-days job requires strictly more than 20 observed minutes in the same block and Bogotá weekend, deduplicates by attempt and block, and publishes qualifying attempts, participant counts and mean observed minutes for blocks with at least five participants. It stores aggregates in `analytics.bq_results`, and Streamlit also supports live read-only refresh. **Validation:** Synthetic PostgreSQL tests verified the aggregation and dashboard. Weekend field measurements are pending. [Kotlin PR](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/98) · [Measurement and validation details](https://github.com/Moviles-SEC-2-G25/Sidequests-Analytics/blob/main/docs/BQ11_WEEKEND_BLOCKS.md) |
 | BQ12 | 4 | Type 4 – Benefits from Data | Lucas Mejia | Acceptance and completion rate of sponsored quests vs non-sponsored ones, segmented by business category and the user's declared interests. | Sidequests' revenue model is Sponsored Side-Quests: local businesses, organizations and events pay for their activities to appear as quests, always labelled as sponsored and only when they fit the user's context. BQ12 answers "What is the acceptance and completion rate of sponsored Side-Quests compared with non-sponsored ones, segmented by business category and by the user's declared interests?". That answer is the evidence we bring to sponsors and the guardrail that sponsored content does not make the experience worse. | It uses the same definitions as BQ9. Acceptance is accepted unique impressions (one per user, session and quest, accepted within 24 hours in the same session) divided by impressions. Completion is completed divided by accepted attempts, skips excluded. Sponsorship is read from the catalogue, so no client change was needed and both apps' history counts. Non-sponsored quests are reported under the business category none, the baseline, and unclassified sponsored quests under unspecified. Interests are normalized across clients, and users count once per declared interest. A separate dimension says whether the quest matched one of the user's interests. Rates are null without exposure or below 10 impressions / 5 attempts, never 0 %, and each sponsored segment reports its gap in percentage points against non-sponsored quests of the same segment. The comparison is observational. Kotlin logs impressions per visible card and Flutter per loaded list, so absolute rates differ by platform. |
 | BQ14 | 4 | Type 5 – Combined | Carlos Poveda | For users with low willingness to join socially demanding activities, whether adapting recommendations to their preferred social exposure increases completion and return rates. | Some users avoid talking to strangers or joining groups, but Smart Picks treated everyone as equally comfortable with social quests, so these users got picks they skip or abandon. The answer decides whether adaptation stays on by default for low-comfort users and whether group challenges should be promoted to them. | **App (Kotlin):** the Social comfort view (F55) records `bq14_social_comfort_session` (once per sign-in) and `bq14_social_comfort_changed` with `arm`, `comfort`, `low_willingness`, `adaptation_active`, `adaptation_source`, `online`, `app_version` and `account_user_id`, through the durable telemetry queue. **Analytics:** `BQ14_SOCIAL_COMFORT_SQL` keeps users with comfort low or medium in the last 30 days and compares adapted vs not adapted users in two ways: *as treated* (adaptation active in the latest event) and *intent to treat* (hash-assigned arm). Completion = completed / accepted attempts since the first low-comfort exposure (skips excluded, BQ9 definition). 7-day return = app activity on a later day within 7 days, counted only for users exposed 7+ days ago. Events uploaded under another account are ignored, and cohorts under 10 users are flagged as exploratory. `pipeline.py --job bq14` stores `BQ14`; the dashboard shows both rates side by side. [Analytics PR](https://github.com/Moviles-SEC-2-G25/Sidequests-Analytics/pull/21) |
 
