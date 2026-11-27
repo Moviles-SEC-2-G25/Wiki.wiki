@@ -53,6 +53,7 @@ The Business Questions implemented throughout the project provide mechanisms for
 | BQ8 — Recommendation Diversity | Supports the evaluation of whether diverse recommendations are associated with continued engagement. |
 | BQ9 — Quest Category Performance | Identifies categories with lower completion rates and potential opportunities for improvement. |
 | BQ10 — Location-Independent Usage | Helps evaluate the relevance of activities that do not require a specific physical location. |
+| BQ11 — Weekend Commercial-Block Activity | Uses observed activity during completed physical Side-Quests to identify pilot locations that could be evaluated for sponsored checkpoint quests. Only blocks with at least five qualifying participants are reported. |
 | BQ12 — Sponsored Side-Quests | Supports the evaluation of sponsored content and its relationship with user acceptance and completion. |
 | BQ13 — Adaptive Difficulty | Evaluates the relationship between difficulty adaptation and quest acceptance or completion. |
 
@@ -76,6 +77,8 @@ These results demonstrate that the implemented module can support shared challen
 However, the results correspond to functional validation and should not be interpreted as evidence of widespread adoption or long-term user engagement.
 
 Personal Quest History was also validated by retrieving 27 quest attempts from a test account and checking search, filtering, offline access, persistent storage, and automatic refresh after reconnection.
+
+On physical Android hardware, Attempt Evidence reopened a previously uploaded photo from its local copy in airplane mode, including after the app process was restarted. The photo stayed visible when connectivity returned, and the offline notice cleared. BQ11's PostgreSQL aggregation and dashboard were validated with synthetic data. Field measurements from a Bogotá weekend are pending.
 
 These tests provide evidence that the implemented functionalities operate under the evaluated scenarios. Additional user studies would be required to establish their impact on students' routines and motivation.
 
@@ -1036,6 +1039,33 @@ The observed CPU scheduling time reductions are preliminary measurements rather 
 
 ---
 
+## Lex Betancourt — Attempt Evidence thumbnail decoding and caching (Kotlin)
+
+Each preview initially decoded the full-resolution photo. The optimized Kotlin implementation decodes dimensions appropriate for the preview, performs the decode off the main thread, and reuses decoded thumbnails in an in-memory LRU cache capped at 8 MiB. The full-screen viewer still has access to the original evidence.
+
+### Measurement setup
+
+Both versions opened and closed the same local photo three times on a Xiaomi 23129RA5FL running Android 13, using the same completed **Explore the Botanical Garden** attempt. Android Studio Profiler recorded Java/Kotlin allocations in Full mode. The `SidequestsEvidence` Logcat entries measured dimensions, per-bitmap allocation, decode duration and cache lookup duration. The baseline was `02426a0` and the optimized build was `0926163`. The comparison preceded the visual redesign.
+
+| Measurement | Baseline | Optimized |
+|---|---:|---:|
+| Decoded dimensions | 3000 × 4000 | 743 × 990 |
+| Per-bitmap allocation | 48,000,000 bytes | 2,942,280 bytes |
+| Decode time | 138.86 ms median (3 decodes) | 63.82 ms (1 decode) |
+| Preview reopens | 2 further full-size decodes | 2 cache hits (0.126 ms and 0.127 ms for lookup) |
+
+Per-bitmap allocation fell by **93.87%**. The single optimized decode was **54.04%** faster than the baseline median in this trial. Profiler shows process-wide memory, while the allocation comparison uses the bitmap measurements in Logcat. The cache-hit times measure only the lookup. This single-device test supports a comparison of these specific preview operations.
+
+![Android Studio Profiler before thumbnail optimization](URL_PROFILER_BEFORE)
+
+*Before — full-resolution photo decoding on each open.*
+
+<img width="1302" height="588" alt="evidencias-medicion-base-profiler" src="https://github.com/user-attachments/assets/e62c99ee-c98c-4640-8025-b144529d88f3" />
+
+*After — size-limited thumbnail decoding and reuse on subsequent opens.*
+
+<img width="1302" height="588" alt="evidencias-medicion-optimizada-profiler" src="https://github.com/user-attachments/assets/60413b54-9169-4634-a9e9-67e3b3468564" />
+
 ------------------------------------------------------------------
 
 # **Features Implementation**
@@ -1094,7 +1124,7 @@ The observed CPU scheduling time reductions are preliminary measurements rather 
 | F51 | 3 | Open-Meteo weather cache (Caching) | In-memory LRU for 3 locations, keyed by coordinates rounded to 2 decimals. 10-min TTL, stale-if-error fallback, returns `null` if nothing is cached. |
 | F52 | 4 | Recover Personal Quest History (Lucas Mejía — Flutter, Sebastián Maldonado — Kotlin). Shows the quests that the user has abandoned, completed or is currently doing. Allows filtering, searching and chronological organization. Implements multithreading, eventual connectivity, local storage and caching. | **Flutter:** Uses a View-ViewModel architecture, an isolate with `compute()` for background processing, and Hive for local storage and offline access. **Kotlin:** Uses `MissionHistoryScreen`, `MissionHistoryController` and `MissionHistoryRepository`. Implements search by title, category and location, status filters and monthly grouping. Uses `Dispatchers.Default` for background computation, `Dispatchers.IO` for network and file operations, account-scoped JSON snapshots for persistent storage, network-first caching with local fallback, and automatic refresh after reconnection. The new view is accessible from Profile. |
 | F53 | 4 | Group Challenges (Sebastián Maldonado, Kotlin). Enables users to create shared challenges, join existing challenges, and update their individual progress. Supports BQ2. | Uses `GroupChallengesScreen`, `GroupChallengeLoader`, and authenticated Supabase RPCs to manage challenge creation, participant membership, and personal progress. Shared challenges remain available for seven days, and participants can view aggregate group statistics while maintaining independent personal progress. Independent challenge lists are retrieved concurrently using structured coroutines and `Dispatchers.IO`. Previously loaded challenges remain visible offline, server-dependent modifications are disabled during disconnection, and lists refresh when connectivity returns. Stable request identifiers support idempotent retries. The redesigned interface includes progress indicators, participant counts, next-step information, and filtering of quest templates already represented in the user's active memberships. |
-| F54 | 4 |  |  |
+| F54 | 4 | Attempt Evidence (Lex Betancourt — Kotlin). From Profile → Mission History, users can revisit photo evidence for a completed or abandoned quest attempt. | The gallery groups photos by quest step and opens them in a full-screen viewer. It shows available local JPEGs immediately, merges them with authenticated Supabase metadata for the same account and attempt, and refreshes after reconnection. Kotlin coroutines keep local observation, remote refresh and image decoding responsive, and a bounded LRU cache reuses thumbnails. [Kotlin implementation](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/95) |
 | F55 | 4 |  |  |
 
 # **Business Questions Implementation**
