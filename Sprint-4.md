@@ -1056,15 +1056,21 @@ The observed CPU scheduling time reductions are preliminary measurements rather 
 
 ## Lex Betancourt — Attempt Evidence thumbnail decoding and caching (Kotlin)
 
+---
+
 ### 1. Problem identification
 
 The **Attempt Evidence** screen in Mission History displays a preview of each photo. The baseline decoded the entire JPEG every time the preview was opened. The photo used for profiling was 3000 × 4000 pixels and its decoded bitmap occupied **48,000,000 bytes**, even though the preview displayed it in a smaller area. Reopening it repeated the same decoding and allocation.
+
+---
 
 ### 2. Optimization strategy
 
 **Decode at the preview size.** The preview requests a bitmap that fits its display bounds and keeps the original aspect ratio. Decoding fewer pixels lowers the bitmap allocation on the first open. The original JPEG remains available to the full-screen viewer.
 
 **Reuse previews in a byte-bounded LRU cache.** Reopening the same photo at the same size can reuse its decoded bitmap. The cache holds up to **8 MiB** of decoded thumbnails, charges each entry by its actual allocation, and evicts the least recently used entries as needed. It belongs to the account's Mission History route and is released when that route closes.
+
+---
 
 ### 3. Implementation
 
@@ -1096,12 +1102,16 @@ return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
 
 [Baseline code](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/blob/02426a0633e6131a086e0e98ba46105c4bec82f0/app/src/main/java/com/sidequests/app/ui/AttemptEvidenceScreen.kt) · [Optimized code](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/blob/0926163aeb3f6f876b2bee50c2bc3ebd68bd7d8a/app/src/main/java/com/sidequests/app/ui/EvidenceThumbnails.kt) · [Integrated Kotlin PR](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/95)
 
+---
+
 ### 4. Profiling methodology
 
 - **Device** — Xiaomi 23129RA5FL, Android 13, connected by USB.
 - **Profiler** — Android Studio **Track Memory Consumption (Java/Kotlin Allocations)**, Full mode, for process-wide allocation context.
 - **Instrumentation** — Logcat tag `SidequestsEvidence` records bitmap dimensions, allocated bytes and decode time. On a cache hit it records lookup time.
 - **Scenario** — Open and close the same local photo from **Explore the Botanical Garden** three times per build. The baseline is `02426a0` and the optimized build is `0926163`. Both recordings precede the visual redesign.
+
+---
 
 ### 5. Before and after comparison
 
@@ -1130,9 +1140,13 @@ mode=optimized cacheHit=true width=743 height=990 bitmapBytes=2942280 lookupMs=0
 mode=optimized cacheHit=true width=743 height=990 bitmapBytes=2942280 lookupMs=0.12651
 ```
 
+---
+
 ### 6. Results and analysis
 
-The resized bitmap occupied about one sixteenth of the original bitmap's memory. That benefit applied on the first open. Both subsequent opens reused the cached bitmap, with lookup times of about 0.13 ms each. The cache-hit timings cover the in-memory lookup only. The allocation comparison comes from Logcat because the Profiler charts include the memory of the whole process and the recordings have different lengths.
+The resized bitmap occupied about one sixteenth of the original bitmap's memory. That benefit applied on the first open. Both subsequent opens reused the cached bitmap, with lookup times of about 0.13 ms each. The cache-hit timings cover the in-memory lookup only. The allocation comparison comes from Logcat because the Profiler charts include the memory of the whole process and the recordings have different lengths.}
+
+---
 
 ### 7. Conclusion
 
@@ -1143,6 +1157,8 @@ Decoding at the preview size lowers the initial allocation, and caching avoids r
 ------------------------------------------------------------------
 
 ## Carlos Poveda — SQLite telemetry queue: one transaction per event and index-based trim (Kotlin)
+
+---
 
 ### 1. Problem identification
 
@@ -1160,6 +1176,8 @@ WHERE id NOT IN (SELECT id FROM pending_events ORDER BY id DESC LIMIT 500)
 
 The cost is highest exactly when the phone has been offline for a long time and the queue is close to its 500-row cap.
 
+---
+
 ### 2. Optimization strategy
 
 | Technique | Change |
@@ -1169,6 +1187,8 @@ The cost is highest exactly when the phone has been offline for a long time and 
 | Write-ahead logging | `setWriteAheadLoggingEnabled(true)`: commits append to the WAL, and the upload worker can read while the app writes |
 
 Behaviour is unchanged: at most the 500 newest events stay queued.
+
+---
 
 ### 3. Implementation
 
@@ -1209,12 +1229,16 @@ object TelemetryRetention {
 
 [Pull request #100](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/pull/100) · tests: `TelemetryRetentionTest`, `TelemetryStoreBenchmarkTest`.
 
+---
+
 ### 4. Profiling methodology
 
 - **Device:** Samsung Galaxy S21 FE (SM-G990E), Android 15, debug build, connected by USB.
 - **Tool:** `TelemetryStoreBenchmark` (debug builds only) uses its own database file, so the real queue is never touched. It fills the queue to the 500-row cap, so every measured insert has to trim (the worst realistic case), and then times **200 inserts** with `SystemClock.elapsedRealtimeNanos()`. Results go to Logcat (tag `TelemetryBench`) and to the BQ1 debug card in Profile.
 - **Trace sections:** every insert is wrapped in a `TelemetryStore.insert` trace section, visible in Android Studio Profiler → System Trace.
 - **Scenario:** the same phone runs the baseline commit `c0dcafb` (measurement only, original code) and the optimized commit `2d8ac04`, **5 runs each**, back to back.
+
+---
 
 ### 5. Before and after comparison (mean of 5 runs, 200 inserts each)
 
@@ -1255,11 +1279,15 @@ rows after run=500 · 200 inserts · total 37.3 ms · avg 186 µs · median 126 
 |---|---|
 | <img src="images/carlos-s4/benchmark-before.png" width="360"> | <img src="images/carlos-s4/benchmark-after.png" width="360"> |
 
+---
+
 ### 6. Results and analysis
 
 Each event is now about **4.5× cheaper to store** (average 984 → 218 µs). The typical case (median) improves the most because the original trim sorted 500 rows on every call, and the new range delete touches only the primary-key index. The p95 improvement shows that the slow tail is also lower.
 
 The **maximum** barely changes and varies between runs (889 µs to 7.6 ms after the change). Those isolated spikes come from occasional filesystem syncs and WAL checkpoints, which the optimization does not remove, so the max is not used as evidence.
+
+---
 
 ### 7. Conclusion
 
