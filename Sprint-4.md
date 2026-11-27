@@ -81,6 +81,12 @@ Personal Quest History was also validated by retrieving 27 quest attempts from a
 
 **Attempt Evidence (F54, Kotlin)** was validated on a physical Android device. A previously uploaded photo reopened from its local copy in airplane mode after the app process was restarted. The photo stayed visible when connectivity returned, and the offline notice cleared.
 
+| Attempt Evidence gallery | Full-screen photo viewer |
+|---|---|
+| 
+<img width="240" alt="image" src="https://github.com/user-attachments/assets/c8301ce4-6182-4538-a431-bd48fa7fcd4d" />
+ | <img width="240" alt="image" src="https://github.com/user-attachments/assets/9d2b69f1-5a5b-4039-b6a4-06ac0df5ccf7" /> |
+
 Social comfort personalization (BQ14, Kotlin) was validated on a Samsung Galaxy S21 FE (SM-G990E, Android 15) with a real account. The view loaded the account's history (solo quests: 5 finished, 2 left). Choosing **Low** with **Adapt my Smart Picks** on made Explore show "Adapted to your social comfort (Low)", and the server returned only solo quests. After the app was force-stopped and reopened, the level was still Low. In airplane mode, the view showed the offline notice and "Showing your saved history", changing to **Medium** applied immediately, and 2 analytics events were shown as waiting for internet. About 6 seconds after reconnecting, the history refreshed, the offline notices disappeared and the pending events dropped to 0 (`TelemetryUploadWorker` finished with `SUCCESS`).
 
 | Entry from Profile | Low + adaptation on | Smart Picks adapted |
