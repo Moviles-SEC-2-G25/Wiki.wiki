@@ -471,6 +471,206 @@ A single `RepaintBoundary` in the right place halved the UI-thread cost of every
 
 ---
 
+## **Julián Contreras**
+
+## **Micro-optimization: Rebuilding only the step counter on each pedometer step**
+
+| | |
+|---|---|
+| **Screen** | Mission tab (`MissionTabView`) → "Pasos caminados" card, while every tab stays mounted in `HomeShell`'s `IndexedStack` |
+| **Files changed** | `lib/viewmodel/quests/quest_view_model.dart`, `lib/view/quests/mission_tab_view.dart` (`_WalkedStepsCard`) |
+| **Technique** | Rebuild scoping with a `ValueNotifier` + `ValueListenableBuilder` |
+| **Profiling tools** | Deterministic rebuild probe (`flutter_test` with Flutter's debug hooks `debugOnRebuildDirtyWidget` and `debugOnProfilePaint`) and Flutter DevTools 2.60.0 — Performance view (profile mode) |
+| **Device** | Samsung Galaxy A54, Android 14 · Flutter 3.47.6, Dart 3.13.5 (probe: `flutter_test` on Windows 11) |
+| **Headline result** | Widgets rebuilt per step **1459 → 2 (−99.9 %)**; rebuilds of the screens watching the ViewModel per step **1453 → 0**; UI-thread build phase per frame **2.7 → 1.2 ms** |
+
+### 1. Problem identification
+
+The Mission tab shows the steps walked during the active quest. The number comes from the phone's step counter (`StepCounterService`, `pedometer` plugin) and changes on every step while walking.
+
+Each step ran `QuestViewModel._onStepCounterChange()`, which ended with `notifyListeners()`:
+
+```dart
+// lib/viewmodel/quests/quest_view_model.dart — BEFORE
+void _onStepCounterChange() {
+  // ... persist the session every N steps ...
+  notifyListeners(); // on EVERY step
+}
+
+// lib/view/quests/mission_tab_view.dart — BEFORE (_WalkedStepsCard)
+// The card read questViewModel.missionSteps inside a screen that watches the whole ViewModel.
+```
+
+`notifyListeners()` marks as dirty **every** widget that calls `context.watch<QuestViewModel>()`. In the main tabs that is Explore, Nearby, Mission and Profile. `HomeShell` keeps all five tabs mounted in an `IndexedStack`, so the hidden tabs are rebuilt too: they are not painted, but their `build()` runs. To change **one number** in one card, the app rebuilt several whole screens on every step.
+
+I confirmed this before changing anything:
+
+1. **Rebuild probe (widget test).** I mounted the real tabs as in `HomeShell` and sent 100 step events. **1459 widgets were rebuilt per step**: `ExploreView` (776), `ProfileView` (385), `NearbyView` (167), `MissionTabView` outside the card (125), the step card (5) and 1 outside the screens. Only the Mission tab was visible.
+2. **Notification count (unit test).** In 50 steps, the ViewModel called `notifyListeners()` **50 times**, and a widget watching it rebuilt **50 times**.
+3. **Frame timeline (DevTools, profile mode, real device).** While walking with the Mission tab open, the build phase took **2.7 ms of the 4.6 ms** that the UI thread spent per frame.
+
+At a typical walking cadence of about 100 steps per minute, that is roughly **146 000 widget rebuilds per minute of walking** (1459 × 100), only to update one number on screen.
+
+### 2. Optimization strategy
+
+#### Technique: rebuild scoping
+
+- The walked steps are published through their own `ValueNotifier<int?>` (`missionStepsListenable`).
+- Only the step text listens to it, through a `ValueListenableBuilder`.
+- `notifyListeners()` is still called, but only when the **state** of the step counter changes: counting starts or stops, permission denied, no sensor, session started or ended. A new step no longer notifies the ViewModel.
+
+```mermaid
+flowchart TD
+    A[Pedometer step, about 100 per minute] --> B[QuestViewModel._onStepCounterChange]
+    B -- Before --> C[notifyListeners]
+    C --> D[Every context.watch QuestViewModel rebuilds: Explore, Nearby, Mission, Profile, also hidden tabs]
+    D --> G[1459 widgets rebuilt per step]
+    B -- After --> E[missionSteps.value = steps]
+    E --> F[Only the ValueListenableBuilder in the step card rebuilds]
+    F --> H[2 widgets rebuilt per step]
+```
+
+#### Why I chose it
+
+- **It fixes a real, continuous cost.** Several screens were rebuilt on every step during the whole walk, while the GPS is also active for the check-in.
+- **It targets the measured cost.** The waste was in the **build** phase, including tabs that are never painted. Lucas's optimization targets the **paint** phase with a `RepaintBoundary`; mine targets which widgets run `build()` again. They are different stages of the rendering pipeline.
+- **It is minimal and safe.** One notifier, one builder, and `notifyListeners()` limited to state changes. No new dependency, and no change in behaviour or appearance.
+- **It is objectively measurable and reproducible.** Rebuild counts are exact and don't depend on the device.
+
+#### Alternatives considered
+
+| Alternative | Why I didn't use it |
+|---|---|
+| `context.select` / `Selector` in every screen | It would mean touching every screen that watches the ViewModel, and any new screen could reintroduce the problem. The notifier fixes it at the source. |
+| A separate `ChangeNotifier` provider for the steps | Same effect, but more wiring (a new provider in `app.dart`) for a single integer. |
+| Notify only every N steps (throttling) | Fewer rebuilds, but the card would lag behind the real count. That changes behaviour. |
+| `RepaintBoundary` around the card | It limits painting, not building. The probe showed paint was not the problem (115 RenderObjects before and after). |
+
+### 3. Implementation
+
+```dart
+// lib/viewmodel/quests/quest_view_model.dart — AFTER
+// Micro-optimization: the walked steps change many times a minute; publishing
+// them through their own notifier rebuilds the step card alone instead of every
+// widget watching the ViewModel.
+final ValueNotifier<int?> _missionSteps = ValueNotifier(null);
+ValueListenable<int?> get missionStepsListenable => _missionSteps;
+// _onStepCounterChange(): updates _missionSteps.value; notifyListeners() only on a status change.
+
+// lib/view/quests/mission_tab_view.dart — AFTER (_WalkedStepsCard)
+ValueListenableBuilder<int?>(
+  valueListenable: questViewModel.missionStepsListenable,
+  builder: (context, steps, _) => Text(/* "N pasos caminados" */),
+)
+```
+
+The session is still persisted every 25 steps (`saveActiveStepSession`), the `missionSteps` getter is kept, and the notifier is disposed with the ViewModel.
+
+**How I verified it:**
+
+- `flutter analyze` reports no new issues.
+- **All 1098 tests pass** (1 pre-existing skip). That includes `test/viewmodel/step_rebuilds_test.dart`: with 50 steps, a widget watching the ViewModel is rebuilt **0** times, the ViewModel sends **0** notifications, and the card shows "50 pasos caminados". A status change (sensor unavailable) still sends 1 notification and 1 rebuild.
+- **Mutation check.** I broke the change on purpose 4 times: notify on every step again, stop updating the notifier, skip disposing it, and ignore status changes. The tests failed all 4 times, so they guard against a regression.
+- **No visible change.** The UI is the same: same texts and styles.
+
+### 4. Profiling methodology
+
+#### Tools
+
+- **Rebuild probe** (`test/perf/step_rebuild_probe_test.dart`), deterministic:
+  - **Setup.** It mounts the real tabs (`ExploreView`, `NearbyView`, `SocialView`, `MissionTabView`, `ProfileView`) in an `IndexedStack` as in `HomeShell`, with the Mission tab visible and an active quest.
+  - **Input.** It feeds 100 step events through a fake `StepCounterService`, one frame per step.
+  - **Counting.** `debugOnRebuildDirtyWidget` counts every rebuilt widget and groups it by its nearest screen ancestor. `debugOnProfilePaint` counts every painted RenderObject.
+  - **Before vs after.** The same test file ran on the commit before the change (`ccd60c0`) and on the commit with it (`9e2eb3e`), through a temporary git worktree.
+- **Flutter DevTools, Performance view, profile mode** (`flutter run --profile`) on a real device, with "Track widget builds" enabled, for frame times and the BUILD phase.
+
+#### Scenario on the device (identical before and after)
+
+1. Same phone and same build configuration; the only difference is the change described above.
+2. I signed in, started a quest and opened the **Misión** tab.
+3. In DevTools → Performance, I pressed **Clear all**, recorded **about 20 s while walking**, paused and pressed **Export**.
+
+#### Notes on the data
+
+- The probe counts work, not time, so the counts are exact and repeat on any machine.
+- Both probe versions receive exactly the same 100 steps.
+- Between each step and its frame, the probe lets the step event arrive first (`tester.idle()`). This gives one frame per step, as on a phone; without it, the test's fake clock would merge two steps into one frame.
+- On the device the number of steps varies a little between runs, because they come from real walking. I compare per-frame times, not totals.
+
+#### How to reproduce it
+
+```sh
+# After the change
+flutter test test/perf/step_rebuild_probe_test.dart
+# Before the change (temporary worktree)
+git worktree add ../probe-before ccd60c0
+cp test/perf/step_rebuild_probe_test.dart ../probe-before/test/perf/
+cd ../probe-before && flutter test test/perf/step_rebuild_probe_test.dart
+```
+
+### 5. Before and after comparison
+
+#### 5.1 Rebuild probe (100 step events, deterministic)
+
+| Metric | Before | After | Change |
+|---|---|---|---|
+| Widgets rebuilt per step (average) | 1459 | 2 | −99.9 % |
+| Widgets rebuilt in 100 steps | 145 900 | 200 | −99.9 % |
+| `ExploreView` rebuilt per step | 776 | 0 | −100 % |
+| `ProfileView` rebuilt per step | 385 | 0 | −100 % |
+| `NearbyView` rebuilt per step | 167 | 0 | −100 % |
+| `MissionTabView` (outside the card) rebuilt per step | 125 | 0 | −100 % |
+| Outside the screens | 1 | 0 | −100 % |
+| Step card widgets rebuilt per step | 5 | 2 | −60 % |
+| RenderObjects repainted per step | 115 | 115 | 0 % |
+
+#### 5.2 Notifications (unit test, 50 steps)
+
+| Metric | Before | After |
+|---|---|---|
+| `notifyListeners()` calls | 50 | 0 |
+| Rebuilds of a widget watching the ViewModel | 50 | 0 |
+| Card shows the latest count | yes | yes |
+
+#### 5.3 Frame timeline (DevTools Performance view, profile mode, real device)
+
+<img width="1568" height="599" alt="image" src="https://github.com/user-attachments/assets/be46fd9b-0ad3-40c1-aed4-20436d9b3028" />
+*Before: every step shows up as a tall UI-thread bar (about 12–16 ms, close to the 16 ms budget line) roughly every 0.6 s, mostly BUILD; the frames in between stay low.*
+
+<img width="1568" height="599" alt="image" src="https://github.com/user-attachments/assets/441bca4f-eace-470d-9334-2559887f6b11" />
+*After: the bars are low and even (about 3–6 ms); the frames with a step no longer stand out from the rest.*
+
+#### 5.3 Frame times and build phase (from the DevTools exports)
+
+| Metric (per frame, ms) | Before | After | Change |
+|---|---|---|---|
+| Frames recorded / duration | 398 frames / 20.4 s | 391 frames / 20.1 s | — |
+| UI thread — average | 4.6 | 3.1 | −32.6 % |
+| UI thread — p50 / p90 / p99 | 2.9 / 6.8 / 15.7 | 2.8 / 4.9 / 6.2 | −3 % / −28 % / −61 % |
+| BUILD phase — average | 2.7 | 1.2 | −55.6 % |
+| PAINT phase — average | 0.9 | 0.9 | 0 ms (0 %) |
+| Raster thread — average | 3.8 | 3.7 | −0.1 ms (−3 %) |
+
+### 6. Results and analysis
+
+- **The optimization did what I designed it to do.** The screens that watch the ViewModel are no longer rebuilt by walking: 1453 widgets → 0 per step. Only the `ValueListenableBuilder` and its `Text` are rebuilt.
+- **The saving is in the build phase**, the phase the change targets. Painting stayed at 115 RenderObjects per step. That was expected: the `IndexedStack` never paints the hidden tabs, so the extra rebuilds never reached the paint phase. On the device, the BUILD phase went from 2.7 to 1.2 ms per frame.
+- **Nothing visible changed, and nothing became stale.** State changes that matter to other screens (the counter stops, the permission is denied, the session ends) still notify, as the tests check.
+- **Practical meaning.** At about 100 steps per minute, walking went from roughly **146 000** widget rebuilds per minute to **200**. That leaves the main isolate free for the GPS check-in, BQ11 sampling, scrolling and animations.
+
+### 7. Conclusion
+
+A frequent but local change, the step count, was driving app-wide rebuilds through a shared ViewModel, made worse by an `IndexedStack` that keeps every tab mounted. Moving that value to its own `ValueNotifier` reduced the widgets rebuilt per step from 1459 to 2 (−99.9 %), with no new dependency and no change in behaviour. The effect is exact and reproducible (the same probe gives the same counts on both commits), measurable on a real device (DevTools timeline), and guarded by tests that fail if the old behaviour comes back.
+
+**Limitations:**
+
+- **Efficiency, not visible smoothness.** The value is less CPU work on the UI thread. I did not measure energy use.
+- **Scope.** It only applies while a quest with the pedometer is active and the user is walking.
+- **Steps are infrequent compared with the compass** (about 2 per second against about 18). The saving per second is smaller than the per-event numbers suggest, but each event used to involve whole screens.
+- **Paint unchanged.** The 115 RenderObjects repainted per step come from the visible Mission tab. A `RepaintBoundary` around the step card could reduce them, but that is a separate change.
+- **One more listenable to keep in sync and to dispose.** The tests cover both.
+- **One device.** Absolute times depend on my phone; the probe's rebuild counts don't.
+
 ## **Alejandro Pardo**
 
 ## **Micro-optimization: Lazily building the "All Quests" list in Explore**
