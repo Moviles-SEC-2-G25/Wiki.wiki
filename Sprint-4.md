@@ -471,6 +471,180 @@ A single `RepaintBoundary` in the right place halved the UI-thread cost of every
 
 ---
 
+## **Alejandro Pardo**
+
+## **Micro-optimization: Lazily building the "Todas las misiones" list in Explore**
+
+| | |
+|---|---|
+| **Screen** | Explorar (`ExploreView`) → "Todas las misiones" |
+| **File changed** | `lib/view/quests/explore_view.dart` (new test: `test/view/explore_lazy_list_test.dart`) |
+| **Technique** | Lazy list building (virtualization): `CustomScrollView` + `SliverList.builder`, and `filteredCatalog` read once per build |
+| **Baseline switch** | `--dart-define=EXPLORE_EAGER_LIST=true` keeps the old structure, so before and after are measured on the same build |
+| **Profiling tools** | `flutter test` widget benchmark (390×844 screen) and Flutter DevTools — Performance view (profile mode) |
+| **Device** | Samsung Galaxy S21 FE (SM-G990E), Android [MEDIR: versión] · Flutter [MEDIR: `flutter --version`] |
+| **Headline result** | Rows built per Explore rebuild **200 → 2–7** with 200 missions; rebuild pump **291.5 → 26.3 ms** (top of the screen) and **241.4 → 14.4 ms** (inside the list). On the phone: [MEDIR] |
+
+---
+
+### 1. Problem identification
+
+Explorar is the main screen of the app and the one that rebuilds the most. `ExploreView` watches the whole `QuestViewModel`, so it rebuilds on every notification: a filter chip, a recommendations load, a context change (rain / night), a connectivity change or a pull-to-refresh.
+
+When I read how the screen was built, I found two problems in the "Todas las misiones" section:
+
+```dart
+// lib/view/quests/explore_view.dart — BEFORE
+ListView(
+  children: [
+    _Header(...),
+    _TimeAndScopeFilters(...),
+    // ... banners, recommendations, "Descubre más"
+    _AllMissionsSection(...),   // the last child of the ListView
+  ],
+);
+
+// Inside _AllMissionsSection:
+Column(
+  children: [
+    /* category chips, "Todas las misiones" title */
+    if (questViewModel.completionLabelsFromCache && questViewModel.filteredCatalog.isNotEmpty) ...,
+    if (questViewModel.filteredCatalog.isEmpty) ...,
+    ...questViewModel.filteredCatalog.map((quest) => _QuestRow(quest: quest, ...)),
+  ],
+);
+```
+
+1. **Every mission was built and laid out on every rebuild.** All the missions were inside **one `Column`**, which is a single child of the `ListView`. A `ListView` can only skip whole children that are off screen, and this child contained the entire list, so Flutter built and measured **every** `_QuestRow` (a `Card` with a `ListTile`, texts and badges) on each rebuild, including the ones far below the screen. On a phone only about 5 rows fit, and the cost grew with the catalogue: 200 missions meant 200 rows built per rebuild.
+2. **`filteredCatalog` was computed 3 times per build.** It is a getter that filters the catalogue by time, scope and category, and moves "anywhere" quests first when it is raining or at night. The same build read it three times, and each read redid all that work.
+
+I confirmed the first problem before changing anything. I added a counter of `_QuestRow` builds per Explore rebuild, and with a 200-mission catalogue every rebuild built **all 200 rows** (451 ms and 257 ms per rebuild pump in the first two runs).
+
+### 2. Optimization strategy
+
+#### Technique: lazy list building (virtualization)
+
+Build only what can be seen:
+- The screen body becomes a `CustomScrollView`.
+- The sections above the list (header, filters, banners, recommendations, "Descubre más" and the "Todas las misiones" header) go in a `SliverList`, **keeping their keys**. That way the "continuar" banner or the rain/night banner appearing doesn't recreate their `State`.
+- The missions go in a **`SliverList.builder`**, which builds only the rows inside the viewport plus the cache extent, and builds the rest only when the user scrolls to them.
+- `filteredCatalog` is read **once per build**, in a local variable passed to whoever needs it. Nothing is cached between builds.
+- The rows don't have a fixed height (sponsored quests have an extra line and titles can wrap), so I did not force `itemExtent` or `prototypeItem`.
+
+#### Why I chose it
+
+- **Real value:** Explorar is the screen users open most, and it rebuilds often. With this change, the work of a rebuild depends on the **screen size**, not on how many missions the catalogue has.
+- **Simple and contained:** the change stays in one file, and the app's behaviour is the same.
+- **Easy to measure:** the rows built per rebuild can be counted exactly, and the eager structure stays one `--dart-define` away, so before and after are measured on the same build.
+- **Different from the rest of the team:** Lucas's `RepaintBoundary` limits what is **repainted**. Julián's `missionStepsListenable` limits **who is notified**, and his `CompletionLikelihoodMemo` **caches results between builds**. This one limits **how many widgets are built and laid out** when Explore does rebuild.
+
+### 3. Implementation
+
+```dart
+// lib/view/quests/explore_view.dart — AFTER
+// Micro-optimization (Alejandro, Sprint 4): only the visible mission rows are built.
+final missions = questViewModel.filteredCatalog; // read once per build
+
+CustomScrollView(
+  slivers: [
+    SliverPadding(
+      padding: ...,
+      sliver: SliverList.list(
+        children: [
+          ...keyedSections,         // header, filters, banners, recommendations (same keys as before)
+          _AllMissionsHeader(...),  // chips + "Todas las misiones" title, without the rows
+        ],
+      ),
+    ),
+    SliverPadding(
+      padding: ...,
+      sliver: SliverList.builder(
+        itemCount: missions.length,
+        itemBuilder: (context, i) => missionRow(context, missions[i]), // built on demand
+      ),
+    ),
+  ],
+);
+```
+
+- `_AllMissionsSection` was renamed `_AllMissionsHeader` and no longer contains the rows.
+- The error, empty and "sin conexión y sin misiones guardadas" states are unchanged.
+- **Instrumentation** (debug and profile only, behind `if (!kReleaseMode)`): `ExploreBuildStats` counts `_QuestRow` builds per Explore rebuild and prints `MicroOpt Explore: rebuild #n → quest rows built: X`.
+- **Baseline:** `--dart-define=EXPLORE_EAGER_LIST=true` puts all the rows back in one box, as before.
+
+Points checked:
+- **"Agitar para una misión sorpresa"** doesn't depend on the widgets: it uses `shakeCandidates` from the ViewModel, which still returns all 200 missions even though only a few rows exist.
+- **The keys still work:** the "continuar" banner test fails if the `recommended` key is removed and passes with it.
+- **No existing test looked for missions off screen,** so none had to change; the new tests use `scrollUntilVisible`.
+
+### 4. Profiling methodology
+
+#### Tools
+
+- **Widget benchmark** (`test/view/explore_lazy_list_test.dart`): phone-sized screen (390×844), with a synthetic catalogue of **200 missions** and the seed catalogue (**10 missions**). Five warm-up rebuilds, then **20 identical rebuilds**. I took the median of the rows built and of the `tester.pump()` time, at the top of the screen and 1,500 px into the list.
+- **Flutter DevTools, Performance view, profile mode** on the phone: UI-thread frame time, and Build and Layout per frame.
+
+#### Scenario (identical before and after)
+
+1. `flutter run --profile --dart-define=EXPLORE_EAGER_LIST=true` (before) and `flutter run --profile` (after), on the same phone and account, with battery saver off.
+2. Open Explore and wait for the recommendations to load.
+3. Scroll until the category chips ("Todo", "⭐ Patrocinadas"…) are at the top of the screen, with mission rows visible.
+4. Press **Clear** in DevTools, then tap the **"Todo"** chip 10 times, one second apart. Each tap is an identical rebuild, and the console shows 10 `MicroOpt Explore` lines.
+5. For each of the 10 frames, record the UI-thread frame time, Build and Layout, and take the median. The data was exported as `explore_eager.json` and `explore_lazy.json`.
+
+#### Notes on the data
+
+- The test times come from **debug/JIT mode** on a PC, so they are useful for **comparing** before and after, not as phone values. On a busy machine, eager gave 291–523 ms and lazy 26–55 ms; the direction never changed.
+- I didn't use the minutes chip, because it also reloads recommendations over the network and adds unrelated rebuilds.
+- At the very top of the screen, with 3 recommendations, the eager list is below the cache area and costs little. That's why the phone scenario scrolls down to the list first.
+- With the test font, the list starts near the bottom edge, so "top of the screen" builds only 2 rows; inside the list, 6–7.
+
+### 5. Before and after comparison
+
+#### 5.1 Rows built and rebuild time (widget benchmark, 390×844)
+
+| Catalogue | Position | Rows per rebuild (before → after) | Pump per rebuild (before → after) |
+|---|---|---:|---:|
+| 200 synthetic | Top of the screen | **200 → 2** | **291.5 → 26.3 ms** |
+| 200 synthetic | Inside the list (1,500 px scroll) | **200 → 7** | **241.4 → 14.4 ms** |
+| Seed (10) | Top of the screen | 10 → 2 | 34.3 → 24.6 ms |
+| Seed (10) | Inside the list | 10 → 6 | 18.5 → 14.0 ms |
+
+The regression test now fails if more than 15 rows are built at the top or more than 20 inside the list.
+
+#### 5.2 Phone (DevTools, profile mode, median of 10 "Todo" taps)
+
+| Metric | Before (eager) | After (lazy) | Change |
+|---|---:|---:|---:|
+| UI-thread frame time | [MEDIR] ms | [MEDIR] ms | [MEDIR] % |
+| Build | [MEDIR] ms | [MEDIR] ms | [MEDIR] % |
+| Layout | [MEDIR] ms | [MEDIR] ms | [MEDIR] % |
+| Rows built per rebuild (console) | [MEDIR] | [MEDIR] | |
+
+#### 5.3 Frames chart and Frame Analysis
+
+| Before (eager) | After (lazy) |
+|---|---|
+| [MEDIR: captura del frames chart] | [MEDIR: captura del frames chart] |
+| [MEDIR: captura de Frame Analysis] | [MEDIR: captura de Frame Analysis] |
+
+#### 5.4 Profiling logs
+
+```
+[MEDIR: pega aquí las 10 líneas "MicroOpt Explore: rebuild #n → quest rows built: X" de cada corrida]
+```
+
+### 6. Results and analysis
+
+- **The cost of a rebuild no longer grows with the catalogue.** The rows built per rebuild now depend on the screen size (visible rows plus the cache extent), not on the number of missions. With 200 missions they went from 200 to 2–7, and the rebuild pump fell by about **an order of magnitude** (291.5 → 26.3 ms and 241.4 → 14.4 ms).
+- **With today's small catalogue the gain is small** (10 rows: 34.3 → 24.6 ms and 18.5 → 14.0 ms), because 10 rows are cheap to build. The optimization matters as the catalogue grows, and it costs nothing in the meantime.
+- **On the phone:** [MEDIR: 1–2 frases con tus números: cuánto bajaron el tiempo de frame, Build y Layout, y si se nota en la fluidez al tocar los chips.]
+- **Behaviour is unchanged.** Tests cover filters, categories, the rain/night banner, saved recommendations, the empty, offline and error states, pull-to-refresh, scrolling to the last mission and opening its detail, and that the sections above keep their `State` when the "continuar" banner appears.
+
+### 7. Conclusion
+
+Explore no longer builds and lays out every mission on each rebuild. Making the "Todas las misiones" list lazy with `SliverList.builder`, and reading `filteredCatalog` once per build, bounds the cost of each rebuild by the screen instead of the catalogue. Behaviour doesn't change, there is no caching between builds, and the old structure stays one `--dart-define` away, so it can be measured again at any time. It complements the team's other micro-optimizations: less repainting (Lucas), fewer notifications (Julián), and now less building and layout per rebuild.
+
 ## **Sebastián Maldonado**
 
 ## **Micro-optimization: Eliminating redundant device and sensor monitor initialization**
