@@ -473,11 +473,11 @@ A single `RepaintBoundary` in the right place halved the UI-thread cost of every
 
 ## **Alejandro Pardo**
 
-## **Micro-optimization: Lazily building the "Todas las misiones" list in Explore**
+## **Micro-optimization: Lazily building the "All Quests" list in Explore**
 
 | | |
 |---|---|
-| **Screen** | Explorar (`ExploreView`) → "Todas las misiones" |
+| **Screen** | Explorar (`ExploreView`) → "All Quests" |
 | **File changed** | `lib/view/quests/explore_view.dart` (new test: `test/view/explore_lazy_list_test.dart`) |
 | **Technique** | Lazy list building (virtualization): `CustomScrollView` + `SliverList.builder`, and `filteredCatalog` read once per build |
 | **Baseline switch** | `--dart-define=EXPLORE_EAGER_LIST=true` keeps the old structure, so before and after are measured on the same build |
@@ -491,7 +491,7 @@ A single `RepaintBoundary` in the right place halved the UI-thread cost of every
 
 Explorar is the main screen of the app and the one that rebuilds the most. `ExploreView` watches the whole `QuestViewModel`, so it rebuilds on every notification: a filter chip, a recommendations load, a context change (rain / night), a connectivity change or a pull-to-refresh.
 
-When I read how the screen was built, I found two problems in the "Todas las misiones" section:
+When I read how the screen was built, I found two problems in the "All Quests" section:
 
 ```dart
 // lib/view/quests/explore_view.dart — BEFORE
@@ -507,7 +507,7 @@ ListView(
 // Inside _AllMissionsSection:
 Column(
   children: [
-    /* category chips, "Todas las misiones" title */
+    /* category chips, "All Quests" title */
     if (questViewModel.completionLabelsFromCache && questViewModel.filteredCatalog.isNotEmpty) ...,
     if (questViewModel.filteredCatalog.isEmpty) ...,
     ...questViewModel.filteredCatalog.map((quest) => _QuestRow(quest: quest, ...)),
@@ -526,7 +526,7 @@ I confirmed the first problem before changing anything. I added a counter of `_Q
 
 Build only what can be seen:
 - The screen body becomes a `CustomScrollView`.
-- The sections above the list (header, filters, banners, recommendations, "Descubre más" and the "Todas las misiones" header) go in a `SliverList`, **keeping their keys**. That way the "continuar" banner or the rain/night banner appearing doesn't recreate their `State`.
+- The sections above the list (header, filters, banners, recommendations, "Descubre más" and the "All Quests" header) go in a `SliverList`, **keeping their keys**. That way the "continuar" banner or the rain/night banner appearing doesn't recreate their `State`.
 - The missions go in a **`SliverList.builder`**, which builds only the rows inside the viewport plus the cache extent, and builds the rest only when the user scrolls to them.
 - `filteredCatalog` is read **once per build**, in a local variable passed to whoever needs it. Nothing is cached between builds.
 - The rows don't have a fixed height (sponsored quests have an extra line and titles can wrap), so I did not force `itemExtent` or `prototypeItem`.
@@ -552,7 +552,7 @@ CustomScrollView(
       sliver: SliverList.list(
         children: [
           ...keyedSections,         // header, filters, banners, recommendations (same keys as before)
-          _AllMissionsHeader(...),  // chips + "Todas las misiones" title, without the rows
+          _AllMissionsHeader(...),  // chips + "All Quests" title, without the rows
         ],
       ),
     ),
@@ -612,7 +612,7 @@ The regression test now fails if more than 15 rows are built at the top or more 
 
 ### 7. Conclusion
 
-Explore no longer builds and lays out every mission on each rebuild. Making the "Todas las misiones" list lazy with `SliverList.builder`, and reading `filteredCatalog` once per build, bounds the cost of each rebuild by the screen instead of the catalogue. Behaviour doesn't change, there is no caching between builds, and the old structure stays one `--dart-define` away, so it can be measured again at any time. It complements the team's other micro-optimizations: less repainting (Lucas), fewer notifications (Julián), and now less building and layout per rebuild.
+Explore no longer builds and lays out every mission on each rebuild. Making the "All Quests" list lazy with `SliverList.builder`, and reading `filteredCatalog` once per build, bounds the cost of each rebuild by the screen instead of the catalogue. Behaviour doesn't change, there is no caching between builds, and the old structure stays one `--dart-define` away, so it can be measured again at any time. It complements the team's other micro-optimizations: less repainting (Lucas), fewer notifications (Julián), and now less building and layout per rebuild.
 
 ## **Sebastián Maldonado**
 
