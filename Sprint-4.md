@@ -635,9 +635,11 @@ cd ../probe-before && flutter test test/perf/step_rebuild_probe_test.dart
 #### 5.3 Frame timeline (DevTools Performance view, profile mode, real device)
 
 <img width="1568" height="599" alt="image" src="https://github.com/user-attachments/assets/be46fd9b-0ad3-40c1-aed4-20436d9b3028" />
+
 *Before: every step shows up as a tall UI-thread bar (about 12–16 ms, close to the 16 ms budget line) roughly every 0.6 s, mostly BUILD; the frames in between stay low.*
 
 <img width="1568" height="599" alt="image" src="https://github.com/user-attachments/assets/441bca4f-eace-470d-9334-2559887f6b11" />
+
 *After: the bars are low and even (about 3–6 ms); the frames with a step no longer stand out from the rest.*
 
 #### 5.3 Frame times and build phase (from the DevTools exports)
