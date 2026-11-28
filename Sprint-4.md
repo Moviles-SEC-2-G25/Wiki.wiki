@@ -1467,6 +1467,854 @@ Batching the two statements into one transaction, replacing the sort-based trim 
 | CA12 | 4 | Prefetching (cache warming) into the existing cache | **Flutter:** Offline Pack (F56). When a quest is added, or pending quests are retried, its steps are fetched ahead of time with `QuestRepository.getSteps`, which stores them in the existing Hive + in-memory cache. No new cache and no second copy of the catalogue. A failed download never deletes what was already cached. **Kotlin:** `repository.refresh()` fetches the catalogue and steps together into the existing catalogue snapshot. | The other caches are filled when the user reads something. Here the user says in advance what they will need offline, so the content is loaded before the connection is lost. |
 | CA13 | 3 (catch-up, delivered in 4) | Single-entry memoization of pure computations, invalidated by input | **Flutter:** "Probabilidad de que la termines" (`completionLikelihoodByCategory`) is recomputed only when the catalogue or attempts lists are replaced (identity key). "Mis estadísticas" keeps the last `StatsSummary` for the session, keyed by a fingerprint of attempts, catalogue and step totals; if it hasn't changed, `compute()` is not called. Both cleared on sign-out. | These results come from pure functions, so they can't go stale while the key is the same: no TTL is needed. Explore rebuilds often and no longer walks the whole history each time, and reopening the stats screen doesn't spawn an isolate when nothing changed. |
 
+
+___________________________
+## Julián Alemán
+
+## Micro-optimization: Eliminating redundant manifest reads in the Offline Pack Manager
+
+| | |
+|---|---|
+| **Component** | Offline Pack Management (F56) |
+| **File changed** | `OfflinePackManager.kt` |
+| **Method** | `readManifest()` |
+| **Technique** | Elimination of redundant local storage reads |
+| **Profiling tool** | Android Studio CPU Profiler |
+| **Platform** | Kotlin / Android |
+| **Headline result** | Recorded method calls: 8 to 6 (25% reduction) |
+| **Related strategies** | LS16, MT15, CA12 |
+
+---
+
+### 1. Problem identification
+
+During the development of the Offline Pack feature, I identified an opportunity to reduce unnecessary local storage operations within `OfflinePackManager.kt`.
+
+The Offline Pack Manager uses a JSON manifest to maintain the identifiers of the quests selected by the user. This manifest is stored in the application's private storage, allowing the offline pack selection to remain available across application sessions.
+
+The `readManifest()` method is responsible for retrieving this information.
+
+During the initial profiling session, I observed multiple executions of this method. Some operations retrieved manifest information that had already been obtained during the same execution flow.
+
+Before the optimization, an operation could read the manifest, process its contents, and subsequently invoke `readManifest()` again to retrieve information that was already available.
+
+Depending on the execution path, retrieving the manifest can involve:
+
+- Accessing the application's private storage.
+- Reading the JSON file.
+- Deserializing its contents.
+- Creating an in-memory representation of the stored information.
+
+Although the manifest is relatively small, these repeated operations introduce unnecessary work when the previously retrieved information remains valid.
+
+The initial Android Studio CPU Profiler recording showed eight executions of `readManifest()`.
+
+Based on this observation, I selected redundant manifest retrieval as the target of my micro-optimization.
+
+---
+
+### 2. Optimization strategy
+
+#### Technique: Reuse of previously retrieved manifest information
+
+The selected strategy consists of retrieving the manifest when necessary and reusing its information throughout the corresponding operation.
+
+Before the optimization, different parts of an execution flow could independently invoke `readManifest()`.
+
+After the optimization, subsequent processing can reuse the previously retrieved manifest instead of requesting the same information again, provided that it remains valid.
+
+The optimization does not introduce a permanent global cache or replace the existing persistence mechanism. The JSON manifest remains the persistent representation of the offline pack selection.
+
+#### Why I selected this strategy
+
+- It directly addresses redundant operations identified during profiling.
+- It avoids retrieving information that is already available.
+- It reduces potential unnecessary storage access and JSON processing.
+- It preserves the existing Offline Pack Manager architecture.
+- It does not require additional dependencies.
+- It avoids introducing a separate cache invalidation mechanism.
+- Its effect can be evaluated through method execution counts.
+
+The optimization is intentionally limited in scope. It does not modify the feature's user interface, the manifest format, or the existing responsibilities of the repository.
+
+---
+
+### 3. Implementation
+
+The optimization was implemented in `OfflinePackManager.kt`.
+
+#### Before
+
+The original execution pattern could retrieve the manifest multiple times during related operations.
+
+The following simplified example illustrates the original execution pattern:
+
+```kotlin
+val manifest = readManifest()
+
+processManifest(manifest)
+
+val currentManifest = readManifest()
+
+processAdditionalInformation(currentManifest)
+```
+
+The first call retrieves the manifest and makes its information available to the operation.
+
+The second call retrieves the information again, even when the existing representation remains valid.
+
+#### After
+
+The optimized execution pattern reuses the previously retrieved manifest:
+
+```kotlin
+val manifest = readManifest()
+
+processManifest(manifest)
+
+processAdditionalInformation(manifest)
+```
+
+Instead of invoking `readManifest()` again, the subsequent operation receives the information that has already been retrieved.
+
+These fragments illustrate the optimization strategy rather than reproducing the exact production implementation.
+
+#### Preservation of data consistency
+
+The manifest represents mutable persistent information.
+
+Adding or removing a quest modifies the offline pack selection. Reusing an outdated manifest after such a modification could introduce inconsistencies.
+
+For this reason, the optimization focuses on reusing information within an execution flow where it remains valid.
+
+The existing synchronization mechanism continues to coordinate protected manifest operations. When updated information is required, the application must use the corresponding updated representation.
+
+The optimization therefore targets unnecessary reads while preserving the intended consistency guarantees of the feature.
+
+#### Implementation references
+
+- [Kotlin repository](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin)
+- [Offline Pack feature branch](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin/tree/feature/offline-pack-manager)
+
+---
+
+### 4. Profiling methodology
+
+#### Profiling tool
+
+I used Android Studio CPU Profiler to analyze method execution within the Kotlin application.
+
+The profiler provides information about executed methods, their invocation counts, and their associated execution times.
+
+The analysis focused specifically on `readManifest()` because this method is directly related to the redundant operations targeted by the optimization.
+
+#### Experimental recordings
+
+Two profiling recordings were obtained:
+
+| Version | Trace file |
+|---|---|
+| Before optimization | `cpu-art-20261127T184102.trace` |
+| After optimization | `cpu-art-20261127T185508.trace` |
+
+The first recording corresponds to the original implementation.
+
+After identifying the repeated manifest retrieval pattern, I modified the implementation to reuse previously retrieved information.
+
+The second recording corresponds to the implementation after introducing the optimization.
+
+#### Evaluation process
+
+1. Execute the original implementation.
+2. Record method execution using Android Studio CPU Profiler.
+3. Identify the repeated executions of `readManifest()`.
+4. Modify the implementation to reuse previously retrieved information.
+5. Execute the optimized implementation.
+6. Obtain a second profiling recording.
+7. Compare the recorded method invocation counts and execution times.
+
+#### Evaluation metrics
+
+| Metric | Purpose |
+|---|---|
+| Method invocation count | Determine whether fewer calls to `readManifest()` were recorded after the optimization. |
+| Recorded execution time | Evaluate whether the reduction in calls was accompanied by a measurable temporal improvement. |
+
+The method invocation count is the primary metric because the optimization specifically targets unnecessary repeated executions.
+
+Execution time is a complementary metric that can be influenced by the experimental environment.
+
+Equivalent workloads and recording conditions have not been established for both sessions. Therefore, the measurements are presented as an initial comparison.
+
+---
+
+### 5. Before and after comparison
+
+#### 5.1 Method execution count
+
+Before introducing the optimization, Android Studio CPU Profiler recorded eight calls to `readManifest()`.
+
+After introducing the optimization, the second profiling session recorded six calls to the same method.
+
+The difference between both recordings corresponds to two fewer method executions.
+
+| Metric | Before | After | Observed change |
+|---|---:|---:|---:|
+| `readManifest()` calls | 8 | 6 | **-25%** |
+| Relative invocation count | 100% | 75% | -25% |
+
+The percentage reduction was calculated as follows:
+
+```text
+Reduction = ((Before - After) / Before) * 100
+
+Reduction = ((8 - 6) / 8) * 100
+
+Reduction = 25%
+```
+
+The second profiling recording therefore contained 25% fewer executions of `readManifest()`.
+
+#### 5.2 Recorded execution time
+
+The initial recording reported an execution time of 9.117 milliseconds associated with `readManifest()`.
+
+The second recording reported an execution time of 13.754 milliseconds.
+
+| Metric | Before | After | Observed change |
+|---|---:|---:|---:|
+| Recorded execution time | 9.117 ms | 13.754 ms | +50.86% |
+| Absolute time difference | | | +4.637 ms |
+
+The recorded execution time increased even though the number of method invocations decreased.
+
+Consequently, the available profiling evidence does not demonstrate an improvement in execution latency.
+
+#### 5.3 Profiling evidence
+
+The following summaries describe the relevant information obtained from the profiling recordings.
+
+**Before optimization**
+
+```text
+Trace: cpu-art-20261127T184102.trace
+
+Component: OfflinePackManager
+Method: readManifest()
+Recorded calls: 8
+Recorded execution time: 9.117 ms
+```
+
+**After optimization**
+
+```text
+Trace: cpu-art-20261127T185508.trace
+
+Component: OfflinePackManager
+Method: readManifest()
+Recorded calls: 6
+Recorded execution time: 13.754 ms
+```
+
+**Comparison**
+
+```text
+Recorded method calls: 8 -> 6
+Absolute reduction: 2 calls
+Relative reduction: 25%
+
+Recorded execution time: 9.117 -> 13.754 ms
+Absolute difference: +4.637 ms
+Relative difference: +50.86%
+```
+
+These values summarize the relevant profiling measurements rather than representing complete raw profiler exports.
+
+---
+
+### 6. Results and analysis
+
+The profiling comparison recorded fewer executions of `readManifest()` after introducing the optimization.
+
+The main observations were:
+
+- The original recording contained eight method invocations.
+- The optimized recording contained six method invocations.
+- The observed invocation count decreased by 25%.
+- The recorded execution time increased by approximately 50.86%.
+
+The reduction in recorded calls is consistent with the intended optimization strategy, which focuses on avoiding unnecessary manifest retrieval.
+
+However, the increase in recorded execution time prevents concluding that the optimized implementation executes faster based on these recordings alone.
+
+Possible sources of variability include operating system thread scheduling, background processes, differences in application state, differences in user interactions, local storage access conditions, and profiling overhead.
+
+These factors were not independently measured during the experiment.
+
+#### Practical meaning
+
+The offline pack manifest is intentionally lightweight. Consequently, the cost of retrieving it once may be relatively small.
+
+Nevertheless, repeatedly retrieving information that is already available introduces unnecessary work.
+
+The optimization addresses this issue by allowing operations to reuse valid manifest information rather than independently requesting it again.
+
+The expected technical benefits include fewer redundant method executions, reduced potential local storage access, and reduced repeated JSON processing.
+
+These benefits are relevant in mobile applications, where storage operations and computational resources should be managed efficiently.
+
+The profiling results provide preliminary evidence consistent with reduced redundant work. They do not establish a reduction in total application CPU usage, memory consumption, or energy consumption.
+
+---
+
+### 7. Conclusion
+
+The micro-optimization targets redundant manifest retrieval within the Offline Pack Manager.
+
+By reusing previously retrieved information when it remains valid, the implementation avoids unnecessary repeated calls to `readManifest()` while maintaining the existing persistence and synchronization architecture.
+
+The profiling comparison recorded a reduction from eight to six method invocations, representing a **25% reduction in observed method calls**.
+
+However, the recorded execution time increased from 9.117 ms to 13.754 ms.
+
+Therefore, the strongest available result is the reduction in observed method executions rather than a demonstrated improvement in execution latency.
+
+#### Limitations
+
+- Only one before-and-after comparison is currently reported.
+- Equivalent workloads have not been established for both recordings.
+- Recorded execution time did not improve.
+- Physical disk access operations were not independently counted.
+- Memory consumption was not directly measured.
+- Battery and energy consumption were not evaluated.
+- Total application CPU usage was not independently measured.
+
+Further profiling should repeat the same sequence of interactions using equivalent application states, build configurations, devices, and recording durations.
+
+Multiple recordings would allow the team to determine whether eliminating redundant manifest retrieval produces a consistent performance improvement.
+
+The reported 25% reduction applies exclusively to the observed method invocation count and must not be interpreted as a 25% improvement in overall application performance.
+
+---
+
+## New Feature: Offline Quest Pack Management (F56)
+
+| | |
+|---|---|
+| **Feature ID** | F56 |
+| **Platform** | Kotlin / Android |
+| **Main component** | `OfflinePackManager.kt` |
+| **New view** | Offline Pack Management |
+| **Local storage strategy** | LS16 - Private JSON manifest with atomic writes |
+| **Multithreading strategy** | MT15 - Serialized manifest updates and bounded concurrent downloads |
+| **Caching strategy** | CA12 - Prefetching into the existing cache |
+
+### 1. Feature description
+
+During Sprint 4, I worked on the Kotlin implementation of the Offline Quest Pack Management feature.
+
+The feature allows users to select quests and prepare their associated information before entering situations where internet connectivity may be limited or unavailable.
+
+The implementation combines persistent local storage, caching, asynchronous execution, and concurrency management.
+
+A dedicated Offline Pack Management screen was introduced to allow users to interact with the feature directly from the application.
+
+The feature was designed following shared functional requirements between the Kotlin and Flutter applications. My individual responsibility focused on the Kotlin implementation.
+
+---
+
+### 2. Problem and motivation
+
+Sidequests encourages university students to discover activities outside their usual routines.
+
+Some activities may require users to visit locations where mobile connectivity is unstable or unavailable.
+
+If the application depends exclusively on remote services, users may encounter difficulties accessing quest descriptions, instructions, or other relevant information after losing connectivity.
+
+The Offline Pack feature addresses this problem by allowing users to prepare selected quests in advance.
+
+Instead of requiring users to retrieve all the necessary information when they arrive at a particular location, the application can reuse information that was previously downloaded and stored locally.
+
+This reduces connectivity-related friction and supports the original value proposition of making activities easier to discover and execute.
+
+---
+
+### 3. Software architecture
+
+The implementation separates the user's offline pack selection from the actual cached quest information.
+
+The `OfflinePackManager` coordinates the operations associated with the offline pack.
+
+The dedicated screen provides the interface through which users interact with the feature, while the ViewModel connects user interactions with the application state and business logic.
+
+When a user selects a quest, the corresponding identifier is maintained in the local manifest.
+
+The repository is responsible for retrieving quest information and associated steps from the backend. This information is maintained through the existing catalogue cache.
+
+The Offline Pack Manager can subsequently validate whether the required information is available.
+
+| Component | Responsibility |
+|---|---|
+| Offline Pack Management screen | Provides the interface for managing selected quests. |
+| ViewModel | Connects user interactions with application state and business logic. |
+| `OfflinePackManager` | Coordinates manifest operations, content preparation, and validation. |
+| JSON manifest | Persists the identifiers of selected quests. |
+| Repository | Retrieves quest information and associated steps. |
+| Catalogue cache | Maintains previously retrieved quest content. |
+| Supabase | Provides remote quest information. |
+
+This separation avoids maintaining an additional independent copy of the complete quest catalogue.
+
+---
+
+### 4. Local storage strategy - LS16
+
+#### Private JSON manifest with atomic writes
+
+The Offline Pack feature uses a lightweight JSON manifest stored in the application's private local storage.
+
+The manifest contains the identifiers of the quests selected by the user.
+
+The following example illustrates the information represented by the manifest:
+
+```json
+{
+  "selectedQuestIds": [
+    "quest-1",
+    "quest-2",
+    "quest-3"
+  ]
+}
+```
+
+The identifiers in this example are illustrative.
+
+The manifest does not contain the complete quest descriptions, steps, or other catalogue information. This information is already maintained through the existing catalogue cache.
+
+#### Why JSON was selected
+
+The offline pack selection consists of a relatively small collection of identifiers.
+
+A JSON file is appropriate for this use case because the selection can be represented as a lightweight structure that is normally retrieved and updated as a complete unit.
+
+Introducing an additional relational database would increase implementation complexity without providing a clear benefit for this particular data structure.
+
+#### Atomic writes
+
+The Kotlin implementation uses a temporary file followed by an atomic move to persist manifest updates.
+
+When the offline pack selection changes, the updated information is serialized into JSON and written to a temporary file.
+
+After the temporary file has been written, it replaces the existing manifest through an atomic move.
+
+This strategy reduces the risk of leaving a partially written manifest if the application is interrupted during a storage operation.
+
+The existing manifest remains the persistent representation until the replacement operation takes place.
+
+#### Benefits
+
+- The offline pack selection remains available across application sessions.
+- The manifest can be accessed without an internet connection.
+- Quest content is not unnecessarily duplicated.
+- Atomic replacement reduces the risk of partially written information.
+- Kotlin and Flutter can maintain equivalent data representations.
+
+---
+
+### 5. Multithreading strategy - MT15
+
+#### Serialized manifest updates and bounded concurrent downloads
+
+The Offline Pack Manager performs operations that may involve local storage access, network communication, and computational validation.
+
+Executing all these operations on the main thread could affect application responsiveness.
+
+Additionally, multiple offline pack operations may overlap, creating potential consistency problems when they access or modify the same manifest.
+
+The Kotlin implementation uses coroutine-based concurrency mechanisms to address these requirements.
+
+| Mechanism | Purpose |
+|---|---|
+| `Mutex` | Serializes protected manifest operations. |
+| `Semaphore(3)` | Limits concurrent download operations to three. |
+| `Dispatchers.IO` | Executes manifest file operations outside the main thread. |
+| `Dispatchers.Default` | Executes computational validation outside the main thread. |
+
+#### Mutex
+
+A coroutine `Mutex` is used to coordinate protected operations involving manifest information.
+
+Consider a scenario where two operations attempt to modify the offline pack selection concurrently.
+
+Without synchronization, both operations could retrieve the same initial manifest, apply different modifications, and subsequently overwrite each other's changes.
+
+For example, one operation could add a quest while another operation removes a different quest. If both operations independently persist their results using the same initial state, one modification could be lost.
+
+The mutex prevents protected operations from executing their critical sections simultaneously.
+
+When an operation acquires the mutex, it can perform the corresponding protected manifest processing. Other operations requiring the same mutex must wait until it becomes available.
+
+This reduces the risk of inconsistent updates and lost modifications.
+
+#### Semaphore
+
+The implementation uses `Semaphore(3)` to control the number of concurrent download operations.
+
+A semaphore provides a limited number of permits that concurrent operations must acquire before proceeding.
+
+In this implementation, up to three download operations can execute concurrently.
+
+If additional operations are requested while all three permits are occupied, those operations must wait until a permit becomes available.
+
+For example, if a user requests the preparation of five quests, three download operations can proceed concurrently while the remaining two wait.
+
+As an active operation finishes and releases its permit, another waiting operation can begin.
+
+This strategy avoids unrestricted concurrency while still allowing independent operations to overlap.
+
+#### Dispatchers.IO
+
+Manifest file operations are executed using `Dispatchers.IO`.
+
+Reading and writing persistent files may require waiting for the operating system and storage subsystem.
+
+Moving these operations away from the main thread reduces the risk of blocking the user interface.
+
+The following simplified example illustrates the dispatcher strategy:
+
+```kotlin
+withContext(Dispatchers.IO) {
+    // Read or write the offline pack manifest
+}
+```
+
+#### Dispatchers.Default
+
+Computational validation is performed using `Dispatchers.Default`.
+
+Unlike file access, validation primarily involves processing information and determining whether the required quest content is available.
+
+Using `Dispatchers.Default` separates this computational work from the main UI thread.
+
+```kotlin
+withContext(Dispatchers.Default) {
+    // Validate the available quest content
+}
+```
+
+These examples illustrate the dispatcher responsibilities rather than reproducing the complete production methods.
+
+#### Why this strategy was selected
+
+The combination of mutex-based synchronization, bounded concurrency, and appropriate coroutine dispatchers addresses different requirements of the feature.
+
+The mutex protects shared persistent information.
+
+The semaphore limits the number of simultaneous download operations.
+
+The dispatchers separate storage and computational operations from the main UI thread.
+
+Together, these mechanisms support application responsiveness, controlled resource usage, and consistent manifest management.
+
+---
+
+### 6. Caching strategy - CA12
+
+#### Prefetching into the existing catalogue cache
+
+The Offline Pack feature uses a prefetching strategy, also known as cache warming.
+
+Prefetching consists of retrieving information before the user needs to access it.
+
+This differs from a reactive caching strategy, where information is initially retrieved in response to a direct request and is subsequently cached for future use.
+
+In the Offline Pack feature, the user explicitly selects quests that may be required later.
+
+The application can prepare the corresponding information while internet connectivity is available.
+
+#### Implementation
+
+The Kotlin implementation uses `repository.refresh()` to retrieve catalogue information and quest steps through the existing repository infrastructure.
+
+The retrieved information is maintained in the existing catalogue snapshot.
+
+The Offline Pack Manager does not introduce a separate cache containing complete copies of the selected quests.
+
+Instead, it maintains the selected quest identifiers through the manifest and relies on the existing catalogue cache for the actual quest content.
+
+The preparation process works as follows:
+
+1. The user selects a quest through the Offline Pack Management screen.
+2. The Offline Pack Manager coordinates the corresponding operation.
+3. The repository refreshes the catalogue information and quest steps.
+4. The retrieved information is maintained through the existing catalogue snapshot.
+5. The Offline Pack Manager validates whether the required information is available.
+6. Previously prepared content can subsequently be reused when connectivity is unavailable.
+
+#### Separation between selection and cached content
+
+| Component | Information maintained |
+|---|---|
+| Offline pack manifest | Identifiers of the quests selected by the user. |
+| Catalogue snapshot | Quest information and associated steps. |
+
+The separation is important because the manifest and catalogue cache have different responsibilities.
+
+The manifest identifies the user's selected offline pack.
+
+The catalogue cache maintains the actual information required by different application functionalities.
+
+Removing a quest from the offline pack selection should not require removing its information from the shared catalogue cache, since other components may still depend on that information.
+
+#### Why this strategy was selected
+
+- Users can prepare content before losing connectivity.
+- The existing catalogue cache can be reused.
+- The implementation avoids unnecessary data duplication.
+- Previously retrieved information can remain available locally.
+- The strategy complements the existing eventual connectivity architecture.
+
+---
+
+### 7. New view - Offline Pack Management
+
+A dedicated Offline Pack Management screen was introduced as part of the feature.
+
+The screen is accessible from the Profile section of the application.
+
+Instead of placing all offline pack management functionality directly within the Profile screen, the implementation provides a separate view dedicated to this responsibility.
+
+#### User interaction flow
+
+The user first navigates to the Profile section and selects the option associated with offline pack management.
+
+The application opens the dedicated Offline Pack Management screen, where the user can manage the quests included in the offline pack.
+
+When a quest is selected, the corresponding operation is coordinated by the ViewModel and the Offline Pack Manager.
+
+The manager maintains the selection and coordinates the preparation of the required quest information.
+
+The interface communicates the corresponding application state so that the user can understand whether the content is available or requires additional preparation.
+
+When the user removes a quest, the selection is updated through the manifest management logic.
+
+The dedicated screen therefore provides a centralized interface for managing offline content without introducing additional complexity into the Profile screen.
+
+#### Functional responsibilities
+
+- Provide access to offline pack management.
+- Allow users to manage their selected quests.
+- Display information associated with the offline pack state.
+- Communicate the state of content preparation.
+- Connect user interactions with the corresponding application logic.
+
+The screen follows the shared functional requirements established for the Kotlin and Flutter implementations.
+
+---
+
+### 8. Eventual connectivity management
+
+The Offline Pack feature reduces the application's dependency on continuous internet connectivity.
+
+When connectivity is available, the repository can retrieve the information required by selected quests.
+
+The corresponding information is maintained through the existing catalogue cache.
+
+If connectivity becomes unavailable, the application can reuse previously prepared content instead of requiring another remote request.
+
+The manifest remains accessible through persistent local storage independently of the current network connection.
+
+However, selecting a quest does not automatically guarantee that every piece of required information is available offline. Content must be successfully prepared and validated.
+
+| Scenario | Expected behavior |
+|---|---|
+| User selects a quest while online | The selection is persisted and the required information can be prepared. |
+| Connectivity becomes unavailable | Previously prepared information can remain accessible. |
+| Application is restarted | The persistent offline pack selection can be restored. |
+| Required content is not available locally | The quest requires additional preparation before it can be considered available offline. |
+| Connectivity becomes available again | Required remote information can be retrieved when the corresponding operation is executed. |
+| A quest is removed from the offline pack | The manifest is updated without unnecessarily duplicating or deleting shared catalogue information. |
+
+This strategy improves content availability without claiming that every functionality of Sidequests operates completely offline.
+
+---
+
+### 9. Cross-platform implementation
+
+The Offline Pack feature was designed to maintain functional consistency between the Kotlin and Flutter applications.
+
+Both implementations follow equivalent functional requirements and maintain a separation between offline pack selection and cached quest content.
+
+Although Kotlin and Flutter use different programming models and concurrency mechanisms, the expected user experience remains consistent.
+
+My individual contribution focused on the Kotlin implementation, including local storage, concurrency management, caching integration, application state, and the dedicated view.
+
+---
+
+### 10. Functional validation
+
+The following scenarios define the validation criteria for the Offline Pack feature.
+
+| Scenario | Expected result |
+|---|---|
+| Open the feature from Profile | The dedicated Offline Pack Management screen is displayed. |
+| Select a quest | The corresponding identifier is maintained in the manifest. |
+| Remove a quest | The persistent selection is updated. |
+| Restart the application | The previously persisted selection can be restored. |
+| Prepare content while online | Required quest information is retrieved through the repository. |
+| Access prepared content without connectivity | Previously stored information can be reused. |
+| Execute overlapping manifest operations | Protected updates are serialized. |
+| Request multiple downloads | No more than three download operations execute concurrently. |
+| Execute manifest file operations | File access is performed using `Dispatchers.IO`. |
+| Validate available quest information | Computational validation is performed using `Dispatchers.Default`. |
+| Execute the optimized manifest operation | Previously retrieved information is reused when it remains valid. |
+
+These scenarios represent expected functional behavior and validation criteria rather than a report of independently verified successful test executions.
+
+---
+
+### 11. Relationship with the value proposition
+
+The Offline Pack feature strengthens the original value proposition of Sidequests by reducing connectivity-related friction.
+
+University students can prepare activities before visiting locations where mobile connectivity may be unreliable.
+
+This complements the recommendation system by improving the availability of information required to execute selected activities.
+
+The feature also supports efficient resource management through the reuse of existing cached information, lightweight persistent storage, controlled concurrency, and the elimination of redundant manifest operations.
+
+Additional user studies would be required to determine whether these technical improvements lead to higher quest completion rates or sustained engagement.
+
+---
+
+## Business Question 8 - Recommendation Diversity
+
+| | |
+|---|---|
+| **Business Question** | BQ8 |
+| **Type** | Type 3 - Feature Analysis |
+| **Component** | Recommendation system and analytics |
+| **Objective** | Evaluate the relationship between recommendation diversity and continued user engagement |
+| **Analytics identifier** | `BQ8_EXPERIENCED` |
+
+### 1. Problem and motivation
+
+One of the main objectives of Sidequests is to encourage university students to discover activities outside their usual routines.
+
+The recommendation system supports this objective by providing activities adapted to user preferences and contextual information.
+
+However, personalization may also introduce repetitive recommendation patterns if the system continuously prioritizes similar categories or activities.
+
+A recommendation system that provides relevant but highly repetitive content could limit the opportunities users have to discover different experiences.
+
+BQ8 focuses on evaluating whether recommendation diversity is associated with continued user engagement.
+
+The objective is to provide information that can help the development team understand whether the recommendation strategy supports both personalization and exploration.
+
+---
+
+### 2. Business value
+
+The results of BQ8 can support decisions regarding the recommendation algorithm.
+
+If users exposed to more diverse recommendations demonstrate higher continued engagement, the team could investigate whether increasing recommendation diversity would improve the discovery experience.
+
+If no clear relationship is observed, the team could investigate other factors, including activity relevance, difficulty, availability, and user preferences.
+
+The business question supports the following decisions:
+
+- Evaluate whether recommendation patterns are excessively repetitive.
+- Identify opportunities to improve recommendation diversity.
+- Analyze the relationship between recommendation diversity and continued engagement.
+- Maintain an appropriate balance between personalization and exploration.
+- Support future modifications to the recommendation algorithm.
+
+---
+
+### 3. Technical approach
+
+BQ8 uses the existing Sidequests analytics infrastructure.
+
+Relevant application information is maintained in the backend and processed through the analytics pipeline.
+
+The processing workflow begins with the information associated with the recommendation system and user activity.
+
+This information is maintained in the Supabase PostgreSQL database.
+
+The corresponding BQ8 analytics query processes the available information according to the business question's analysis criteria.
+
+The analytics pipeline coordinates the execution of the query and makes the calculated results available for interpretation through the analytics dashboard.
+
+This approach separates business analytics processing from the mobile application interface.
+
+| Component | Responsibility |
+|---|---|
+| Kotlin application | Provides the user-facing recommendation functionality. |
+| Supabase PostgreSQL | Maintains relevant application information. |
+| BQ8 analytics query | Processes the information according to the business question logic. |
+| Analytics pipeline | Coordinates business question execution. |
+| Analytics dashboard | Provides access to the calculated results. |
+
+#### Implementation references
+
+- [Kotlin repository](https://github.com/Moviles-SEC-2-G25/Sidequests-Kotlin)
+- [Analytics repository](https://github.com/Moviles-SEC-2-G25/Sidequests-Analytics)
+
+---
+
+### 4. Results and interpretation
+
+The interpretation of BQ8 depends on the amount of available information and the number of users who satisfy the corresponding analysis criteria.
+
+A limited number of eligible users may prevent identifying representative patterns.
+
+Additionally, an observed relationship between recommendation diversity and continued engagement should not automatically be interpreted as evidence of causation.
+
+Other factors, including user preferences, previous application usage, quest availability, and contextual information, may influence engagement.
+
+No quantitative BQ8 result is reported in this section because the corresponding numerical output has not been verified.
+
+The business question provides a mechanism for evaluating recommendation diversity as more application information becomes available.
+
+---
+
+### 5. Relationship with the value proposition
+
+BQ8 is directly related to the original objective of helping university students break out of repetitive routines.
+
+Providing diverse and relevant recommendations may encourage users to discover activities outside their familiar categories.
+
+The analysis can help the team understand whether the recommendation system maintains an appropriate balance between relevance and exploration.
+
+This supports future data-driven decisions regarding the application's recommendation strategy.
+
+---
+
+## Individual contribution summary
+
+During Sprint 4, my contribution focused on the Kotlin implementation of Offline Quest Pack Management, the analysis of recommendation diversity through BQ8, and a micro-optimization targeting redundant manifest reads.
+
+The Offline Pack feature introduces a dedicated management screen and combines three mobile development strategies:
+
+| Strategy | Implementation |
+|---|---|
+| Local storage - LS16 | Private JSON manifest with atomic writes. |
+| Multithreading - MT15 | Mutex-based synchronization, bounded concurrency using `Semaphore(3)`, and coroutine dispatchers. |
+| Caching - CA12 | Prefetching into the existing catalogue snapshot. |
+
+The implementation separates offline pack selection from cached quest content, allowing the application to reuse its existing repository and catalogue infrastructure.
+
+The feature also contributes to eventual connectivity management by allowing previously prepared information to remain accessible under limited connectivity conditions.
+
+The micro-optimization focuses on reusing previously retrieved manifest information to avoid unnecessary repeated calls to `readManifest()`.
+
+Android Studio CPU Profiler recordings showed a reduction from eight to six method invocations, representing a 25% reduction in observed calls.
+
+The recorded execution time increased, so an improvement in execution latency has not been demonstrated.
+
+Finally, BQ8 provides an analytics mechanism for evaluating the relationship between recommendation diversity and continued engagement.
+
+Together, these contributions address content availability, application resource management, and data-driven evaluation of the recommendation system while supporting the original value proposition of Sidequests.
 _____
 # ethics video
 https://www.youtube.com/watch?v=oXaCINTfyNE
