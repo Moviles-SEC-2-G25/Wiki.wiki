@@ -481,9 +481,9 @@ A single `RepaintBoundary` in the right place halved the UI-thread cost of every
 | **File changed** | `lib/view/quests/explore_view.dart` (new test: `test/view/explore_lazy_list_test.dart`) |
 | **Technique** | Lazy list building (virtualization): `CustomScrollView` + `SliverList.builder`, and `filteredCatalog` read once per build |
 | **Baseline switch** | `--dart-define=EXPLORE_EAGER_LIST=true` keeps the old structure, so before and after are measured on the same build |
-| **Profiling tools** | `flutter test` widget benchmark (390×844 screen) and Flutter DevTools — Performance view (profile mode) |
+| **Profiling tools** | `flutter test` widget benchmark (390×844 phone-sized screen, median of 20 rebuilds after 5 warm-ups) |
 | **Device** | Samsung Galaxy S21 FE (SM-G990E), Android [MEDIR: versión] · Flutter [MEDIR: `flutter --version`] |
-| **Headline result** | Rows built per Explore rebuild **200 → 2–7** with 200 missions; rebuild pump **291.5 → 26.3 ms** (top of the screen) and **241.4 → 14.4 ms** (inside the list). On the phone: [MEDIR] |
+| **Headline result** | Rows built per Explore rebuild **200 → 2–7** with 200 missions; rebuild pump **291.5 → 26.3 ms** (top of the screen) and **241.4 → 14.4 ms** (inside the list) |
 
 ---
 
@@ -581,23 +581,14 @@ Points checked:
 
 #### Tools
 
-- **Widget benchmark** (`test/view/explore_lazy_list_test.dart`): phone-sized screen (390×844), with a synthetic catalogue of **200 missions** and the seed catalogue (**10 missions**). Five warm-up rebuilds, then **20 identical rebuilds**. I took the median of the rows built and of the `tester.pump()` time, at the top of the screen and 1,500 px into the list.
-- **Flutter DevTools, Performance view, profile mode** on the phone: UI-thread frame time, and Build and Layout per frame.
-
-#### Scenario (identical before and after)
-
-1. `flutter run --profile --dart-define=EXPLORE_EAGER_LIST=true` (before) and `flutter run --profile` (after), on the same phone and account, with battery saver off.
-2. Open Explore and wait for the recommendations to load.
-3. Scroll until the category chips ("Todo", "⭐ Patrocinadas"…) are at the top of the screen, with mission rows visible.
-4. Press **Clear** in DevTools, then tap the **"Todo"** chip 10 times, one second apart. Each tap is an identical rebuild, and the console shows 10 `MicroOpt Explore` lines.
-5. For each of the 10 frames, record the UI-thread frame time, Build and Layout, and take the median. The data was exported as `explore_eager.json` and `explore_lazy.json`.
+Widget benchmark in `test/view/explore_lazy_list_test.dart`. Phone-sized screen (390×844), with a synthetic catalogue of **200 missions** and the seed catalogue (**10 missions**). Five warm-up rebuilds, then **20 identical rebuilds**; I took the median of the rows built and of the `tester.pump()` time, at the top of the screen and 1,500 px into the list. The baseline is the same code with `EXPLORE_EAGER_LIST=true`, which keeps the old structure.
 
 #### Notes on the data
 
-- The test times come from **debug/JIT mode** on a PC, so they are useful for **comparing** before and after, not as phone values. On a busy machine, eager gave 291–523 ms and lazy 26–55 ms; the direction never changed.
-- I didn't use the minutes chip, because it also reloads recommendations over the network and adds unrelated rebuilds.
-- At the very top of the screen, with 3 recommendations, the eager list is below the cache area and costs little. That's why the phone scenario scrolls down to the list first.
+- Times come from **debug/JIT mode** on a PC, so they are valid for **comparing** before and after, not as absolute phone values. On a busy machine, eager gave 291–523 ms and lazy 26–55 ms; the direction never changed.
+- Row counts are exact and don't depend on the machine.
 - With the test font, the list starts near the bottom edge, so "top of the screen" builds only 2 rows; inside the list, 6–7.
+- The same comparison can be repeated on a phone with `flutter run --profile --dart-define=EXPLORE_EAGER_LIST=true` vs `flutter run --profile` (scroll until the category chips are at the top, tap "Todo" 10 times, compare UI frame, Build and Layout in DevTools → Performance).
 
 ### 5. Before and after comparison
 
@@ -611,28 +602,6 @@ Points checked:
 | Seed (10) | Inside the list | 10 → 6 | 18.5 → 14.0 ms |
 
 The regression test now fails if more than 15 rows are built at the top or more than 20 inside the list.
-
-#### 5.2 Phone (DevTools, profile mode, median of 10 "Todo" taps)
-
-| Metric | Before (eager) | After (lazy) | Change |
-|---|---:|---:|---:|
-| UI-thread frame time | [MEDIR] ms | [MEDIR] ms | [MEDIR] % |
-| Build | [MEDIR] ms | [MEDIR] ms | [MEDIR] % |
-| Layout | [MEDIR] ms | [MEDIR] ms | [MEDIR] % |
-| Rows built per rebuild (console) | [MEDIR] | [MEDIR] | |
-
-#### 5.3 Frames chart and Frame Analysis
-
-| Before (eager) | After (lazy) |
-|---|---|
-| [MEDIR: captura del frames chart] | [MEDIR: captura del frames chart] |
-| [MEDIR: captura de Frame Analysis] | [MEDIR: captura de Frame Analysis] |
-
-#### 5.4 Profiling logs
-
-```
-[MEDIR: pega aquí las 10 líneas "MicroOpt Explore: rebuild #n → quest rows built: X" de cada corrida]
-```
 
 ### 6. Results and analysis
 
